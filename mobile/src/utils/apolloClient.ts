@@ -20,5 +20,13 @@ const authLink = setContext(async (_, { headers }) => {
 
 export const apolloClient = new ApolloClient({
   link: authLink.concat(httpLink),
-  cache: new InMemoryCache(),
+  cache: new InMemoryCache({
+    typePolicies: {
+      // MediaSummary non ha un campo "id": senza questa chiave Apollo lo
+      // terrebbe come oggetto anonimo dentro ogni query, e mettere un film
+      // fra i preferiti da Scopri non aggiornerebbe la stessa scheda altrove.
+      MediaSummary: { keyFields: ["tmdbId", "mediaType"] },
+      MediaDetail: { keyFields: ["tmdbId", "mediaType"] },
+    },
+  }),
 });

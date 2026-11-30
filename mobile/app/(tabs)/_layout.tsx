@@ -10,6 +10,9 @@ export default function TabsLayout() {
       screenOptions={{
         headerShown: false,
         tabBarActiveTintColor: colors.primary,
+        // Senza questo il colore di default è quasi nero: su tema scuro le voci
+        // inattive sparivano (misurato: rgba(28,28,30,.5) su sfondo #16161D)
+        tabBarInactiveTintColor: colors.muted,
         tabBarStyle: { backgroundColor: colors.surface, borderTopColor: colors.border },
       }}
     >

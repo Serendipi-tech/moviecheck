@@ -1,17 +1,20 @@
 import { ActivityIndicator, FlatList, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
-import { MovieCard } from "../molecules/MovieCard";
+import { MediaCard } from "../molecules/MediaCard";
 import { useDiscover } from "../../utils/hooks/useDiscover";
 import { useFavorites } from "../../utils/hooks/useFavorites";
 import { colors } from "../../theme/colors";
+import type { MediaType } from "../../types/domain";
 
 type DiscoverScreenProps = {
-  onSelectMovie: (tmdbId: number, mediaType: "MOVIE" | "TV") => void;
+  onSelectMedia: (tmdbId: number, mediaType: MediaType) => void;
 };
 
-export function DiscoverScreen({ onSelectMovie }: DiscoverScreenProps) {
+// Forma minima del contratto di Fase 0: l'agente "Scopri" la sostituisce con
+// MediaGrid e il selettore Film/Serie.
+export function DiscoverScreen({ onSelectMedia }: DiscoverScreenProps) {
   const { t } = useTranslation();
-  const { results, loading } = useDiscover({ sortBy: "popularity.desc", page: 1 });
+  const { results, loading } = useDiscover({ mediaType: "MOVIE", page: 1 });
   const { toggleFavorite } = useFavorites();
 
   if (loading) {
@@ -30,9 +33,9 @@ export function DiscoverScreen({ onSelectMovie }: DiscoverScreenProps) {
         keyExtractor={(item) => `${item.mediaType}-${item.tmdbId}`}
         contentContainerStyle={{ gap: 8 }}
         renderItem={({ item }) => (
-          <MovieCard
-            movie={item}
-            onPress={() => onSelectMovie(item.tmdbId, item.mediaType)}
+          <MediaCard
+            media={item}
+            onPress={() => onSelectMedia(item.tmdbId, item.mediaType)}
             onToggleFavorite={() => toggleFavorite(item.tmdbId, item.mediaType)}
           />
         )}

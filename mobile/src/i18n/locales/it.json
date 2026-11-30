@@ -2,7 +2,13 @@
   "common": {
     "movie": "Film",
     "tv": "Serie",
-    "loading": "Caricamento…"
+    "loading": "Caricamento…",
+    "retry": "Riprova",
+    "error": "Qualcosa è andato storto.",
+    "cancel": "Annulla",
+    "close": "Chiudi",
+    "back": "Indietro",
+    "notAvailable": "—"
   },
   "tabs": {
     "discover": "Scopri",
@@ -33,11 +39,12 @@
   },
   "discover": {
     "title": "Scopri",
-    "empty": "Nessun risultato."
+    "empty": "Nessun risultato.",
+    "typeMovies": "Film",
+    "typeSeries": "Serie"
   },
   "favorites": {
     "title": "Preferiti",
-    "remove": "Rimuovi",
     "empty": "Nessun preferito salvato."
   },
   "lists": {
@@ -45,15 +52,38 @@
     "newListPlaceholder": "Nome nuova lista",
     "create": "Crea",
     "delete": "Elimina",
-    "empty": "Nessuna lista creata."
+    "empty": "Nessuna lista creata.",
+    "itemCount_one": "{{count}} titolo",
+    "itemCount_other": "{{count}} titoli"
+  },
+  "listDetail": {
+    "empty": "Questa lista è ancora vuota.",
+    "remove": "Togli dalla lista",
+    "notFound": "Lista non trovata."
+  },
+  "mediaDetail": {
+    "overview": "Trama",
+    "noOverview": "Nessuna descrizione disponibile.",
+    "cast": "Cast",
+    "noCast": "Cast non disponibile.",
+    "trailer": "Trailer",
+    "noTrailer": "Nessun trailer disponibile.",
+    "openTrailer": "Guarda il trailer",
+    "similar": "Titoli simili",
+    "noSimilar": "Nessun titolo simile.",
+    "addFavorite": "Aggiungi ai preferiti",
+    "removeFavorite": "Rimuovi dai preferiti",
+    "markWatched": "Segna come visto",
+    "markNotWatched": "Segna come non visto",
+    "watched": "Visto",
+    "yourRating": "Il tuo voto",
+    "tmdbRating": "Voto TMDB",
+    "seasonsProgress": "{{watched}} di {{total}} stagioni",
+    "seasonsWatched_one": "{{count}} stagione vista",
+    "seasonsWatched_other": "{{count}} stagioni viste"
   },
   "profile": {
     "title": "Profilo",
     "logout": "Esci"
-  },
-  "movieDetail": {
-    "addFavorite": "Aggiungi ai preferiti",
-    "removeFavorite": "Rimuovi dai preferiti",
-    "rateExample": "Vota 8"
   }
 }

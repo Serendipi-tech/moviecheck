@@ -6,7 +6,7 @@ import type { MediaType, Rating } from "../../types/domain";
 export function useRatings() {
   const { data, loading, error } = useQuery<{ myRatings: Rating[] }>(MY_RATINGS);
   const [upsertRatingMutation] = useMutation(UPSERT_RATING, {
-    refetchQueries: [{ query: MY_RATINGS }],
+    refetchQueries: ["MyRatings"],
   });
 
   const rate = (tmdbId: number, mediaType: MediaType, score: number, note?: string) =>

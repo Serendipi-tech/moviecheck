@@ -1,9 +1,9 @@
 import { useLocalSearchParams } from "expo-router";
-import { MovieDetailScreen } from "../../src/components/organisms/MovieDetailScreen";
+import { MediaDetailScreen } from "../../src/components/organisms/MediaDetailScreen";
 import type { MediaType } from "../../src/types/domain";
 
-export default function MovieDetail() {
+export default function MediaDetail() {
   const { id, mediaType } = useLocalSearchParams<{ id: string; mediaType: MediaType }>();
 
-  return <MovieDetailScreen tmdbId={Number(id)} mediaType={mediaType ?? "MOVIE"} />;
+  return <MediaDetailScreen tmdbId={Number(id)} mediaType={mediaType ?? "MOVIE"} />;
 }

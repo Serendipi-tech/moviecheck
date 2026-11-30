@@ -1,0 +1,432 @@
+<title>Schermate Moviecheck</title>
+<style>
+  /* Tema unico e scuro: non è un'omissione, è la scelta dell'app —
+     app.json ha userInterfaceStyle "dark" e CLAUDE.md vieta un secondo tema. */
+  :root {
+    --ground: #0B0B10;
+    --surface: #16161D;
+    --raised: #1F1F29;
+    --hairline: #2A2A35;
+    --ink: #F5F5F7;
+    --muted: #8A8A93;
+    --faint: #5C5C66;
+    --accent: #E63946;
+    --placeholder: #22222C;
+
+    --state-done: #6E9C7B;
+    --state-rework: #C9974E;
+    --state-new: #E63946;
+
+    --sans: -apple-system, "Segoe UI Variable Display", "Segoe UI", system-ui, sans-serif;
+    --mono: ui-monospace, "Cascadia Code", "SF Mono", Menlo, Consolas, monospace;
+
+    --col: clamp(16px, 4vw, 40px);
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    background: var(--ground);
+    color: var(--ink);
+    font-family: var(--sans);
+    font-size: 15px;
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .wrap { max-width: 1120px; margin: 0 auto; padding: var(--col) var(--col) 80px; }
+
+  /* ---------- intestazione ---------- */
+  header { padding: clamp(32px, 7vw, 72px) 0 clamp(28px, 5vw, 48px); border-bottom: 1px solid var(--hairline); }
+  .eyebrow {
+    font-family: var(--mono); font-size: 11px; letter-spacing: .14em;
+    text-transform: uppercase; color: var(--accent); margin: 0 0 18px;
+  }
+  h1 {
+    margin: 0 0 14px; font-size: clamp(34px, 6.5vw, 56px); line-height: 1.02;
+    letter-spacing: -.035em; font-weight: 800; text-wrap: balance;
+  }
+  .lede { margin: 0; max-width: 62ch; color: var(--muted); font-size: clamp(15px, 1.7vw, 17px); }
+
+  .legend { display: flex; flex-wrap: wrap; gap: 8px 20px; margin-top: 28px; }
+  .legend span { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; color: var(--muted); }
+  .dot { width: 9px; height: 9px; border-radius: 50%; flex: none; }
+  .d-done { background: var(--state-done); }
+  .d-rework { background: var(--state-rework); }
+  .d-new { background: var(--state-new); }
+
+  /* ---------- sezioni ---------- */
+  section { padding-top: clamp(40px, 6vw, 68px); }
+  h2 {
+    margin: 0 0 6px; font-size: 22px; letter-spacing: -.02em; font-weight: 700;
+  }
+  .sub { margin: 0 0 26px; color: var(--muted); font-size: 14px; max-width: 64ch; }
+
+  /* ---------- albero rotte ---------- */
+  .tree {
+    background: var(--surface); border: 1px solid var(--hairline); border-radius: 12px;
+    padding: 22px 24px; overflow-x: auto; font-family: var(--mono);
+    font-size: 13px; line-height: 1.95;
+  }
+  .tree b { color: var(--ink); font-weight: 600; }
+  .tree i { color: var(--faint); font-style: normal; }
+  .tree .note { color: var(--muted); }
+  .tree .tag {
+    font-size: 10px; letter-spacing: .08em; text-transform: uppercase;
+    padding: 2px 7px; border-radius: 999px; margin-left: 10px; white-space: nowrap;
+  }
+  .t-new { background: rgba(230,57,70,.16); color: #F08A90; }
+  .t-rework { background: rgba(201,151,78,.16); color: #DDB579; }
+
+  /* ---------- griglia schermate ---------- */
+  .screens { display: grid; gap: 20px; grid-template-columns: repeat(auto-fill, minmax(252px, 1fr)); }
+  .card {
+    background: var(--surface); border: 1px solid var(--hairline); border-radius: 14px;
+    padding: 16px; display: flex; flex-direction: column; gap: 14px;
+  }
+  .card-head { display: flex; align-items: baseline; gap: 10px; }
+  .card-head h3 { margin: 0; font-size: 16px; font-weight: 650; letter-spacing: -.01em; }
+  .card-head .st { margin-left: auto; flex: none; }
+  .route { font-family: var(--mono); font-size: 11px; color: var(--faint); word-break: break-all; }
+
+  /* ---------- wireframe ---------- */
+  .wf {
+    background: var(--ground); border: 1px solid var(--hairline); border-radius: 10px;
+    padding: 10px; height: 186px; display: flex; flex-direction: column; gap: 7px; overflow: hidden;
+  }
+  .bar { background: var(--raised); border-radius: 3px; }
+  .bar.t { height: 11px; width: 52%; background: #343442; }
+  .bar.s { height: 6px; }
+  .w40 { width: 40%; } .w60 { width: 60%; } .w75 { width: 75%; } .w100 { width: 100%; }
+  .poster-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
+  .poster { background: var(--placeholder); border-radius: 4px; aspect-ratio: 2/3; border: 1px solid #2B2B36; }
+  .poster.lg { aspect-ratio: 16/9; }
+  .row { background: var(--raised); border-radius: 5px; height: 26px; display: flex; align-items: center; padding: 0 7px; gap: 6px; }
+  .row::before { content: ""; width: 16px; height: 16px; border-radius: 3px; background: var(--placeholder); flex: none; }
+  .row i { height: 5px; background: #3A3A47; border-radius: 2px; flex: 1; font-style: normal; }
+  .acc { background: var(--raised); border-radius: 5px; height: 20px; display: flex; align-items: center; justify-content: space-between; padding: 0 8px; }
+  .acc i { height: 5px; width: 42%; background: #3A3A47; border-radius: 2px; }
+  .acc::after { content: "›"; color: var(--faint); font-size: 13px; line-height: 1; transform: rotate(90deg); }
+  .tabbar { margin-top: auto; display: flex; gap: 5px; padding-top: 8px; border-top: 1px solid var(--hairline); }
+  .tabbar span { flex: 1; height: 5px; border-radius: 2px; background: #2E2E3A; }
+  .tabbar span.on { background: var(--accent); }
+  .field { height: 26px; border: 1px solid var(--hairline); border-radius: 6px; background: var(--surface); }
+  .btn { height: 26px; border-radius: 6px; background: var(--accent); }
+  .btn.ghost { background: transparent; border: 1px solid var(--hairline); }
+
+  .uses { font-size: 12.5px; color: var(--muted); line-height: 1.7; }
+  .uses b { color: var(--ink); font-weight: 600; }
+  .uses code { font-family: var(--mono); font-size: 11.5px; color: #C9A9AD; }
+
+  /* ---------- inventario ---------- */
+  .inv { display: grid; gap: 18px; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); }
+  .inv-col { background: var(--surface); border: 1px solid var(--hairline); border-radius: 12px; padding: 16px 18px; }
+  .inv-col h4 { margin: 0 0 4px; font-size: 13px; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); font-weight: 600; }
+  .inv-col p.k { margin: 0 0 14px; font-size: 12px; color: var(--faint); }
+  .inv-col ul { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 7px; }
+  .inv-col li { display: flex; align-items: center; gap: 9px; font-family: var(--mono); font-size: 12.5px; }
+
+  /* ---------- tabella dati ---------- */
+  .tbl-wrap { overflow-x: auto; border: 1px solid var(--hairline); border-radius: 12px; background: var(--surface); }
+  table { border-collapse: collapse; width: 100%; min-width: 440px; }
+  th, td { text-align: left; padding: 12px 18px; border-bottom: 1px solid var(--hairline); font-size: 13.5px; }
+  th { font-size: 11px; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); font-weight: 600; }
+  tr:last-child td { border-bottom: none; }
+  td code { font-family: var(--mono); font-size: 12.5px; color: #C9A9AD; }
+
+  .foot { margin-top: 56px; padding-top: 22px; border-top: 1px solid var(--hairline); color: var(--faint); font-size: 13px; }
+</style>
+
+<div class="wrap">
+  <header>
+    <p class="eyebrow">Moviecheck · giro 1</p>
+    <h1>Le schermate, prima di costruirle</h1>
+    <p class="lede">
+      Sette agenti stanno per lavorare in parallelo su questa struttura. Questa è la
+      mappa da approvare: cosa esiste già, cosa va rifatto, cosa non esiste ancora.
+    </p>
+    <div class="legend">
+      <span><i class="dot d-done"></i> esiste e resta com'è</span>
+      <span><i class="dot d-rework"></i> esiste ma va rifatta</span>
+      <span><i class="dot d-new"></i> non esiste ancora</span>
+    </div>
+  </header>
+
+  <section>
+    <h2>Albero delle rotte</h2>
+    <p class="sub">
+      Expo Router costruisce la navigazione dai file: ogni file è una rotta, ogni
+      cartella con <code>_layout</code> è un contenitore. Questo albero è già su disco.
+    </p>
+    <div class="tree">
+      <div><b>app/</b></div>
+      <div><i>├─</i> <b>_layout.tsx</b> <span class="note">· Apollo · i18n · tema scuro · safe area</span></div>
+      <div><i>├─</i> <b>index.tsx</b> <span class="note">· smista: hai il token? tabs : login</span></div>
+      <div><i>│</i></div>
+      <div><i>├─</i> <b>(auth)/</b> <span class="note">· chi non ha ancora un account</span></div>
+      <div><i>│&nbsp;&nbsp;├─</i> login.tsx</div>
+      <div><i>│&nbsp;&nbsp;└─</i> signup.tsx</div>
+      <div><i>│</i></div>
+      <div><i>├─</i> <b>(tabs)/</b> <span class="note">· le quattro aree dell'app</span></div>
+      <div><i>│&nbsp;&nbsp;├─</i> discover.tsx <span class="tag t-rework">da rifare</span></div>
+      <div><i>│&nbsp;&nbsp;├─</i> favorites.tsx <span class="tag t-rework">da rifare</span></div>
+      <div><i>│&nbsp;&nbsp;├─</i> <b>lists/</b></div>
+      <div><i>│&nbsp;&nbsp;│&nbsp;&nbsp;├─</i> index.tsx <span class="note">· le tue liste</span></div>
+      <div><i>│&nbsp;&nbsp;│&nbsp;&nbsp;└─</i> [listId].tsx <span class="tag t-new">nuova</span></div>
+      <div><i>│&nbsp;&nbsp;└─</i> profile.tsx</div>
+      <div><i>│</i></div>
+      <div><i>└─</i> <b>movie/[id].tsx</b> <span class="tag t-rework">riscritta da zero</span></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Le sette schermate</h2>
+    <p class="sub">
+      Ogni riquadro è il telefono: mostra come il contenuto si dispone, non il colore
+      definitivo. La barra rossa in basso indica la scheda attiva.
+    </p>
+
+    <div class="screens">
+
+      <article class="card">
+        <div class="card-head">
+          <h3>Accedi</h3>
+          <i class="dot d-done st" title="resta com'è"></i>
+        </div>
+        <div class="route">app/(auth)/login.tsx</div>
+        <div class="wf">
+          <div class="bar t"></div>
+          <div class="bar s w40"></div><div class="field"></div>
+          <div class="bar s w40"></div><div class="field"></div>
+          <div class="btn"></div>
+          <div class="btn ghost"></div>
+        </div>
+        <p class="uses">Email e password. <b>Non si tocca</b> in questo giro.</p>
+      </article>
+
+      <article class="card">
+        <div class="card-head">
+          <h3>Crea account</h3>
+          <i class="dot d-done st" title="resta com'è"></i>
+        </div>
+        <div class="route">app/(auth)/signup.tsx</div>
+        <div class="wf">
+          <div class="bar t"></div>
+          <div class="bar s w40"></div><div class="field"></div>
+          <div class="bar s w40"></div><div class="field"></div>
+          <div class="bar s w40"></div><div class="field"></div>
+          <div class="btn"></div>
+        </div>
+        <p class="uses">Nome, email, password. <b>Non si tocca</b> — ma acquisterà lo <b>username</b> quando arriveranno gli amici.</p>
+      </article>
+
+      <article class="card">
+        <div class="card-head">
+          <h3>Scopri</h3>
+          <i class="dot d-rework st" title="da rifare"></i>
+        </div>
+        <div class="route">app/(tabs)/discover.tsx</div>
+        <div class="wf">
+          <div class="bar t"></div>
+          <div style="display:flex;gap:6px">
+            <div class="btn" style="flex:1;height:20px"></div>
+            <div class="btn ghost" style="flex:1;height:20px"></div>
+          </div>
+          <div class="poster-grid">
+            <div class="poster"></div><div class="poster"></div>
+          </div>
+          <div class="tabbar"><span class="on"></span><span></span><span></span><span></span></div>
+        </div>
+        <p class="uses">
+          Griglia a due colonne con <b>poster e trama</b>, più il selettore
+          <b>Film / Serie</b> — oggi le serie non esistono nell'app.
+          <br><code>discoverMedia</code>
+        </p>
+      </article>
+
+      <article class="card">
+        <div class="card-head">
+          <h3>Preferiti</h3>
+          <i class="dot d-rework st" title="da rifare"></i>
+        </div>
+        <div class="route">app/(tabs)/favorites.tsx</div>
+        <div class="wf">
+          <div class="bar t"></div>
+          <div class="poster-grid">
+            <div class="poster"></div><div class="poster"></div>
+          </div>
+          <div class="tabbar"><span></span><span class="on"></span><span></span><span></span></div>
+        </div>
+        <p class="uses">
+          Oggi mostra <b>«Film #603»</b>: il database salva solo l'id TMDB, quindi non
+          c'era proprio il dato per fare di meglio.
+          <br><code>favoriteMedia</code>
+        </p>
+      </article>
+
+      <article class="card">
+        <div class="card-head">
+          <h3>Liste</h3>
+          <i class="dot d-rework st" title="da rifare"></i>
+        </div>
+        <div class="route">app/(tabs)/lists/index.tsx</div>
+        <div class="wf">
+          <div class="bar t"></div>
+          <div style="display:flex;gap:6px">
+            <div class="field" style="flex:1"></div>
+            <div class="btn" style="width:46px"></div>
+          </div>
+          <div class="row"><i></i></div>
+          <div class="row"><i></i></div>
+          <div class="row"><i></i></div>
+          <div class="tabbar"><span></span><span></span><span class="on"></span><span></span></div>
+        </div>
+        <p class="uses">
+          Elenco e creazione. Le righe diventano <b>navigabili</b>: oggi non portano da
+          nessuna parte.
+          <br><code>myLists</code>
+        </p>
+      </article>
+
+      <article class="card">
+        <div class="card-head">
+          <h3>Contenuto lista</h3>
+          <i class="dot d-new st" title="non esiste"></i>
+        </div>
+        <div class="route">app/(tabs)/lists/[listId].tsx</div>
+        <div class="wf">
+          <div class="bar s w40"></div>
+          <div class="bar t"></div>
+          <div class="poster-grid">
+            <div class="poster"></div><div class="poster"></div>
+          </div>
+          <div class="tabbar"><span></span><span></span><span class="on"></span><span></span></div>
+        </div>
+        <p class="uses">
+          <b>Non esisteva.</b> Si potevano creare liste senza poterci guardare dentro.
+          Va scritta sapendo che diventerà <b>condivisibile</b>.
+          <br><code>listMedia</code>
+        </p>
+      </article>
+
+      <article class="card">
+        <div class="card-head">
+          <h3>Dettaglio</h3>
+          <i class="dot d-rework st" title="riscritta da zero"></i>
+        </div>
+        <div class="route">app/movie/[id].tsx</div>
+        <div class="wf">
+          <div class="poster lg"></div>
+          <div class="bar t"></div>
+          <div class="bar s w100"></div>
+          <div class="bar s w75"></div>
+          <div class="acc"><i></i></div>
+          <div class="acc"><i></i></div>
+          <div class="acc"><i></i></div>
+        </div>
+        <p class="uses">
+          Backdrop, trama, generi, durata o stagioni, voto. Poi <b>tre sezioni a
+          comparsa</b>: cast, trailer, titoli simili.
+          <br><code>mediaDetails</code>
+        </p>
+      </article>
+
+      <article class="card">
+        <div class="card-head">
+          <h3>Profilo</h3>
+          <i class="dot d-done st" title="resta com'è"></i>
+        </div>
+        <div class="route">app/(tabs)/profile.tsx</div>
+        <div class="wf">
+          <div class="bar t"></div>
+          <div class="bar s w60"></div>
+          <div class="btn ghost"></div>
+          <div class="tabbar"><span></span><span></span><span></span><span class="on"></span></div>
+        </div>
+        <p class="uses">Nome ed esci. Diventerà la porta per <b>amici</b> e <b>richieste</b>.</p>
+      </article>
+
+    </div>
+  </section>
+
+  <section>
+    <h2>I pezzi con cui sono fatte</h2>
+    <p class="sub">
+      Atoms, molecole, organismi. Il verde è già scritto e verificato: è il contratto
+      che permette a sette agenti di lavorare senza pestarsi i piedi.
+    </p>
+    <div class="inv">
+      <div class="inv-col">
+        <h4>Atoms</h4>
+        <p class="k">mattoni, nessuna logica</p>
+        <ul>
+          <li><i class="dot d-done"></i> Screen</li>
+          <li><i class="dot d-done"></i> Button</li>
+          <li><i class="dot d-done"></i> TextField</li>
+          <li><i class="dot d-rework"></i> RatingBadge</li>
+          <li><i class="dot d-new"></i> PosterImage</li>
+          <li><i class="dot d-new"></i> BackdropImage</li>
+          <li><i class="dot d-new"></i> GenreTag</li>
+          <li><i class="dot d-new"></i> WatchedMark</li>
+        </ul>
+      </div>
+      <div class="inv-col">
+        <h4>Molecole</h4>
+        <p class="k">combinazioni di atoms</p>
+        <ul>
+          <li><i class="dot d-done"></i> FormField</li>
+          <li><i class="dot d-rework"></i> MediaCard</li>
+          <li><i class="dot d-new"></i> MediaPosterThumb</li>
+          <li><i class="dot d-new"></i> AccordionSection</li>
+          <li><i class="dot d-new"></i> CastMemberCard</li>
+          <li><i class="dot d-new"></i> GenreList</li>
+          <li><i class="dot d-new"></i> SeasonStepper</li>
+        </ul>
+      </div>
+      <div class="inv-col">
+        <h4>Organismi</h4>
+        <p class="k">sezioni intere</p>
+        <ul>
+          <li><i class="dot d-new"></i> MediaGrid</li>
+          <li><i class="dot d-rework"></i> DiscoverScreen</li>
+          <li><i class="dot d-rework"></i> FavoritesScreen</li>
+          <li><i class="dot d-rework"></i> ListsScreen</li>
+          <li><i class="dot d-new"></i> ListDetailScreen</li>
+          <li><i class="dot d-rework"></i> MediaDetailScreen</li>
+          <li><i class="dot d-done"></i> LoginForm</li>
+          <li><i class="dot d-done"></i> SignupForm</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Chi scrive cosa</h2>
+    <p class="sub">
+      Ogni agente possiede file che nessun altro tocca. È la condizione che rende sicuro
+      farli lavorare insieme.
+    </p>
+    <div class="tbl-wrap">
+      <table>
+        <thead>
+          <tr><th>Ondata</th><th>Agente</th><th>Possiede</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>1</td><td>backend</td><td><code>GraphQL/Models/discover</code>, <code>lib/tmdb.ts</code>, modello <code>Watched</code></td></tr>
+          <tr><td>1</td><td>atoms</td><td>PosterImage · BackdropImage · GenreTag · WatchedMark · RatingBadge</td></tr>
+          <tr><td>1</td><td>molecole</td><td>MediaCard · AccordionSection · SeasonStepper · CastMemberCard · GenreList · MediaGrid</td></tr>
+          <tr><td>2</td><td>Scopri</td><td>DiscoverScreen · <code>(tabs)/discover.tsx</code></td></tr>
+          <tr><td>2</td><td>Preferiti</td><td>FavoritesScreen · <code>(tabs)/favorites.tsx</code></td></tr>
+          <tr><td>2</td><td>Liste</td><td>ListsScreen · ListDetailScreen · <code>lists/*</code></td></tr>
+          <tr><td>2</td><td>Dettaglio</td><td>MediaDetailScreen · <code>movie/[id].tsx</code></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <p class="foot">
+    Fuori da questo giro: filtri di ricerca avanzata (giro 2) · amici e liste condivise
+    (giro 3). Entrambi hanno già un piano scritto in <span style="font-family:var(--mono);font-size:12.5px">docs/PLANES/</span>.
+  </p>
+</div>

@@ -5,3 +5,4 @@ import "./list";
 import "./listItem";
 import "./savedFilter";
 import "./discover";
+import "./watched";

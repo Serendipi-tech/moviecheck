@@ -1,8 +1,15 @@
 # Contratto di Fase 0
 
-**Stato:** scritto, in attesa di revisione · 29/11/2026
-**Serve a:** tutti e 6 gli agenti delle ondate 1 e 2
+**Stato:** revisionato da 2 agenti indipendenti, 3 bloccanti corretti · 30/11/2026
+**Serve a:** tutti e 7 gli agenti delle ondate 1 e 2
 **Piani di riferimento:** [`frontend-rifacimento.md`](frontend-rifacimento.md) · [`visto-e-serie.md`](visto-e-serie.md)
+
+> **Revisione 2.** Due agenti in sola lettura hanno trovato 3 bloccanti, diversi fra
+> loro: una contraddizione sulla proprietà dei file delle liste, l'assenza di un
+> elenco esplicito dei file backend da modificare (che nascondeva un problema più
+> grosso: il tipo GraphQL si chiama ancora `MovieSummary`, non `MediaSummary`), e un
+> caso in cui "votare implica visto" si contraddice con le serie TV. Tutti e tre
+> corretti qui sotto.
 
 ---
 
@@ -158,6 +165,11 @@ type RatingBadgeProps = {
 // Devono essere distinguibili a colpo d'occhio: oggi sono identici e si confondono.
 ```
 
+> **Quale variant usa `MediaCard`** (ambiguità segnalata in revisione): se
+> `media.myRating` non è `null`, mostra `variant="mine"` con quel valore. Altrimenti
+> `variant="tmdb"` con `media.voteAverage`. Mai due badge insieme: lo spazio della card
+> è conteso.
+
 ### Molecules
 
 ```ts
@@ -219,33 +231,60 @@ type MediaGridProps = {
 
 ## 5. Specifiche backend — ondata 1, agente «backend»
 
-### Query
+### 5.0 Il punto più critico, trovato in revisione: va rinominato un tipo GraphQL esistente
+
+Il codice attuale definisce già un tipo GraphQL, ma si chiama **`MovieSummary`**
+(`backend/GraphQL/Models/discover/discover.objects.ts:5`,
+`builder.objectRef<MovieSummaryShape>("MovieSummary")`). Il fragment già scritto lato
+mobile (`src/gql_crud/media/fragments.ts`) dichiara `fragment MediaSummaryFields on
+MediaSummary` — **un tipo che sul server non esiste**. Senza questo rename, le
+**quattro** query che usano quel fragment falliscono tutte in validazione, non solo
+`discoverMedia`.
+
+**Da rinominare, ovunque in `backend/GraphQL/Models/discover/`:**
+`MovieSummaryType` → `MediaSummaryType`, `MovieSummaryShape` → `MediaSummaryShape`,
+e la stringa `"MovieSummary"` passata a `objectRef` → `"MediaSummary"`.
+
+### 5.1 File da MODIFICARE (esistono già — non ridichiarare i campi mutation)
+
+| file | cosa cambia |
+| ---- | ----------- |
+| `discover.types.ts` | rinomina sopra + aggiungi a `MediaSummaryShape`: `overview: string \| null`, `genres: string[]`, `isWatched: boolean`, `seasonsWatched: number \| null` |
+| `discover.objects.ts` | rinomina sopra + esponi i 4 campi nuovi |
+| `discover.queries.ts` | `discoverMovies` → `discoverMedia`; accetta `mediaType`; sceglie `/discover/movie` o `/discover/tv`; mappa `title`/`name` e `release_date`/`first_air_date` secondo la tabella sotto; aggiunge `overview`, nomi generi, `isWatched`/`seasonsWatched` |
+| `favorite/favorite.mutations.ts` | `toggleFavorite` **esiste già** (riga 5): cambia `type: "Favorite"` in `type: MediaSummaryType` (o equivalente) e il `resolve` per restituire un `MediaSummaryShape` completo, non il solo record `Favorite`. **Non dichiararlo una seconda volta** con `builder.mutationField("toggleFavorite", …)`: Pothos lo rifiuterebbe come campo duplicato |
+| `favorite/favorite.queries.ts` | **esiste già** come `myFavorites` (riga 4), `type: ["Favorite"]`: **rinomina il campo in `favoriteMedia`** (il mobile lo chiama già così) e cambia il tipo di ritorno in `[MediaSummaryType]` |
+| `rating/rating.mutations.ts` | `upsertRating` **esiste già** (riga 5): stessa modifica — restituisce `MediaSummaryShape`, non il record `Rating` |
+
+Dato che una mutation come `toggleFavorite` conosce già `tmdbId`+`mediaType` ma non il
+titolo/poster (quelli vivono solo su TMDB), serve una chiamata TMDB anche da queste
+mutation per popolare i campi testuali. **Consigliato** un helper condiviso in questa
+cartella (es. `buildMediaSummary(tmdbId, mediaType, userId)`) richiamato da
+`discoverMedia`, `favoriteMedia`, `listMedia`, `toggleFavorite`, `setWatched`,
+`setSeasonsWatched`, `upsertRating` — evita di duplicare la stessa logica 7 volte. La
+scelta del nome/forma esatta dell'helper è tua: nessun altro agente tocca questa
+cartella.
+
+### 5.2 File da CREARE
 
 ```graphql
-discoverMedia(
-  mediaType: MediaType!
-  withGenres: [Int!]
-  year: Int
-  withWatchProviders: [Int!]
-  sortBy: String
-  page: Int
-): [MediaSummary!]!
-
+# davvero nuove (non esistono in nessuna forma):
 mediaDetails(tmdbId: Int!, mediaType: MediaType!): MediaDetail
-favoriteMedia: [MediaSummary!]!
 listMedia(listId: ID!): [MediaSummary!]!
-```
-
-### Mutation
-
-```graphql
-toggleFavorite(tmdbId: Int!, mediaType: MediaType!): MediaSummary!
 setWatched(tmdbId: Int!, mediaType: MediaType!, watched: Boolean!): MediaSummary!
 setSeasonsWatched(tmdbId: Int!, seasons: Int!): MediaSummary!
-upsertRating(tmdbId: Int!, mediaType: MediaType!, score: Int!, note: String): MediaSummary!
 ```
 
-### Modello Prisma da aggiungere
+`favoriteMedia` **non** è in questo elenco: è una rinomina di `myFavorites`, vedi 5.1.
+
+| file | contenuto |
+| ---- | --------- |
+| `GraphQL/Models/watched/watched.mutations.ts` | `setWatched`, `setSeasonsWatched` — vedi regole in 5.4 |
+| `GraphQL/Models/watched/index.ts` | `import "./watched.mutations";` |
+| `GraphQL/Models/index.ts` | aggiungi `import "./watched";` (file esistente, riga 6 circa — oggi importa `user,rating,favorite,list,listItem,savedFilter,discover`) |
+| `GraphQL/Models/list/list.queries.ts` *(esteso)* | `listMedia(listId)` — verifica che l'utente sia il proprietario (il modello di accesso condiviso arriva nel giro 3, per ora resta `userId` semplice) |
+| `GraphQL/Models/discover/discover.queries.ts` *(esteso)* | `mediaDetails` |
+| `prisma/schema.prisma` | modello `Watched` sotto, poi `npx prisma migrate dev` |
 
 ```prisma
 model Watched {
@@ -262,7 +301,7 @@ model Watched {
 }
 ```
 
-### Mappatura TMDB — misurata il 29/11/2026, non ricordata
+### 5.3 Mappatura TMDB — misurata il 29/11/2026, non ricordata
 
 | concetto | film | serie |
 | -------- | ---- | ----- |
@@ -276,15 +315,35 @@ model Watched {
 
 Il dettaglio usa **una sola** chiamata con `append_to_response=credits,videos,similar`.
 
-### Regole non negoziabili
+### 5.4 Regole non negoziabili
 
 1. **`isWatched` per le serie è calcolato**, non salvato: `seasonsWatched >= totalSeasons`.
    Salvarlo lo farebbe andare fuori sincrono quando TMDB aggiunge una stagione.
+
 2. **`setSeasonsWatched` rifiuta** un valore superiore alle stagioni reali, leggendo il
-   totale da TMDB (la cache di `tmdb.ts` evita quasi sempre la chiamata).
-3. **`upsertRating` crea anche la riga `Watched`** se manca — votare implica aver visto.
-   Va commentato nel resolver: è un effetto collaterale che sorprende chi legge.
-4. **`totalSeasons` non entra in `MediaSummary`**: TMDB non lo include negli elenchi,
+   totale da TMDB (`getTvSeasonCount` o simile, cache-abile in `tmdb.ts` come
+   `tmdbGet`). **Se TMDB non risponde o il totale non è determinabile, la mutation
+   rifiuta con un errore esplicito** ("impossibile verificare il numero di stagioni,
+   riprova") — non accetta mai il valore alla cieca. Trovato in revisione: il
+   contratto precedente non diceva cosa fare in questo caso.
+
+3. **`setWatched` si comporta diversamente per film e serie**, e va specificato perché
+   il contratto precedente non lo diceva (trovato in revisione):
+   - `watched: false` → **elimina** la riga `Watched` (stesso pattern già usato per
+     `Favorite`: la riga esiste = vero).
+   - `watched: true` su un **film** → crea la riga con `seasonsWatched: null`.
+   - `watched: true` su una **serie** → crea/aggiorna la riga con
+     `seasonsWatched` pari al totale reale (letto da TMDB): equivale a "segna tutte le
+     stagioni come viste".
+
+4. **`upsertRating` crea anche la riga `Watched`, ma SOLO per i film.** Trovato in
+   revisione: applicarlo anche alle serie produce una riga con `seasonsWatched` nullo
+   → `isWatched` calcolato resta `false`, contraddicendo "votare implica aver visto"
+   proprio nel caso che doveva coprire. Per le serie, votare **non** tocca
+   `seasonsWatched`: il progresso si aggiorna solo con `setSeasonsWatched`. Va
+   commentato nel resolver — è un'asimmetria che sorprende chi legge senza il commento.
+
+5. **`totalSeasons` non entra in `MediaSummary`**: TMDB non lo include negli elenchi,
    servirebbe una chiamata per ogni card.
 
 ---
@@ -295,8 +354,14 @@ Il dettaglio usa **una sola** chiamata con `append_to_response=credits,videos,si
 | ------ | -------- | --------- |
 | Scopri | `organisms/DiscoverScreen.tsx`, `app/(tabs)/discover.tsx` | tutto il resto |
 | Preferiti | `organisms/FavoritesScreen.tsx`, `app/(tabs)/favorites.tsx` | tutto il resto |
-| Liste | `organisms/ListsScreen.tsx`, `organisms/ListDetailScreen.tsx`, `app/(tabs)/lists/index.tsx`, `app/(tabs)/lists/[listId].tsx` | tutto il resto |
+| Liste | `organisms/ListsScreen.tsx`, `organisms/ListDetailScreen.tsx` | tutto il resto |
 | Dettaglio | `organisms/MediaDetailScreen.tsx`, `app/movie/[id].tsx` | tutto il resto |
+
+> **Corretto in revisione — contraddizione trovata.** La versione precedente
+> assegnava all'agente Liste anche `app/(tabs)/lists/index.tsx` e `[listId].tsx`, ma la
+> §2 li dichiara già scritti e intoccabili. Quei due file sono wrapper sottili che
+> compongono `ListsScreen`/`ListDetailScreen` passando le props giuste: **l'agente
+> Liste non li tocca**, lavora solo sugli organism.
 
 **Agente Liste — vincolo dal giro successivo:** le liste diventeranno condivisibili fra
 amici. Non dare per scontato nel codice che ogni lista sia tua: niente etichette fisse
@@ -317,10 +382,20 @@ amici. Non dare per scontato nel codice che ogni lista sia tua: niente etichette
 > L'agente «fondamenta UI» costruisce componenti e non dipende da dati reali; la
 > verifica visiva avviene dopo l'unione delle due consegne.
 
-### Due controlli sulla base, da fare prima di iniziare
+### Controlli sulla base, da fare prima di iniziare
 
 Come prescritto dal metodo (regola 10), ogni agente verifica di essere partito dalla
-versione giusta — e **si ferma se non la trova**:
+versione giusta — e **si ferma se non la trova**. I primi due esistevano già ma
+bastavano solo a verificare il rename `Movie*→Media*`, non lo stato reale della base:
+in revisione sono stati aggiunti il terzo e il quarto.
 
-1. `mobile/src/gql_crud/media/fragments.ts` esiste e contiene `isWatched`
-2. `mobile/src/types/domain.ts` esporta `MediaSummary` (non `MovieSummary`)
+1. `git log --oneline -1` mostra un commit uguale o successivo a quello consegnato nel
+   tuo mandato specifico (te lo scrivo io al lancio — non "l'ultimo", non "il tuo")
+2. `mobile/src/gql_crud/media/fragments.ts` esiste e contiene `isWatched`
+3. `mobile/src/types/domain.ts` esporta `MediaSummary` (non `MovieSummary`)
+4. `cd mobile && npx tsc --noEmit` non produce errori
+5. **Solo per l'agente backend**: `mobile/src/utils/apolloClient.ts` contiene
+   `keyFields: ["tmdbId", "mediaType"]` su `MediaSummary` — è il meccanismo su cui si
+   fonda l'intera promessa della §3.1 (mettere un preferito si aggiorna da solo
+   ovunque); se manca, l'intero giro perde il suo scopo principale e vale la pena
+   fermarsi a dirlo prima di scrivere una riga di resolver.

@@ -247,3 +247,15 @@ per non doverle riscrivere da capo.
 
 Le ultime due fasi si prestano all'albero di agenti; le prime tre no — sono in catena e
 toccano gli stessi file.
+
+---
+
+## 8. Aperto per quando si arriva qui
+
+**Nascondere una lista agli amici.** Nel modello sopra le liste sono private per
+difetto: nessun amico vede nulla finché non lo inviti esplicitamente in *quella*
+lista — quindi oggi non serve un campo "nascondi". Avrebbe senso solo se il modello
+reale diventasse l'opposto (i tuoi amici vedono di default l'elenco delle tue liste,
+es. dal tuo profilo, e tu ne nascondi alcune) — il che introdurrebbe anche una
+schermata non ancora pensata: "le liste di un amico". Lasciato aperto, da valutare
+quando si arriva a questo giro.

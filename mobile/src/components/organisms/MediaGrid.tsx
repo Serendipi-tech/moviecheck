@@ -35,7 +35,7 @@ export function MediaGrid({
       data={items}
       keyExtractor={(item) => `${item.mediaType}-${item.tmdbId}`}
       numColumns={2}
-      contentContainerStyle={{ gap: 12 }}
+      contentContainerStyle={{ gap: 12, paddingHorizontal: 12, paddingBottom: 12 }}
       columnWrapperStyle={{ gap: 12 }}
       ListEmptyComponent={<Text className="text-body text-muted">{emptyLabel}</Text>}
       renderItem={({ item }) => (

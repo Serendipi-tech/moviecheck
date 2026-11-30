@@ -1,15 +1,21 @@
 # Contratto di Fase 0
 
-**Stato:** revisionato da 2 agenti indipendenti, 3 bloccanti corretti · 30/11/2026
+**Stato:** 2 giri di revisione indipendente, 4 bloccanti corretti · 30/11/2026
 **Serve a:** tutti e 7 gli agenti delle ondate 1 e 2
 **Piani di riferimento:** [`frontend-rifacimento.md`](frontend-rifacimento.md) · [`visto-e-serie.md`](visto-e-serie.md)
 
-> **Revisione 2.** Due agenti in sola lettura hanno trovato 3 bloccanti, diversi fra
-> loro: una contraddizione sulla proprietà dei file delle liste, l'assenza di un
-> elenco esplicito dei file backend da modificare (che nascondeva un problema più
-> grosso: il tipo GraphQL si chiama ancora `MovieSummary`, non `MediaSummary`), e un
-> caso in cui "votare implica visto" si contraddice con le serie TV. Tutti e tre
-> corretti qui sotto.
+> **Giro 1.** Due agenti in sola lettura hanno trovato 3 bloccanti, diversi fra loro:
+> una contraddizione sulla proprietà dei file delle liste, l'assenza di un elenco
+> esplicito dei file backend da modificare (che nascondeva un problema più grosso: il
+> tipo GraphQL si chiama ancora `MovieSummary`, non `MediaSummary`), e un caso in cui
+> "votare implica visto" si contraddice con le serie TV.
+>
+> **Giro 2** (sulle sole parti corrette). Un quarto bloccante, non visto al primo giro
+> da nessuno dei due: la regola su come calcolare `isWatched` per le serie
+> contraddiceva quella su cosa può costare una query a lista. Corretto separando due
+> definizioni per contesto (lista vs dettaglio) — ha richiesto di riallineare anche la
+> spiegazione di un'altra regola che vi si appoggiava, per non lasciare una
+> correzione che ne rompe un'altra.
 
 ---
 
@@ -317,8 +323,25 @@ Il dettaglio usa **una sola** chiamata con `append_to_response=credits,videos,si
 
 ### 5.4 Regole non negoziabili
 
-1. **`isWatched` per le serie è calcolato**, non salvato: `seasonsWatched >= totalSeasons`.
-   Salvarlo lo farebbe andare fuori sincrono quando TMDB aggiunge una stagione.
+1. **`isWatched` ha due definizioni diverse a seconda di dove viene calcolato — non
+   un'unica formula.** Trovata in revisione una contraddizione: questa regola diceva
+   "calcolato da `seasonsWatched >= totalSeasons`" mentre la regola 5 vieta di leggere
+   `totalSeasons` proprio nelle query a lista che devono restituire `isWatched`
+   (`discoverMedia`, `favoriteMedia`, `listMedia`). Le due cose non possono stare
+   insieme: risolto separando i due contesti.
+
+   - **Nelle query a lista** (`discoverMedia`, `favoriteMedia`, `listMedia`):
+     `isWatched` per una serie significa **"esiste una riga `Watched`"** — stesso test
+     già usato per `isFavorite`, nessuna chiamata TMDB aggiuntiva. È
+     un'approssimazione voluta: include anche le serie "in corso", non solo quelle
+     completate. Per i film non cambia nulla (riga presente = visto, era già così).
+   - **In `mediaDetails`**: qui `totalSeasons` è già nella stessa risposta (nessun
+     costo aggiuntivo), quindi `isWatched` per una serie resta preciso:
+     `seasonsWatched >= totalSeasons`.
+
+   In nessuno dei due casi `isWatched` è **salvato**: cambia solo da dove legge il
+   dato con cui si calcola, mai la regola di fondo (mai un valore che TMDB può rendere
+   disincronizzato).
 
 2. **`setSeasonsWatched` rifiuta** un valore superiore alle stagioni reali, leggendo il
    totale da TMDB (`getTvSeasonCount` o simile, cache-abile in `tmdb.ts` come
@@ -334,14 +357,22 @@ Il dettaglio usa **una sola** chiamata con `append_to_response=credits,videos,si
    - `watched: true` su un **film** → crea la riga con `seasonsWatched: null`.
    - `watched: true` su una **serie** → crea/aggiorna la riga con
      `seasonsWatched` pari al totale reale (letto da TMDB): equivale a "segna tutte le
-     stagioni come viste".
+     stagioni come viste". **Stesso fallback della regola 2**: se il totale non è
+     determinabile, rifiuta con lo stesso errore esplicito — non un comportamento a
+     parte da reinventare qui.
 
-4. **`upsertRating` crea anche la riga `Watched`, ma SOLO per i film.** Trovato in
-   revisione: applicarlo anche alle serie produce una riga con `seasonsWatched` nullo
-   → `isWatched` calcolato resta `false`, contraddicendo "votare implica aver visto"
-   proprio nel caso che doveva coprire. Per le serie, votare **non** tocca
-   `seasonsWatched`: il progresso si aggiorna solo con `setSeasonsWatched`. Va
-   commentato nel resolver — è un'asimmetria che sorprende chi legge senza il commento.
+4. **`upsertRating` crea anche la riga `Watched`, ma SOLO per i film.** Per le serie,
+   votare **non** crea né tocca la riga `Watched`: il progresso si aggiorna solo con
+   `setSeasonsWatched`.
+
+   > **Motivo, riallineato dopo la correzione della regola 1** (la spiegazione
+   > precedente — "altrimenti `isWatched` resterebbe falso" — non vale più, perché ora
+   > nelle liste `isWatched` è "riga presente", quindi quella riga risulterebbe
+   > *vista*, non il contrario). Il vero motivo è un altro: creare la riga da un voto
+   > mostrerebbe la card con la spunta "visto" mentre il dettaglio della stessa serie
+   > direbbe "0 di N stagioni" — scheda e dettaglio in contraddizione fra loro,
+   > indipendentemente da quale formula calcola `isWatched`. Va commentato nel resolver:
+   > è un'asimmetria che sorprende chi legge senza il commento.
 
 5. **`totalSeasons` non entra in `MediaSummary`**: TMDB non lo include negli elenchi,
    servirebbe una chiamata per ogni card.

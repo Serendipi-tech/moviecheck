@@ -19,7 +19,14 @@ Tenere traccia di cosa hai già visto:
 | --------- | ------ |
 | granularità serie | contatore di stagioni, limitato al totale da TMDB |
 | supporto serie TV | **sì, in questo stesso giro** — altrimenti il contatore è irraggiungibile |
-| voto e visto | dare un voto segna automaticamente come visto |
+| voto e visto | dare un voto segna automaticamente come visto — **solo per i film** (vedi nota) |
+
+> **Eccezione per le serie, decisa in revisione del contratto (§5.4.4):** votare una
+> serie non tocca `seasonsWatched`. Applicare la regola anche lì creerebbe una riga
+> `Watched` con stagioni nulle, quindi `isWatched` calcolato resterebbe `false` —
+> l'opposto di "votare implica aver visto". Il progresso di una serie si aggiorna solo
+> con lo stepper stagioni. Conseguenza accettata: votare una serie mai iniziata non la
+> segna come vista — è una scelta nota, non un bug.
 
 ---
 

@@ -161,6 +161,9 @@ type GenreTagProps = { label: string };
 // src/components/atoms/WatchedMark.tsx
 type WatchedMarkProps = { watched: boolean };
 // Indicatore discreto (spunta), non un bottone: sulla card lo spazio è già conteso.
+// Per una serie "in corso" (es. 2 di 5 stagioni) questa spunta è comunque accesa:
+// nelle liste `isWatched` significa "riga presente", non "completata" (§5.4.1).
+// Non è "finita", è "ci stai dentro" — il dettaglio mostra il progresso preciso.
 
 // src/components/atoms/RatingBadge.tsx  — ESISTE, va esteso
 type RatingBadgeProps = {
@@ -330,14 +333,25 @@ Il dettaglio usa **una sola** chiamata con `append_to_response=credits,videos,si
    (`discoverMedia`, `favoriteMedia`, `listMedia`). Le due cose non possono stare
    insieme: risolto separando i due contesti.
 
-   - **Nelle query a lista** (`discoverMedia`, `favoriteMedia`, `listMedia`):
-     `isWatched` per una serie significa **"esiste una riga `Watched`"** — stesso test
-     già usato per `isFavorite`, nessuna chiamata TMDB aggiuntiva. È
-     un'approssimazione voluta: include anche le serie "in corso", non solo quelle
-     completate. Per i film non cambia nulla (riga presente = visto, era già così).
-   - **In `mediaDetails`**: qui `totalSeasons` è già nella stessa risposta (nessun
-     costo aggiuntivo), quindi `isWatched` per una serie resta preciso:
+   - **Ogni oggetto `MediaSummary`, ovunque compaia**: `isWatched` per una serie
+     significa **"esiste una riga `Watched`"** — stesso test già usato per
+     `isFavorite`, nessuna chiamata TMDB aggiuntiva. È un'approssimazione voluta:
+     include anche le serie "in corso", non solo quelle completate. Per i film non
+     cambia nulla (riga presente = visto, era già così).
+   - **Solo l'oggetto `MediaDetail` di primo livello** (il titolo che si sta aprendo,
+     non i suoi `similar[]`): qui `totalSeasons` è già nella stessa risposta TMDB
+     (nessun costo aggiuntivo), quindi `isWatched` resta preciso per una serie:
      `seasonsWatched >= totalSeasons`.
+
+   > **Il confine è per TIPO, non per nome di query** — trovato in revisione: la
+   > versione precedente diceva "nelle query a lista" vs "in `mediaDetails`", ma
+   > `mediaDetails.similar[]` restituisce oggetti `MediaSummary`, cioè la stessa forma
+   > usata da `discoverMedia`. Letta alla lettera, quella versione avrebbe fatto
+   > calcolare il test preciso anche per i ~20 titoli simili — cioè `totalSeasons` per
+   > ciascuno, la stessa chiamata-per-titolo che questa regola esiste per vietare, solo
+   > spostata dentro `mediaDetails` invece che dentro `discoverMedia`. **Il test
+   > economico vale per ogni `MediaSummary` senza eccezioni; solo il `MediaDetail` di
+   > primo livello usa quello preciso.**
 
    In nessuno dei due casi `isWatched` è **salvato**: cambia solo da dove legge il
    dato con cui si calcola, mai la regola di fondo (mai un valore che TMDB può rendere

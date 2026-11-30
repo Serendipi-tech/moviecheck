@@ -22,11 +22,12 @@ Tenere traccia di cosa hai già visto:
 | voto e visto | dare un voto segna automaticamente come visto — **solo per i film** (vedi nota) |
 
 > **Eccezione per le serie, decisa in revisione del contratto (§5.4.4):** votare una
-> serie non tocca `seasonsWatched`. Applicare la regola anche lì creerebbe una riga
-> `Watched` con stagioni nulle, quindi `isWatched` calcolato resterebbe `false` —
-> l'opposto di "votare implica aver visto". Il progresso di una serie si aggiorna solo
-> con lo stepper stagioni. Conseguenza accettata: votare una serie mai iniziata non la
-> segna come vista — è una scelta nota, non un bug.
+> serie non tocca `seasonsWatched`. Il motivo non è (più) che `isWatched` resterebbe
+> falso — nelle liste `isWatched` per una serie significa "riga `Watched` presente",
+> quindi quella riga risulterebbe *vista* (§5.4.1). Il motivo vero: creare la riga da
+> un voto mostrerebbe la card con la spunta "visto" mentre il dettaglio della stessa
+> serie direbbe "0 di N stagioni" — scheda e dettaglio in contraddizione fra loro. Il
+> progresso di una serie si aggiorna solo con lo stepper stagioni.
 
 ---
 
@@ -183,7 +184,7 @@ scritti.
 ```ts
 export type MediaSummary = {
   // ...campi già previsti
-  isWatched: boolean;            // film: riga presente · serie: completata
+  isWatched: boolean;            // film: riga presente · serie: riga presente (vedi nota sotto)
   seasonsWatched: number | null; // null per i film
 };
 
@@ -193,16 +194,26 @@ export type MediaDetail = MediaSummary & {
 };
 ```
 
-Nuove mutazioni:
+> **Dettaglio aggiunto dopo revisione del contratto (§5.4.1), non ripetuto qui per
+> intero:** `isWatched` per una serie ha due definizioni a seconda del contesto — "riga
+> presente" per ogni `MediaSummary` (liste **e** `mediaDetails.similar[]`, stessa
+> forma), preciso (`seasonsWatched >= totalSeasons`) solo per il `MediaDetail` di
+> primo livello, perché è l'unico punto dove `totalSeasons` è già disponibile senza
+> una chiamata TMDB in più. Il contratto è la fonte di verità su questo punto.
+
+Nuove mutazioni (il contratto le ha poi fatte restituire `MediaSummary!`, non
+`Watched`, per lo stesso motivo di `toggleFavorite`/`upsertRating`: §3.1):
 
 ```graphql
-setWatched(tmdbId: Int!, mediaType: MediaType!, watched: Boolean!) : Watched
-setSeasonsWatched(tmdbId: Int!, seasons: Int!)                     : Watched   # solo serie
+setWatched(tmdbId: Int!, mediaType: MediaType!, watched: Boolean!) : MediaSummary!
+setSeasonsWatched(tmdbId: Int!, seasons: Int!)                     : MediaSummary!   # solo serie
 ```
 
-`upsertRating` acquisisce un effetto collaterale: **crea anche la riga `Watched`** se
-manca. Va scritto nel codice con un commento, perché è esattamente il tipo di
-comportamento implicito che sorprende chi legge il resolver sei mesi dopo.
+`upsertRating` acquisisce un effetto collaterale, **solo per i film**: **crea anche la
+riga `Watched`** se manca. Per le serie non tocca `Watched` (§5.4.4 del contratto — il
+motivo è evitare una card "vista" con un dettaglio "0 di N", non una questione di
+valore di `isWatched`). Va scritto nel codice con un commento, perché è esattamente il
+tipo di comportamento implicito che sorprende chi legge il resolver sei mesi dopo.
 
 ---
 

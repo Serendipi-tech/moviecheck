@@ -35,7 +35,7 @@
     -webkit-font-smoothing: antialiased;
   }
 
-  .wrap { max-width: 1120px; margin: 0 auto; padding: var(--col) var(--col) 80px; }
+  .wrap { max-width: 1180px; margin: 0 auto; padding: var(--col) var(--col) 80px; }
 
   /* ---------- intestazione ---------- */
   header { padding: clamp(32px, 7vw, 72px) 0 clamp(28px, 5vw, 48px); border-bottom: 1px solid var(--hairline); }
@@ -58,9 +58,7 @@
 
   /* ---------- sezioni ---------- */
   section { padding-top: clamp(40px, 6vw, 68px); }
-  h2 {
-    margin: 0 0 6px; font-size: 22px; letter-spacing: -.02em; font-weight: 700;
-  }
+  h2 { margin: 0 0 6px; font-size: 22px; letter-spacing: -.02em; font-weight: 700; }
   .sub { margin: 0 0 26px; color: var(--muted); font-size: 14px; max-width: 64ch; }
 
   /* ---------- albero rotte ---------- */
@@ -80,42 +78,68 @@
   .t-rework { background: rgba(201,151,78,.16); color: #DDB579; }
 
   /* ---------- griglia schermate ---------- */
-  .screens { display: grid; gap: 20px; grid-template-columns: repeat(auto-fill, minmax(252px, 1fr)); }
-  .card {
-    background: var(--surface); border: 1px solid var(--hairline); border-radius: 14px;
-    padding: 16px; display: flex; flex-direction: column; gap: 14px;
-  }
-  .card-head { display: flex; align-items: baseline; gap: 10px; }
-  .card-head h3 { margin: 0; font-size: 16px; font-weight: 650; letter-spacing: -.01em; }
-  .card-head .st { margin-left: auto; flex: none; }
-  .route { font-family: var(--mono); font-size: 11px; color: var(--faint); word-break: break-all; }
+  .screens { display: grid; gap: 28px 20px; grid-template-columns: repeat(auto-fill, minmax(196px, 1fr)); }
+  .card { display: flex; flex-direction: column; gap: 12px; }
+  .card-head { display: flex; align-items: center; gap: 8px; }
+  .card-head h3 { margin: 0; font-size: 15px; font-weight: 650; letter-spacing: -.01em; }
+  .route { font-family: var(--mono); font-size: 10.5px; color: var(--faint); word-break: break-all; margin-top: -8px; }
 
-  /* ---------- wireframe ---------- */
-  .wf {
-    background: var(--ground); border: 1px solid var(--hairline); border-radius: 10px;
-    padding: 10px; height: 186px; display: flex; flex-direction: column; gap: 7px; overflow: hidden;
+  /* ---------- telefono: proporzioni reali 9:19.5 ---------- */
+  .phone {
+    width: 100%; max-width: 178px; margin: 0 auto;
+    aspect-ratio: 9 / 19.5;
+    background: var(--raised);
+    border-radius: 24px;
+    padding: 6px;
+    box-shadow: 0 0 0 1px var(--hairline);
   }
-  .bar { background: var(--raised); border-radius: 3px; }
-  .bar.t { height: 11px; width: 52%; background: #343442; }
+  .screen {
+    position: relative; height: 100%;
+    background: var(--ground); border-radius: 19px;
+    padding: 16px 9px 7px;
+    display: flex; flex-direction: column; gap: 6px; overflow: hidden;
+  }
+  .screen::before { /* notch */
+    content: ""; position: absolute; top: 5px; left: 50%; transform: translateX(-50%);
+    width: 42px; height: 6px; border-radius: 99px; background: var(--raised);
+  }
+
+  .bar { background: var(--raised); border-radius: 3px; flex: none; }
+  .bar.t { height: 12px; width: 56%; background: #3A3A47; }
   .bar.s { height: 6px; }
-  .w40 { width: 40%; } .w60 { width: 60%; } .w75 { width: 75%; } .w100 { width: 100%; }
-  .poster-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
+  .w40 { width: 40%; } .w55 { width: 55%; } .w75 { width: 75%; } .w100 { width: 100%; }
+
+  .poster-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; flex: none; }
   .poster { background: var(--placeholder); border-radius: 4px; aspect-ratio: 2/3; border: 1px solid #2B2B36; }
-  .poster.lg { aspect-ratio: 16/9; }
-  .row { background: var(--raised); border-radius: 5px; height: 26px; display: flex; align-items: center; padding: 0 7px; gap: 6px; }
-  .row::before { content: ""; width: 16px; height: 16px; border-radius: 3px; background: var(--placeholder); flex: none; }
+  .backdrop { background: var(--placeholder); border-radius: 6px; aspect-ratio: 16/9; border: 1px solid #2B2B36; flex: none; }
+
+  .row { background: var(--surface); border-radius: 5px; height: 24px; display: flex; align-items: center; padding: 0 6px; gap: 5px; flex: none; }
+  .row::before { content: ""; width: 14px; height: 14px; border-radius: 3px; background: var(--placeholder); flex: none; }
   .row i { height: 5px; background: #3A3A47; border-radius: 2px; flex: 1; font-style: normal; }
-  .acc { background: var(--raised); border-radius: 5px; height: 20px; display: flex; align-items: center; justify-content: space-between; padding: 0 8px; }
-  .acc i { height: 5px; width: 42%; background: #3A3A47; border-radius: 2px; }
-  .acc::after { content: "›"; color: var(--faint); font-size: 13px; line-height: 1; transform: rotate(90deg); }
-  .tabbar { margin-top: auto; display: flex; gap: 5px; padding-top: 8px; border-top: 1px solid var(--hairline); }
+
+  .acc { background: var(--surface); border-radius: 5px; height: 21px; display: flex; align-items: center; justify-content: space-between; padding: 0 7px; flex: none; }
+  .acc i { height: 5px; width: 44%; background: #3A3A47; border-radius: 2px; }
+  .acc::after { content: "›"; color: var(--faint); font-size: 12px; line-height: 1; transform: rotate(90deg); }
+
+  .field { height: 24px; border: 1px solid var(--hairline); border-radius: 6px; background: var(--surface); flex: none; }
+  .btn { height: 24px; border-radius: 6px; background: var(--accent); flex: none; }
+  .btn.ghost { background: transparent; border: 1px solid var(--hairline); }
+  .seg { display: flex; gap: 5px; flex: none; }
+  .seg div { flex: 1; height: 19px; border-radius: 99px; border: 1px solid var(--hairline); }
+  .seg div.on { background: var(--accent); border-color: var(--accent); }
+
+  /* Spinge in fondo ciò che segue, dove non c'è una tab bar a farlo */
+  .grow { flex: 1 1 auto; }
+  /* Area che scorre: il contenuto in eccesso viene tagliato dal bordo dello
+     schermo, come su un telefono vero, senza spostare la tab bar */
+  .scrollarea { flex: 1 1 auto; min-height: 0; overflow: hidden; }
+
+  .tabbar { margin-top: auto; display: flex; gap: 4px; padding-top: 7px; border-top: 1px solid var(--hairline); flex: none; }
   .tabbar span { flex: 1; height: 5px; border-radius: 2px; background: #2E2E3A; }
   .tabbar span.on { background: var(--accent); }
-  .field { height: 26px; border: 1px solid var(--hairline); border-radius: 6px; background: var(--surface); }
-  .btn { height: 26px; border-radius: 6px; background: var(--accent); }
-  .btn.ghost { background: transparent; border: 1px solid var(--hairline); }
+  .home { width: 46px; height: 3px; border-radius: 99px; background: #2E2E3A; margin: 6px auto 0; flex: none; }
 
-  .uses { font-size: 12.5px; color: var(--muted); line-height: 1.7; }
+  .uses { font-size: 12.5px; color: var(--muted); line-height: 1.65; margin: 0; }
   .uses b { color: var(--ink); font-weight: 600; }
   .uses code { font-family: var(--mono); font-size: 11.5px; color: #C9A9AD; }
 
@@ -127,7 +151,7 @@
   .inv-col ul { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 7px; }
   .inv-col li { display: flex; align-items: center; gap: 9px; font-family: var(--mono); font-size: 12.5px; }
 
-  /* ---------- tabella dati ---------- */
+  /* ---------- tabella ---------- */
   .tbl-wrap { overflow-x: auto; border: 1px solid var(--hairline); border-radius: 12px; background: var(--surface); }
   table { border-collapse: collapse; width: 100%; min-width: 440px; }
   th, td { text-align: left; padding: 12px 18px; border-bottom: 1px solid var(--hairline); font-size: 13.5px; }
@@ -140,11 +164,12 @@
 
 <div class="wrap">
   <header>
-    <p class="eyebrow">Moviecheck · giro 1</p>
+    <p class="eyebrow">Moviecheck · giro 1 · iOS e Android</p>
     <h1>Le schermate, prima di costruirle</h1>
     <p class="lede">
       Sette agenti stanno per lavorare in parallelo su questa struttura. Questa è la
       mappa da approvare: cosa esiste già, cosa va rifatto, cosa non esiste ancora.
+      I riquadri sono telefoni veri, in proporzione 9:19.5.
     </p>
     <div class="legend">
       <span><i class="dot d-done"></i> esiste e resta com'è</span>
@@ -181,63 +206,59 @@
   </section>
 
   <section>
-    <h2>Le sette schermate</h2>
+    <h2>Le otto schermate</h2>
     <p class="sub">
-      Ogni riquadro è il telefono: mostra come il contenuto si dispone, non il colore
-      definitivo. La barra rossa in basso indica la scheda attiva.
+      Ogni telefono mostra come il contenuto si dispone e quanto ne entra davvero in
+      uno schermo. La barra rossa in basso indica la scheda attiva.
     </p>
 
     <div class="screens">
 
       <article class="card">
-        <div class="card-head">
-          <h3>Accedi</h3>
-          <i class="dot d-done st" title="resta com'è"></i>
-        </div>
-        <div class="route">app/(auth)/login.tsx</div>
-        <div class="wf">
+        <div class="card-head"><i class="dot d-done"></i><h3>Accedi</h3></div>
+        <div class="route">(auth)/login.tsx</div>
+        <div class="phone"><div class="screen">
           <div class="bar t"></div>
           <div class="bar s w40"></div><div class="field"></div>
           <div class="bar s w40"></div><div class="field"></div>
           <div class="btn"></div>
           <div class="btn ghost"></div>
-        </div>
+          <div class="grow"></div>
+          <div class="home"></div>
+        </div></div>
         <p class="uses">Email e password. <b>Non si tocca</b> in questo giro.</p>
       </article>
 
       <article class="card">
-        <div class="card-head">
-          <h3>Crea account</h3>
-          <i class="dot d-done st" title="resta com'è"></i>
-        </div>
-        <div class="route">app/(auth)/signup.tsx</div>
-        <div class="wf">
+        <div class="card-head"><i class="dot d-done"></i><h3>Crea account</h3></div>
+        <div class="route">(auth)/signup.tsx</div>
+        <div class="phone"><div class="screen">
           <div class="bar t"></div>
           <div class="bar s w40"></div><div class="field"></div>
           <div class="bar s w40"></div><div class="field"></div>
           <div class="bar s w40"></div><div class="field"></div>
           <div class="btn"></div>
-        </div>
-        <p class="uses">Nome, email, password. <b>Non si tocca</b> — ma acquisterà lo <b>username</b> quando arriveranno gli amici.</p>
+          <div class="btn ghost"></div>
+          <div class="grow"></div>
+          <div class="home"></div>
+        </div></div>
+        <p class="uses">Nome, email, password. Acquisterà lo <b>username</b> quando arriveranno gli amici.</p>
       </article>
 
       <article class="card">
-        <div class="card-head">
-          <h3>Scopri</h3>
-          <i class="dot d-rework st" title="da rifare"></i>
-        </div>
-        <div class="route">app/(tabs)/discover.tsx</div>
-        <div class="wf">
+        <div class="card-head"><i class="dot d-rework"></i><h3>Scopri</h3></div>
+        <div class="route">(tabs)/discover.tsx</div>
+        <div class="phone"><div class="screen">
           <div class="bar t"></div>
-          <div style="display:flex;gap:6px">
-            <div class="btn" style="flex:1;height:20px"></div>
-            <div class="btn ghost" style="flex:1;height:20px"></div>
-          </div>
-          <div class="poster-grid">
+          <div class="seg"><div class="on"></div><div></div></div>
+          <div class="scrollarea"><div class="poster-grid">
             <div class="poster"></div><div class="poster"></div>
-          </div>
+            <div class="poster"></div><div class="poster"></div>
+            <div class="poster"></div><div class="poster"></div>
+          </div></div>
           <div class="tabbar"><span class="on"></span><span></span><span></span><span></span></div>
-        </div>
+          <div class="home"></div>
+        </div></div>
         <p class="uses">
           Griglia a due colonne con <b>poster e trama</b>, più il selettore
           <b>Film / Serie</b> — oggi le serie non esistono nell'app.
@@ -246,18 +267,18 @@
       </article>
 
       <article class="card">
-        <div class="card-head">
-          <h3>Preferiti</h3>
-          <i class="dot d-rework st" title="da rifare"></i>
-        </div>
-        <div class="route">app/(tabs)/favorites.tsx</div>
-        <div class="wf">
+        <div class="card-head"><i class="dot d-rework"></i><h3>Preferiti</h3></div>
+        <div class="route">(tabs)/favorites.tsx</div>
+        <div class="phone"><div class="screen">
           <div class="bar t"></div>
-          <div class="poster-grid">
+          <div class="scrollarea"><div class="poster-grid">
             <div class="poster"></div><div class="poster"></div>
-          </div>
+            <div class="poster"></div><div class="poster"></div>
+            <div class="poster"></div><div class="poster"></div>
+          </div></div>
           <div class="tabbar"><span></span><span class="on"></span><span></span><span></span></div>
-        </div>
+          <div class="home"></div>
+        </div></div>
         <p class="uses">
           Oggi mostra <b>«Film #603»</b>: il database salva solo l'id TMDB, quindi non
           c'era proprio il dato per fare di meglio.
@@ -266,22 +287,21 @@
       </article>
 
       <article class="card">
-        <div class="card-head">
-          <h3>Liste</h3>
-          <i class="dot d-rework st" title="da rifare"></i>
-        </div>
-        <div class="route">app/(tabs)/lists/index.tsx</div>
-        <div class="wf">
+        <div class="card-head"><i class="dot d-rework"></i><h3>Liste</h3></div>
+        <div class="route">(tabs)/lists/index.tsx</div>
+        <div class="phone"><div class="screen">
           <div class="bar t"></div>
-          <div style="display:flex;gap:6px">
+          <div style="display:flex;gap:5px;flex:none">
             <div class="field" style="flex:1"></div>
-            <div class="btn" style="width:46px"></div>
+            <div class="btn" style="width:40px"></div>
           </div>
           <div class="row"><i></i></div>
           <div class="row"><i></i></div>
           <div class="row"><i></i></div>
+          <div class="row"><i></i></div>
           <div class="tabbar"><span></span><span></span><span class="on"></span><span></span></div>
-        </div>
+          <div class="home"></div>
+        </div></div>
         <p class="uses">
           Elenco e creazione. Le righe diventano <b>navigabili</b>: oggi non portano da
           nessuna parte.
@@ -290,19 +310,19 @@
       </article>
 
       <article class="card">
-        <div class="card-head">
-          <h3>Contenuto lista</h3>
-          <i class="dot d-new st" title="non esiste"></i>
-        </div>
-        <div class="route">app/(tabs)/lists/[listId].tsx</div>
-        <div class="wf">
+        <div class="card-head"><i class="dot d-new"></i><h3>Contenuto lista</h3></div>
+        <div class="route">(tabs)/lists/[listId].tsx</div>
+        <div class="phone"><div class="screen">
           <div class="bar s w40"></div>
           <div class="bar t"></div>
-          <div class="poster-grid">
+          <div class="scrollarea"><div class="poster-grid">
             <div class="poster"></div><div class="poster"></div>
-          </div>
+            <div class="poster"></div><div class="poster"></div>
+            <div class="poster"></div><div class="poster"></div>
+          </div></div>
           <div class="tabbar"><span></span><span></span><span class="on"></span><span></span></div>
-        </div>
+          <div class="home"></div>
+        </div></div>
         <p class="uses">
           <b>Non esisteva.</b> Si potevano creare liste senza poterci guardare dentro.
           Va scritta sapendo che diventerà <b>condivisibile</b>.
@@ -311,20 +331,27 @@
       </article>
 
       <article class="card">
-        <div class="card-head">
-          <h3>Dettaglio</h3>
-          <i class="dot d-rework st" title="riscritta da zero"></i>
-        </div>
-        <div class="route">app/movie/[id].tsx</div>
-        <div class="wf">
-          <div class="poster lg"></div>
-          <div class="bar t"></div>
-          <div class="bar s w100"></div>
-          <div class="bar s w75"></div>
-          <div class="acc"><i></i></div>
-          <div class="acc"><i></i></div>
-          <div class="acc"><i></i></div>
-        </div>
+        <div class="card-head"><i class="dot d-rework"></i><h3>Dettaglio</h3></div>
+        <div class="route">movie/[id].tsx</div>
+        <div class="phone"><div class="screen" style="padding-left:0;padding-right:0">
+          <div class="backdrop" style="border-radius:0;border-left:0;border-right:0"></div>
+          <div style="padding:0 9px;display:flex;flex-direction:column;gap:6px;flex:1">
+            <div class="bar t"></div>
+            <div class="bar s w55"></div>
+            <div class="bar s w100"></div>
+            <div class="bar s w100"></div>
+            <div class="bar s w75"></div>
+            <div style="display:flex;gap:5px;flex:none">
+              <div class="btn" style="flex:1"></div>
+              <div class="btn ghost" style="flex:1"></div>
+            </div>
+            <div class="acc"><i></i></div>
+            <div class="acc"><i></i></div>
+            <div class="acc"><i></i></div>
+            <div class="grow"></div>
+            <div class="home"></div>
+          </div>
+        </div></div>
         <p class="uses">
           Backdrop, trama, generi, durata o stagioni, voto. Poi <b>tre sezioni a
           comparsa</b>: cast, trailer, titoli simili.
@@ -333,17 +360,15 @@
       </article>
 
       <article class="card">
-        <div class="card-head">
-          <h3>Profilo</h3>
-          <i class="dot d-done st" title="resta com'è"></i>
-        </div>
-        <div class="route">app/(tabs)/profile.tsx</div>
-        <div class="wf">
+        <div class="card-head"><i class="dot d-done"></i><h3>Profilo</h3></div>
+        <div class="route">(tabs)/profile.tsx</div>
+        <div class="phone"><div class="screen">
           <div class="bar t"></div>
-          <div class="bar s w60"></div>
+          <div class="bar s w55"></div>
           <div class="btn ghost"></div>
           <div class="tabbar"><span></span><span></span><span></span><span class="on"></span></div>
-        </div>
+          <div class="home"></div>
+        </div></div>
         <p class="uses">Nome ed esci. Diventerà la porta per <b>amici</b> e <b>richieste</b>.</p>
       </article>
 

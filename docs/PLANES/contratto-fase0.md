@@ -270,9 +270,20 @@ titolo/poster (quelli vivono solo su TMDB), serve una chiamata TMDB anche da que
 mutation per popolare i campi testuali. **Consigliato** un helper condiviso in questa
 cartella (es. `buildMediaSummary(tmdbId, mediaType, userId)`) richiamato da
 `discoverMedia`, `favoriteMedia`, `listMedia`, `toggleFavorite`, `setWatched`,
-`setSeasonsWatched`, `upsertRating` — evita di duplicare la stessa logica 7 volte. La
-scelta del nome/forma esatta dell'helper è tua: nessun altro agente tocca questa
-cartella.
+`setSeasonsWatched`, `upsertRating` **e `mediaDetails`** — evita di duplicare la stessa
+logica 8 volte. La scelta del nome/forma esatta dell'helper è tua: nessun altro agente
+tocca questa cartella.
+
+> **`mediaDetails` non va escluso dall'arricchimento per-utente — bloccante trovato in
+> revisione.** Senza, sia il titolo principale sia ogni elemento di `similar[]`
+> tornerebbero con `isFavorite: false`, `myRating: null`, `isWatched: false` di
+> default. Poiché `MediaSummary` ha `keyFields: ["tmdbId","mediaType"]` lato Apollo
+> (§7, punto 5), un `similar[]` che contiene un titolo già nei preferiti **spegnerebbe
+> silenziosamente quella stella in tutte le schermate aperte**, senza che l'utente
+> abbia toccato nulla — lo stesso meccanismo che rende utile la §3.1 diventa un danno
+> se il dato sorgente è incompleto. Il batch su `Favorite`/`Rating`/`Watched` va fatto
+> per il titolo principale **e** per ciascuno dei `tmdbId` in `similar[]`, nella stessa
+> chiamata batch, non con N query separate.
 
 ### 5.2 File da CREARE
 

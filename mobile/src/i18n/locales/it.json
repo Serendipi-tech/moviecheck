@@ -1,0 +1,59 @@
+{
+  "common": {
+    "movie": "Film",
+    "tv": "Serie",
+    "loading": "Caricamento…"
+  },
+  "tabs": {
+    "discover": "Scopri",
+    "favorites": "Preferiti",
+    "lists": "Liste",
+    "profile": "Profilo"
+  },
+  "auth": {
+    "login": {
+      "title": "Accedi",
+      "emailLabel": "Email",
+      "passwordLabel": "Password",
+      "submit": "Accedi",
+      "submitting": "Accesso…",
+      "error": "Email o password non corretti.",
+      "switchToSignup": "Non hai un account? Registrati"
+    },
+    "signup": {
+      "title": "Crea account",
+      "nameLabel": "Nome",
+      "emailLabel": "Email",
+      "passwordLabel": "Password",
+      "submit": "Registrati",
+      "submitting": "Creazione…",
+      "error": "Non è stato possibile creare l'account.",
+      "switchToLogin": "Hai già un account? Accedi"
+    }
+  },
+  "discover": {
+    "title": "Scopri",
+    "empty": "Nessun risultato."
+  },
+  "favorites": {
+    "title": "Preferiti",
+    "remove": "Rimuovi",
+    "empty": "Nessun preferito salvato."
+  },
+  "lists": {
+    "title": "Le mie liste",
+    "newListPlaceholder": "Nome nuova lista",
+    "create": "Crea",
+    "delete": "Elimina",
+    "empty": "Nessuna lista creata."
+  },
+  "profile": {
+    "title": "Profilo",
+    "logout": "Esci"
+  },
+  "movieDetail": {
+    "addFavorite": "Aggiungi ai preferiti",
+    "removeFavorite": "Rimuovi dai preferiti",
+    "rateExample": "Vota 8"
+  }
+}

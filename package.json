@@ -1,0 +1,16 @@
+{
+  "name": "moviecheck",
+  "version": "1.0.0",
+  "description": "",
+  "private": true,
+  "scripts": {
+    "dev": "concurrently -n mobile,backend -c blue,green \"npm --prefix mobile run start\" \"npm --prefix backend run dev\"",
+    "build:backend": "npm --prefix backend run build"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "devDependencies": {
+    "concurrently": "^10.0.7"
+  }
+}

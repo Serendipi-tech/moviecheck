@@ -1,0 +1,54 @@
+import { useCallback, useEffect, useState } from "react";
+import { useMutation, useQuery } from "@apollo/client/react";
+import { LOGIN, SIGNUP } from "../../gql_crud/user/mutations";
+import { ME } from "../../gql_crud/user/queries";
+import { AUTH_TOKEN_KEY } from "../apolloClient";
+import { deleteToken, getToken, setToken } from "../tokenStorage";
+import type { AuthPayload, User } from "../../types/domain";
+
+export function useAuth() {
+  const [checkingToken, setCheckingToken] = useState(true);
+  const [hasToken, setHasToken] = useState(false);
+  const [loginMutation] = useMutation<{ login: AuthPayload }>(LOGIN);
+  const [signupMutation] = useMutation<{ signup: AuthPayload }>(SIGNUP);
+  const { data, refetch } = useQuery<{ me: User }>(ME, { skip: !hasToken });
+
+  useEffect(() => {
+    getToken(AUTH_TOKEN_KEY).then((token) => {
+      setHasToken(!!token);
+      setCheckingToken(false);
+    });
+  }, []);
+
+  const persistSession = useCallback(async (token: string) => {
+    await setToken(AUTH_TOKEN_KEY, token);
+    setHasToken(true);
+    await refetch();
+  }, [refetch]);
+
+  const login = useCallback(async (email: string, password: string) => {
+    const { data: result } = await loginMutation({ variables: { email, password } });
+    if (!result) throw new Error("Login senza risposta dal server");
+    await persistSession(result.login.token);
+  }, [loginMutation, persistSession]);
+
+  const signup = useCallback(async (email: string, password: string, displayName?: string) => {
+    const { data: result } = await signupMutation({ variables: { email, password, displayName } });
+    if (!result) throw new Error("Registrazione senza risposta dal server");
+    await persistSession(result.signup.token);
+  }, [signupMutation, persistSession]);
+
+  const logout = useCallback(async () => {
+    await deleteToken(AUTH_TOKEN_KEY);
+    setHasToken(false);
+  }, []);
+
+  return {
+    isAuthenticated: hasToken,
+    isLoading: checkingToken,
+    user: data?.me ?? null,
+    login,
+    signup,
+    logout,
+  };
+}

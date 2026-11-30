@@ -1,0 +1,88 @@
+generator client {
+  provider = "prisma-client-js"
+  output   = "../generated/prisma"
+}
+
+generator pothos {
+  provider = "prisma-pothos-types"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+enum MediaType {
+  MOVIE
+  TV
+}
+
+model User {
+  id           String        @id @default(cuid())
+  email        String        @unique
+  passwordHash String
+  displayName  String?
+  createdAt    DateTime      @default(now())
+  ratings      Rating[]
+  favorites    Favorite[]
+  lists        List[]
+  savedFilters SavedFilter[]
+}
+
+model Rating {
+  id        String    @id @default(cuid())
+  userId    String
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  tmdbId    Int
+  mediaType MediaType
+  score     Int
+  note      String?
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+
+  @@unique([userId, tmdbId, mediaType])
+}
+
+model Favorite {
+  id        String    @id @default(cuid())
+  userId    String
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  tmdbId    Int
+  mediaType MediaType
+  addedAt   DateTime  @default(now())
+
+  @@unique([userId, tmdbId, mediaType])
+}
+
+model List {
+  id        String     @id @default(cuid())
+  userId    String
+  user      User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  name      String
+  createdAt DateTime   @default(now())
+  updatedAt DateTime   @updatedAt
+  items     ListItem[]
+}
+
+model ListItem {
+  id        String    @id @default(cuid())
+  listId    String
+  list      List      @relation(fields: [listId], references: [id], onDelete: Cascade)
+  tmdbId    Int
+  mediaType MediaType
+  addedAt   DateTime  @default(now())
+
+  @@unique([listId, tmdbId, mediaType])
+}
+
+model SavedFilter {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  name      String
+  params    Json
+  createdAt DateTime @default(now())
+
+  @@unique([userId, name])
+}

@@ -1,0 +1,31 @@
+import { useMutation, useQuery } from "@apollo/client/react";
+import {
+  ADD_ITEM_TO_LIST,
+  CREATE_LIST,
+  DELETE_LIST,
+  REMOVE_ITEM_FROM_LIST,
+} from "../../gql_crud/list/mutations";
+import { MY_LISTS } from "../../gql_crud/list/queries";
+import type { ListSummary, MediaType } from "../../types/domain";
+
+export function useLists() {
+  const { data, loading, error } = useQuery<{ myLists: ListSummary[] }>(MY_LISTS);
+  const refetchQueries = [{ query: MY_LISTS }];
+
+  const [createListMutation] = useMutation(CREATE_LIST, { refetchQueries });
+  const [deleteListMutation] = useMutation(DELETE_LIST, { refetchQueries });
+  const [addItemMutation] = useMutation(ADD_ITEM_TO_LIST, { refetchQueries });
+  const [removeItemMutation] = useMutation(REMOVE_ITEM_FROM_LIST, { refetchQueries });
+
+  return {
+    lists: data?.myLists ?? [],
+    loading,
+    error,
+    createList: (name: string) => createListMutation({ variables: { name } }),
+    deleteList: (listId: string) => deleteListMutation({ variables: { listId } }),
+    addItemToList: (listId: string, tmdbId: number, mediaType: MediaType) =>
+      addItemMutation({ variables: { listId, tmdbId, mediaType } }),
+    removeItemFromList: (listId: string, tmdbId: number, mediaType: MediaType) =>
+      removeItemMutation({ variables: { listId, tmdbId, mediaType } }),
+  };
+}

@@ -30,7 +30,7 @@ export function LoginForm({ onSubmit, onNavigateToSignup }: LoginFormProps) {
 
   return (
     <View className="flex-1 gap-4 bg-background p-6">
-      <Text className="text-2xl font-bold text-text">{t("auth.login.title")}</Text>
+      <Text className="text-screen font-bold text-text">{t("auth.login.title")}</Text>
       <FormField
         label={t("auth.login.emailLabel")}
         value={email}
@@ -39,7 +39,7 @@ export function LoginForm({ onSubmit, onNavigateToSignup }: LoginFormProps) {
         keyboardType="email-address"
       />
       <FormField label={t("auth.login.passwordLabel")} value={password} onChangeText={setPassword} secureTextEntry />
-      {error ? <Text className="text-sm text-primary">{error}</Text> : null}
+      {error ? <Text className="text-body text-primary">{error}</Text> : null}
       <Button
         label={submitting ? t("auth.login.submitting") : t("auth.login.submit")}
         onPress={handleSubmit}

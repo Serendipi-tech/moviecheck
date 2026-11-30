@@ -9,7 +9,7 @@ type FormFieldProps = TextInputProps & {
 export function FormField({ label, ...inputProps }: FormFieldProps) {
   return (
     <View className="gap-1">
-      <Text className="text-sm font-medium text-muted">{label}</Text>
+      <Text className="text-body font-medium text-muted">{label}</Text>
       <TextField {...inputProps} />
     </View>
   );

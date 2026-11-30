@@ -71,7 +71,57 @@ stati lasciati agli agenti, due di loro avrebbero modificato lo stesso file.
 
 ---
 
-## 4. Specifiche dei componenti — ondata 1, agente «fondamenta UI»
+## 3-bis. Vocabolario visivo — obbligatorio per tutti
+
+Il contratto fissa i dati; questo fissa l'aspetto. **Nessun agente scrive una misura o
+un colore grezzo.**
+
+### Tipografia: si scrive il ruolo, non la misura
+
+| classe | uso | px |
+| ------ | --- | -- |
+| `text-display` | titolo di un contenuto (dettaglio) | 28 |
+| `text-screen` | titolo di schermata | 24 |
+| `text-section` | titolo di sezione / accordion | 18 |
+| `text-card` | titolo dentro una card | 15 |
+| `text-body` | testo corrente, trame | 14 |
+| `text-caption` | metadati: anno, tipo, ruolo | 12 |
+
+> **Vietato** `text-xs`, `text-sm`, `text-lg`, `text-2xl`… Il codice esistente è già
+> stato migrato: non ne resta nemmeno uno, e un `grep` lo dimostra.
+
+### Colori: solo da `theme/palette.js`
+
+Oltre a quelli noti (`background`, `surface`, `surfaceAlt`, `border`, `text`, `muted`,
+`primary`), ora esistono:
+
+| token | quando |
+| ----- | ------ |
+| `danger` | azioni distruttive — **non** usare `primary`, che è il marchio |
+| `disabled`, `textDisabled` | controlli non attivi |
+| `placeholder` | sfondo di un poster che TMDB non ha |
+| `overlay` | velo sopra un backdrop, perché il testo resti leggibile |
+
+### Il componente `Screen` avvolge ogni schermata
+
+```ts
+type ScreenProps = {
+  children: ReactNode;
+  title?: string;                 // reso con text-screen, uguale ovunque
+  flush?: boolean;                // toglie il margine laterale (griglie a tutta larghezza)
+  edges?: readonly Edge[];        // default ["top"]; il dettaglio usa ["top","bottom"]
+};
+```
+
+Risolve tre cose in un posto solo: **safe area** (prima non applicata da nessuna parte:
+col notch il titolo finiva sotto la barra di stato), sfondo, e margine laterale — che
+variava fra `p-3`, `p-4` e `p-6`.
+
+> Le schermate **non** scelgono più il proprio padding né il proprio sfondo.
+
+---
+
+## 4. Specifiche dei componenti — ondata 1, agente «atoms» e agente «molecole»
 
 ### Atoms
 

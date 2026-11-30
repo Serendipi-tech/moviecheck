@@ -18,14 +18,14 @@ export function MediaCard({ media, onPress, onToggleFavorite }: MediaCardProps) 
     <Pressable onPress={onPress} className="flex-row items-center gap-3 rounded-xl bg-surface p-3">
       <View className="flex-1 gap-1">
         <Text className="font-semibold text-text">{media.title}</Text>
-        <Text className="text-xs text-muted">
+        <Text className="text-caption text-muted">
           {media.mediaType === "MOVIE" ? t("common.movie") : t("common.tv")} ·{" "}
           {media.releaseYear ?? t("common.notAvailable")}
         </Text>
       </View>
       <RatingBadge score={media.myRating} />
       <Pressable onPress={onToggleFavorite} hitSlop={8}>
-        <Text className="text-lg">{media.isFavorite ? "★" : "☆"}</Text>
+        <Text className="text-section">{media.isFavorite ? "★" : "☆"}</Text>
       </Pressable>
     </Pressable>
   );

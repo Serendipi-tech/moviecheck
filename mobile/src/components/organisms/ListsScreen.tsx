@@ -18,7 +18,7 @@ export function ListsScreen() {
 
   return (
     <View className="flex-1 gap-4 bg-background p-4">
-      <Text className="text-2xl font-bold text-text">{t("lists.title")}</Text>
+      <Text className="text-screen font-bold text-text">{t("lists.title")}</Text>
       <View className="flex-row gap-2">
         <View className="flex-1">
           <TextField placeholder={t("lists.newListPlaceholder")} value={newListName} onChangeText={setNewListName} />

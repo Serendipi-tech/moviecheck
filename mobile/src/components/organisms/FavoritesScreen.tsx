@@ -15,7 +15,7 @@ export function FavoritesScreen({ onSelectMedia }: FavoritesScreenProps) {
 
   return (
     <View className="flex-1 bg-background p-4">
-      <Text className="mb-4 text-2xl font-bold text-text">{t("favorites.title")}</Text>
+      <Text className="mb-4 text-screen font-bold text-text">{t("favorites.title")}</Text>
       <FlatList
         data={favorites}
         keyExtractor={(item) => `${item.mediaType}-${item.tmdbId}`}

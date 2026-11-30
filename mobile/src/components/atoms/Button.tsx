@@ -2,23 +2,29 @@ import { Pressable, Text, type PressableProps } from "react-native";
 
 type ButtonProps = PressableProps & {
   label: string;
-  variant?: "primary" | "ghost";
+  variant?: "primary" | "ghost" | "danger";
 };
 
-export function Button({ label, variant = "primary", ...pressableProps }: ButtonProps) {
-  const isPrimary = variant === "primary";
+export function Button({ label, variant = "primary", disabled, ...pressableProps }: ButtonProps) {
+  // La prop disabled veniva passata ma non cambiava nulla: durante il login
+  // il bottone sembrava ancora premibile.
+  const background = disabled
+    ? "bg-disabled"
+    : variant === "primary"
+      ? "bg-primary"
+      : variant === "danger"
+        ? "bg-danger"
+        : "border border-border";
+
+  const labelColor = disabled ? "text-textDisabled" : variant === "ghost" ? "text-muted" : "text-text";
+
   return (
     <Pressable
       {...pressableProps}
-      className={
-        isPrimary
-          ? "items-center rounded-xl bg-primary px-4 py-3"
-          : "items-center rounded-xl border border-border px-4 py-3"
-      }
+      disabled={disabled}
+      className={`items-center rounded-xl px-4 py-3 ${background}`}
     >
-      <Text className={isPrimary ? "font-semibold text-text" : "font-semibold text-muted"}>
-        {label}
-      </Text>
+      <Text className={`text-card font-semibold ${labelColor}`}>{label}</Text>
     </Pressable>
   );
 }

@@ -27,7 +27,7 @@ export function DiscoverScreen({ onSelectMedia }: DiscoverScreenProps) {
 
   return (
     <View className="flex-1 bg-background p-4">
-      <Text className="mb-4 text-2xl font-bold text-text">{t("discover.title")}</Text>
+      <Text className="mb-4 text-screen font-bold text-text">{t("discover.title")}</Text>
       <FlatList
         data={results}
         keyExtractor={(item) => `${item.mediaType}-${item.tmdbId}`}

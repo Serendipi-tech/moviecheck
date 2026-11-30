@@ -31,7 +31,7 @@ export function SignupForm({ onSubmit, onNavigateToLogin }: SignupFormProps) {
 
   return (
     <View className="flex-1 gap-4 bg-background p-6">
-      <Text className="text-2xl font-bold text-text">{t("auth.signup.title")}</Text>
+      <Text className="text-screen font-bold text-text">{t("auth.signup.title")}</Text>
       <FormField label={t("auth.signup.nameLabel")} value={displayName} onChangeText={setDisplayName} />
       <FormField
         label={t("auth.signup.emailLabel")}
@@ -41,7 +41,7 @@ export function SignupForm({ onSubmit, onNavigateToLogin }: SignupFormProps) {
         keyboardType="email-address"
       />
       <FormField label={t("auth.signup.passwordLabel")} value={password} onChangeText={setPassword} secureTextEntry />
-      {error ? <Text className="text-sm text-primary">{error}</Text> : null}
+      {error ? <Text className="text-body text-primary">{error}</Text> : null}
       <Button
         label={submitting ? t("auth.signup.submitting") : t("auth.signup.submit")}
         onPress={handleSubmit}

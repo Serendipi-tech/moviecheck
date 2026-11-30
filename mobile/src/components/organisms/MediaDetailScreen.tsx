@@ -27,7 +27,7 @@ export function MediaDetailScreen({ tmdbId, mediaType }: MediaDetailScreenProps)
 
   return (
     <View className="flex-1 gap-4 bg-background p-6">
-      <Text className="text-2xl font-bold text-text">{media?.title ?? t("common.error")}</Text>
+      <Text className="text-screen font-bold text-text">{media?.title ?? t("common.error")}</Text>
       <Button
         label={media?.isFavorite ? t("mediaDetail.removeFavorite") : t("mediaDetail.addFavorite")}
         onPress={() => toggleFavorite(tmdbId, mediaType)}

@@ -346,6 +346,11 @@ Il dettaglio usa **una sola** chiamata con `append_to_response=credits,videos,si
 5. **`totalSeasons` non entra in `MediaSummary`**: TMDB non lo include negli elenchi,
    servirebbe una chiamata per ogni card.
 
+6. **`setSeasonsWatched(tmdbId, seasons)` non riceve `mediaType` di proposito**: ha senso
+   solo per le serie (un film non ha stagioni), quindi il resolver assume sempre `TV`.
+   Non è un'omissione — va solo tenuto a mente, perché il mobile non lo passa mai
+   (`src/gql_crud/watched/mutations.ts`, già scritto, coerente con questo).
+
 ---
 
 ## 6. Proprietà dei file — ondata 2

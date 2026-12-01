@@ -1,9 +1,10 @@
-import { Text, View } from "react-native";
+import { Image, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
-import { SearchableMultiSelect } from "./SearchableMultiSelect";
+import { MultiSelectField } from "./MultiSelectField";
 import { TextField } from "../atoms/TextField";
 import { useGenres } from "../../utils/hooks/useGenres";
 import { useWatchProviders } from "../../utils/hooks/useWatchProviders";
+import { tmdbImageUrl } from "../../utils/generic_function";
 import type { DiscoverFilters, MediaType } from "../../types/domain";
 
 type FilterPanelMediaSectionProps = {
@@ -38,25 +39,27 @@ export function FilterPanelMediaSection({
 
   return (
     <View className="gap-4">
-      <View className="gap-2">
-        <Text className="text-section font-semibold text-text">{t("filters.genres")}</Text>
-        <SearchableMultiSelect
-          options={genres.map((genre) => ({ id: genre.id, label: genre.name }))}
-          selected={genreIds}
-          onChange={(selected) => onChangeGenreIds(selected as number[])}
-          placeholder={t("filters.genres")}
-        />
-      </View>
+      <MultiSelectField
+        label={t("filters.genres")}
+        placeholder={t("filters.genres")}
+        options={genres.map((genre) => ({ id: genre.id, label: genre.name }))}
+        selected={genreIds}
+        onChange={(selected) => onChangeGenreIds(selected as number[])}
+      />
 
-      <View className="gap-2">
-        <Text className="text-section font-semibold text-text">{t("filters.watchProviders")}</Text>
-        <SearchableMultiSelect
-          options={watchProviders.map((provider) => ({ id: provider.id, label: provider.name }))}
-          selected={watchProviderIds}
-          onChange={(selected) => onChangeWatchProviderIds(selected as number[])}
-          placeholder={t("filters.watchProviders")}
-        />
-      </View>
+      <MultiSelectField
+        label={t("filters.watchProviders")}
+        placeholder={t("filters.watchProviders")}
+        options={watchProviders.map((provider) => ({
+          id: provider.id,
+          label: provider.name,
+          leading: (
+            <Image source={{ uri: tmdbImageUrl(provider.logoPath, "w45") ?? undefined }} className="h-6 w-6 rounded" />
+          ),
+        }))}
+        selected={watchProviderIds}
+        onChange={(selected) => onChangeWatchProviderIds(selected as number[])}
+      />
 
       <View className="flex-row gap-2">
         <View className="flex-1 gap-1">

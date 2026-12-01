@@ -111,7 +111,9 @@
     "save": "Salva filtro",
     "savedFilters": "Filtri salvati",
     "savedFiltersEmpty": "Nessun filtro salvato.",
-    "savedFilterNamePlaceholder": "Nome filtro"
+    "savedFilterNamePlaceholder": "Nome filtro",
+    "selectedCount_one": "{{count}} selezionato",
+    "selectedCount_other": "{{count}} selezionati"
   },
   "search": {
     "placeholder": "Cerca film o serie…",

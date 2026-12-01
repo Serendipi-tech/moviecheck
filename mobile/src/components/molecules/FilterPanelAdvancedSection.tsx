@@ -1,10 +1,11 @@
 import { Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 import { RangeField } from "./RangeField";
-import { SearchableMultiSelect } from "./SearchableMultiSelect";
+import { MultiSelectField } from "./MultiSelectField";
 import { Button } from "../atoms/Button";
 import { useCountries } from "../../utils/hooks/useCountries";
 import { useLanguages } from "../../utils/hooks/useLanguages";
+import { countryFlagEmoji } from "../../utils/generic_function";
 
 // Opzioni comuni a /discover/movie e /discover/tv: niente ordinamento per data,
 // perché il nome del parametro cambia fra i due endpoint (non tradotto nel resolver, §6).
@@ -50,7 +51,7 @@ export function FilterPanelAdvancedSection({
   const { countries } = useCountries();
   const { languages } = useLanguages();
 
-  // L'ultimo id selezionato diventa il valore unico: SearchableMultiSelect resta
+  // L'ultimo id selezionato diventa il valore unico: MultiSelectField resta
   // generico, ma originalLanguage/originCountry in DiscoverFilters sono singoli.
   const singleSelectChange = (onChangeValue: (value: string | null) => void) => (selected: (string | number)[]) =>
     onChangeValue(selected.length === 0 ? null : String(selected[selected.length - 1]));
@@ -74,25 +75,24 @@ export function FilterPanelAdvancedSection({
         onChange={([from]) => onChangeVoteMin(from)}
       />
 
-      <View className="gap-2">
-        <Text className="text-section font-semibold text-text">{t("filters.originalLanguage")}</Text>
-        <SearchableMultiSelect
-          options={languages.map((language) => ({ id: language.code, label: language.name }))}
-          selected={originalLanguage === null ? [] : [originalLanguage]}
-          onChange={singleSelectChange(onChangeOriginalLanguage)}
-          placeholder={t("filters.originalLanguage")}
-        />
-      </View>
+      <MultiSelectField
+        label={t("filters.originalLanguage")}
+        placeholder={t("filters.originalLanguage")}
+        options={languages.map((language) => ({ id: language.code, label: language.name }))}
+        selected={originalLanguage === null ? [] : [originalLanguage]}
+        onChange={singleSelectChange(onChangeOriginalLanguage)}
+      />
 
-      <View className="gap-2">
-        <Text className="text-section font-semibold text-text">{t("filters.originCountry")}</Text>
-        <SearchableMultiSelect
-          options={countries.map((country) => ({ id: country.code, label: country.name }))}
-          selected={originCountry === null ? [] : [originCountry]}
-          onChange={singleSelectChange(onChangeOriginCountry)}
-          placeholder={t("filters.originCountry")}
-        />
-      </View>
+      <MultiSelectField
+        label={t("filters.originCountry")}
+        placeholder={t("filters.originCountry")}
+        options={countries.map((country) => ({
+          id: country.code,
+          label: `${countryFlagEmoji(country.code)}  ${country.name}`,
+        }))}
+        selected={originCountry === null ? [] : [originCountry]}
+        onChange={singleSelectChange(onChangeOriginCountry)}
+      />
 
       <View className="gap-2">
         <Text className="text-section font-semibold text-text">{t("filters.sortBy")}</Text>

@@ -36,6 +36,16 @@ export function clampSeasons(watched: number | null, total: number | null): numb
   return Math.min(watched, total);
 }
 
+/** Bandiera da codice ISO 3166-1 alpha-2: due "regional indicator" Unicode, nessuna immagine/mappa. */
+export function countryFlagEmoji(isoCode: string): string {
+  if (isoCode.length !== 2) return "";
+  const codePoints = isoCode
+    .toUpperCase()
+    .split("")
+    .map((char) => 0x1f1e6 + char.charCodeAt(0) - 65);
+  return String.fromCodePoint(...codePoints);
+}
+
 export function formatRuntime(minutes: number | null): string | null {
   if (!minutes || minutes <= 0) return null;
   const hours = Math.floor(minutes / 60);

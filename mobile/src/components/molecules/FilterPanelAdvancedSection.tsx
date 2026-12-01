@@ -8,7 +8,12 @@ import { useLanguages } from "../../utils/hooks/useLanguages";
 
 // Opzioni comuni a /discover/movie e /discover/tv: niente ordinamento per data,
 // perché il nome del parametro cambia fra i due endpoint (non tradotto nel resolver, §6).
-const SORT_OPTIONS = ["popularity.desc", "popularity.asc", "vote_average.desc", "vote_average.asc"] as const;
+const SORT_OPTIONS = [
+  { value: "popularity.desc", labelKey: "filters.sortPopularityDesc" },
+  { value: "popularity.asc", labelKey: "filters.sortPopularityAsc" },
+  { value: "vote_average.desc", labelKey: "filters.sortVoteDesc" },
+  { value: "vote_average.asc", labelKey: "filters.sortVoteAsc" },
+] as const;
 
 const RUNTIME_BOUNDS = { min: 0, max: 300 };
 const VOTE_BOUNDS = { min: 0, max: 10 };
@@ -94,10 +99,10 @@ export function FilterPanelAdvancedSection({
         <View className="flex-row flex-wrap gap-2">
           {SORT_OPTIONS.map((option) => (
             <Button
-              key={option}
-              label={option}
-              variant={sortBy === option ? "primary" : "ghost"}
-              onPress={() => onChangeSortBy(option)}
+              key={option.value}
+              label={t(option.labelKey)}
+              variant={sortBy === option.value ? "primary" : "ghost"}
+              onPress={() => onChangeSortBy(option.value)}
             />
           ))}
         </View>

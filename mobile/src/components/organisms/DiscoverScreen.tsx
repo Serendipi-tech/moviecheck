@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 import { Screen } from "../atoms/Screen";
 import { Button } from "../atoms/Button";
 import { SearchBar } from "../molecules/SearchBar";
+import { ActiveFilterChips } from "../molecules/ActiveFilterChips";
 import { FilterPanel } from "./FilterPanel";
 import { SavedFilterBar } from "./SavedFilterBar";
 import { MediaGrid } from "./MediaGrid";
@@ -11,7 +12,28 @@ import { useDiscover } from "../../utils/hooks/useDiscover";
 import { useSearchMulti } from "../../utils/hooks/useSearchMulti";
 import { useFavorites } from "../../utils/hooks/useFavorites";
 import { useSavedFilters } from "../../utils/hooks/useSavedFilters";
+import { useActiveFilterChips } from "../../utils/hooks/useActiveFilterChips";
+import { useGenres } from "../../utils/hooks/useGenres";
+import { useWatchProviders } from "../../utils/hooks/useWatchProviders";
+import { useCountries } from "../../utils/hooks/useCountries";
 import type { DiscoverFilters, MediaType, SavedFilter } from "../../types/domain";
+
+// Chiave di una chip rimossa (contratto-filtri-icone.md §7, formato definito da useActiveFilterChips)
+// → come azzerare quel singolo campo in DiscoverFilters, senza toccare gli altri.
+function clearFilterByChipKey(filters: DiscoverFilters, key: string): DiscoverFilters {
+  if (key === "yearFrom" || key === "yearTo" || key === "runtimeMin" || key === "runtimeMax" || key === "voteMin" || key === "originalLanguage" || key === "originCountry") {
+    return { ...filters, [key]: null };
+  }
+  const [prefix, rawId] = key.split("-");
+  if (prefix === "genre") return { ...filters, genreIds: filters.genreIds.filter((id) => id !== Number(rawId)) };
+  if (prefix === "watchProvider") return { ...filters, watchProviderIds: filters.watchProviderIds.filter((id) => id !== Number(rawId)) };
+  if (prefix === "keyword") return { ...filters, keywordIds: filters.keywordIds.filter((id) => id !== Number(rawId)) };
+  if (prefix === "person") {
+    const [, id, role] = key.split("-");
+    return { ...filters, personIds: filters.personIds.filter((person) => !(person.id === Number(id) && person.role === role)) };
+  }
+  return filters;
+}
 
 type DiscoverScreenProps = {
   onSelectMedia: (tmdbId: number, mediaType: MediaType) => void;
@@ -47,6 +69,10 @@ export function DiscoverScreen({ onSelectMedia }: DiscoverScreenProps) {
   const search = useSearchMulti(searchQuery);
   const { toggleFavorite } = useFavorites();
   const { savedFilters, saveFilter, deleteSavedFilter } = useSavedFilters();
+  const { genres } = useGenres(selectedType);
+  const { watchProviders } = useWatchProviders(selectedType);
+  const { countries } = useCountries();
+  const activeChips = useActiveFilterChips(filters, { genres, watchProviders, countries });
 
   // Un solo MediaGrid, due fonti dati, mai mostrate insieme (contratto §8).
   const results = isSearching ? search.results : discover.results;
@@ -93,6 +119,10 @@ export function DiscoverScreen({ onSelectMedia }: DiscoverScreenProps) {
           />
         </View>
         <SearchBar value={searchQuery} onChangeText={setSearchQuery} placeholder={t("search.placeholder")} />
+        <ActiveFilterChips
+          chips={activeChips}
+          onRemove={(key) => setFilters((current) => clearFilterByChipKey(current, key))}
+        />
         <SavedFilterBar
           filters={savedFilters}
           onApply={handleApplySavedFilter}

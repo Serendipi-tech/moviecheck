@@ -1,11 +1,21 @@
 # Contratto: schermate Amici e liste condivise
 
-**Stato:** da sottoporre a revisione indipendente prima del lancio · 01/12/2026
+**Stato:** 1 giro di revisione indipendente, 3 bloccanti + 2 precisazioni corrette · 01/12/2026
 **Serve a:** i 2 agenti dell'onda descritta in §4
 **Dipende da:** [`amici-liste-condivise.md`](amici-liste-condivise.md) — modello dati,
 permessi e schema GraphQL **già scritti, uniti e verificati dal vivo** (commit
 `104aa08`/`24f5b21`/`40b51c5`). Questo contratto copre solo l'ultima fase di quel
 piano (§7: "le ultime due fasi si prestano all'albero di agenti").
+
+> Due revisori indipendenti hanno convergito, da angoli diversi, sullo stesso
+> bloccante centrale: nessun file era assegnato per la ricerca utenti con debounce
+> (`searchUsers`) — il contratto citava `usePersonSearch`/`useKeywordSearch` come
+> pattern di riferimento ma non ne replicava l'hook dedicato nella tabella di
+> ownership. Un revisore ha trovato anche che il contratto stesso prescriveva una
+> violazione di CLAUDE.md §4 (logica di derivazione dati dentro un organism invece
+> che in un hook) in `ListDetailScreen.tsx`. Corretti entrambi, più due precisazioni
+> minori (azione "Aggiungi" renderizzata esplicitamente, passi concreti del
+> rompi-apposta).
 
 > Rispetto ai contratti precedenti di questo progetto, questo è più leggero: il
 > backend non è una stima, è già in esecuzione e testato dal vivo (due utenti di
@@ -51,8 +61,10 @@ Comportamenti già verificati, da non ridecidere:
   conserva, l'altro può riprovare).
 - `addListMember`/`removeListMember` lanciano `"Lista non trovata"` se chi chiama
   non è il proprietario — **non** un booleano silenzioso.
-- `searchUsers`/`sendFriendRequest` si aspettano lo username in minuscolo: il
-  backend normalizza da solo, il client non deve farlo (ma può, è idempotente).
+- `sendFriendRequest`/`addListMember` normalizzano lo username in minuscolo da
+  soli (`.toLowerCase()`); `searchUsers` usa invece un confronto case-insensitive
+  (`mode: "insensitive"`) — risultato equivalente per chi chiama, ma per
+  meccanismi diversi. Il client non deve normalizzare in nessuno dei tre casi.
 
 ---
 
@@ -61,8 +73,8 @@ Comportamenti già verificati, da non ridecidere:
 | componente | tipo | props |
 | ---------- | ---- | ----- |
 | `FriendRequestCard` | molecule | `{ request: { id: string; requester: PublicUser }, onAccept: () => void, onReject: () => void }` — usa `UserRow` internamente, azione = due `Button` (`t("friends.accept")`/`t("friends.reject")`) |
-| `UserSearchField` | molecule | `{ query: string, onQueryChange: (q) => void, results: PublicUser[], onSelect: (user: PublicUser) => void }` — stesso pattern di `PersonPicker`/`KeywordPicker` (debounce con `useDebounce`, già esistente in `utils/hooks/`) |
-| `FriendsScreen` | organism | nessuna prop — sezioni: ricerca (`UserSearchField`, azione "Aggiungi" su ogni risultato → `sendFriendRequest`), richieste ricevute (`FriendRequestCard` per ognuna), amici (`UserRow` semplice, nessuna azione) |
+| `UserSearchField` | molecule | `{ query: string, onQueryChange: (q) => void, results: PublicUser[], onAdd: (user: PublicUser) => void }` — **non** righe nude come `PersonPicker`/`KeywordPicker`: ogni risultato è un `UserRow` con `action={<Button label={t("friends.add")} onPress={() => onAdd(user)} />}`, altrimenti la chiave i18n `friends.add` non avrebbe dove apparire |
+| `FriendsScreen` | organism | nessuna prop — sezioni: ricerca (`UserSearchField`, `onAdd` → mutation `sendFriendRequest`), richieste ricevute (`FriendRequestCard` per ognuna), amici (`UserRow` semplice, nessuna azione) |
 
 `FriendsScreen` usa `Screen` (atom) con `title={t("friends.title")}`, non `flush`
 (contenuto verticale a liste, non una griglia).
@@ -73,8 +85,8 @@ Comportamenti già verificati, da non ridecidere:
 
 | agente | possiede | non tocca |
 | ------ | -------- | --------- |
-| **amici** | `mobile/src/gql_crud/friendship/{queries,mutations}.ts` (nuovi), `mobile/src/utils/hooks/useFriends.ts` (myFriends + pendingFriendRequests + le due mutation, un hook solo — stesso stile di `useLists`), `mobile/src/components/molecules/{FriendRequestCard,UserSearchField}.tsx`, `mobile/src/components/organisms/FriendsScreen.tsx` | `backend/`, `ListsScreen.tsx`, `ListDetailScreen.tsx`, `UserRow.tsx` |
-| **liste-condivise** | `mobile/src/gql_crud/listMember/mutations.ts` (nuovo), `mobile/src/utils/hooks/useListMembers.ts` (addListMember/removeListMember, `refetchQueries: [{query: MY_LISTS}]`), `mobile/src/components/organisms/{ListsScreen,ListDetailScreen}.tsx` | `backend/`, `FriendsScreen.tsx`, i file dell'agente amici, `UserRow.tsx` |
+| **amici** | `mobile/src/gql_crud/friendship/{queries,mutations}.ts` (nuovi), `mobile/src/utils/hooks/useFriends.ts` (myFriends + pendingFriendRequests + le due mutation, un hook solo — stesso stile di `useLists`), **`mobile/src/utils/hooks/useUserSearch.ts`** (nuovo — `searchUsers` + `useDebounce`, stesso schema di `usePersonSearch.ts`/`useKeywordSearch.ts`: nessuna query/debounce dentro `UserSearchField.tsx` o `FriendsScreen.tsx`, per CLAUDE.md §3/§5), `mobile/src/components/molecules/{FriendRequestCard,UserSearchField}.tsx`, `mobile/src/components/organisms/FriendsScreen.tsx` | `backend/`, `ListsScreen.tsx`, `ListDetailScreen.tsx`, `UserRow.tsx` |
+| **liste-condivise** | `mobile/src/gql_crud/listMember/mutations.ts` (nuovo), **`mobile/src/utils/hooks/useListMembers.ts`** (nuovo — chiama `useLists()` internamente, fa `.find(l => l.id === listId)` e ritorna già `{ list, isOwner, owner, members, addMember, removeMember }`; le mutation hanno `refetchQueries: [{query: MY_LISTS}]`. La selezione della lista corrente è una trasformazione dati: deve vivere qui, non dentro `ListDetailScreen.tsx`, per CLAUDE.md §4), `mobile/src/components/organisms/{ListsScreen,ListDetailScreen}.tsx` | `backend/`, `FriendsScreen.tsx`, i file dell'agente amici, `UserRow.tsx` |
 
 Entrambi consumano `UserRow` (già scritto) senza modificarlo. Nessuna dipendenza fra
 i due agenti: `liste-condivise` non ha bisogno che `amici` esista per mostrare
@@ -90,20 +102,31 @@ lista di un altro non è nel modello, il backend la rifiuterebbe comunque).
 ### Cosa cambia in `ListDetailScreen.tsx`
 
 Nuova sezione membri, sotto la griglia o sopra (a scelta dell'agente, coerente col
-resto): usa `useLists().lists.find(l => l.id === listId)` per leggere `isOwner`/
-`members`/`owner` della lista corrente — **non serve una nuova query**, `useLists()`
-è già chiamato in questo file per `removeItemFromList`. Visibile **solo se
-`isOwner`**: campo `TextField` + bottone "Invita" (`listMembers.addPlaceholder`/`add`)
-e, per riga membro, un `UserRow` con azione "Rimuovi" (`listMembers.remove`).
+resto): legge `isOwner`/`members`/`owner`/`addMember`/`removeMember` da
+`useListMembers(listId)` (sopra) — il componente non fa il `.find()` da solo, né
+chiama `useLists()` direttamente per questo. Visibile **solo se `isOwner`**: campo
+`TextField` + bottone "Invita" (`listMembers.addPlaceholder`/`add`) e, per riga
+membro, un `UserRow` con azione "Rimuovi" (`listMembers.remove`).
 
 ---
 
 ## 5. Verifica richiesta
 
 1. `npx tsc --noEmit` pulito nei file di competenza di ciascun agente.
-2. **Rompi apposta**: sulla sezione membri, forzare `isOwner` a `true` per un
-   membro non proprietario e verificare che il backend rifiuti comunque la
-   mutation (il controllo vero è lì, non nel client — il client nasconde solo il
-   bottone, non è l'unica barriera).
+2. **Rompi apposta, passi concreti** (non solo "forzare isOwner" in astratto —
+   eseguibile con gli strumenti che l'agente ha, signup è self-service):
+   a. crea due account via `signup` (es. curl diretto al backend, come ha fatto
+      il coordinatore per verificare il modello);
+   b. come account 1, crea una lista e invita l'account 2 come membro
+      (`addListMember`);
+   c. nel codice di `ListDetailScreen.tsx`/`useListMembers.ts`, forza
+      temporaneamente `isOwner` a `true` indipendentemente dal valore reale;
+   d. da loggato come account 2 (logout/login — una sola sessione JWT in
+      `expo-secure-store`), premi "Rimuovi" su un membro: la richiesta GraphQL
+      deve tornare l'errore `"Lista non trovata"` dal backend, **nonostante** il
+      bottone fosse visibile — prova che il controllo vero è nel resolver, non
+      nel client;
+   e. ripristina `isOwner` al valore reale, verifica che il bottone torni
+      nascosto per l'account 2.
 3. Dopo l'unione: verificare dal vivo (già fatto lato backend, ripetere lato
    mobile) che un membro non proprietario non veda i controlli di gestione membri.

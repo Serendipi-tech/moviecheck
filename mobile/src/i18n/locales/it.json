@@ -14,6 +14,7 @@
     "discover": "Scopri",
     "favorites": "Preferiti",
     "lists": "Liste",
+    "friends": "Amici",
     "profile": "Profilo"
   },
   "auth": {
@@ -119,5 +120,26 @@
   "search": {
     "placeholder": "Cerca film o serie…",
     "empty": "Nessun risultato per questa ricerca."
+  },
+  "friends": {
+    "title": "Amici",
+    "searchPlaceholder": "Cerca per nome utente",
+    "searchEmpty": "Nessun utente trovato.",
+    "requestsTitle": "Richieste ricevute",
+    "requestsEmpty": "Nessuna richiesta in sospeso.",
+    "friendsTitle": "I tuoi amici",
+    "friendsEmpty": "Non hai ancora amici. Cercali per nome utente qui sopra.",
+    "add": "Aggiungi",
+    "accept": "Accetta",
+    "reject": "Rifiuta"
+  },
+  "listMembers": {
+    "title": "Membri",
+    "empty": "Nessun membro, solo tu.",
+    "ownerBadge": "Proprietario",
+    "addPlaceholder": "Nome utente da invitare",
+    "add": "Invita",
+    "remove": "Rimuovi",
+    "sharedBy": "Condivisa da @{{username}}"
   }
 }

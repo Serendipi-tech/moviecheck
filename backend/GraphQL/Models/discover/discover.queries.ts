@@ -1,49 +1,127 @@
 import { builder } from "../../Builder";
 import { tmdbGet } from "../../../src/lib/tmdb";
 import { MediaTypeEnum } from "../../enum";
-import { MediaDetailType, MediaSummaryType } from "./discover.objects";
+import {
+  CountryType,
+  GenreType,
+  KeywordType,
+  LanguageType,
+  MediaDetailType,
+  MediaSummaryType,
+  PersonFilterInput,
+  PersonType,
+  WatchProviderType,
+} from "./discover.objects";
 import type { TmdbDiscoverMovie, TmdbDiscoverResponse, TmdbDiscoverTv } from "./discover.types";
-import { buildDiscoverMedia, buildMediaDetail, fetchMovieDetail, fetchTvDetail, getGenreMap, mapMovieBase, mapTvBase } from "./media.service";
+import {
+  buildDiscoverMedia,
+  buildDiscoverParams,
+  buildMediaDetail,
+  fetchCountries,
+  fetchGenres,
+  fetchLanguages,
+  fetchMovieDetail,
+  fetchTvDetail,
+  fetchWatchProviderCatalog,
+  getGenreMap,
+  mapMovieBase,
+  mapTvBase,
+  searchKeywords,
+  searchMultiMedia,
+  searchPeople,
+} from "./media.service";
 
 builder.queryField("discoverMedia", (t) =>
   t.field({
     type: [MediaSummaryType],
     args: {
       mediaType: t.arg({ type: MediaTypeEnum, required: true }),
-      withGenres: t.arg.intList({ required: false }),
-      year: t.arg.int({ required: false }),
-      withWatchProviders: t.arg.intList({ required: false }),
+      genreIds: t.arg.intList({ required: false }),
+      watchProviderIds: t.arg.intList({ required: false }),
+      yearFrom: t.arg.int({ required: false }),
+      yearTo: t.arg.int({ required: false }),
+      personIds: t.arg({ type: [PersonFilterInput], required: false }),
+      keywordIds: t.arg.intList({ required: false }),
+      runtimeMin: t.arg.int({ required: false }),
+      runtimeMax: t.arg.int({ required: false }),
+      voteMin: t.arg.float({ required: false }),
+      originalLanguage: t.arg.string({ required: false }),
+      originCountry: t.arg.string({ required: false }),
       sortBy: t.arg.string({ required: false }),
       page: t.arg.int({ required: false }),
     },
     resolve: async (_root, args, ctx) => {
+      // Tetto TMDB (500 pagine / 20000 risultati): risposta vuota senza pagare la chiamata (§6)
+      if (args.page && args.page > 500) return [];
+
       const genreMap = await getGenreMap(args.mediaType);
+      const params = buildDiscoverParams(args);
 
       if (args.mediaType === "MOVIE") {
-        const data = await tmdbGet<TmdbDiscoverResponse<TmdbDiscoverMovie>>("/discover/movie", {
-          with_genres: args.withGenres?.join(","),
-          primary_release_year: args.year ?? undefined,
-          with_watch_providers: args.withWatchProviders?.join(","),
-          watch_region: "IT",
-          sort_by: args.sortBy ?? "popularity.desc",
-          page: args.page ?? 1,
-        });
+        const data = await tmdbGet<TmdbDiscoverResponse<TmdbDiscoverMovie>>("/discover/movie", params);
         const bases = data.results.map((movie) => mapMovieBase(movie, genreMap));
-        return buildDiscoverMedia("MOVIE", bases, ctx.user?.id ?? null);
+        return buildDiscoverMedia(bases, ctx.user?.id ?? null);
       }
 
-      // Le serie usano endpoint e nome del filtro anno diversi (§5.3 del contratto)
-      const data = await tmdbGet<TmdbDiscoverResponse<TmdbDiscoverTv>>("/discover/tv", {
-        with_genres: args.withGenres?.join(","),
-        first_air_date_year: args.year ?? undefined,
-        with_watch_providers: args.withWatchProviders?.join(","),
-        watch_region: "IT",
-        sort_by: args.sortBy ?? "popularity.desc",
-        page: args.page ?? 1,
-      });
+      // Le serie usano endpoint e nome del filtro anno diversi (già tradotto in buildDiscoverParams)
+      const data = await tmdbGet<TmdbDiscoverResponse<TmdbDiscoverTv>>("/discover/tv", params);
       const bases = data.results.map((tv) => mapTvBase(tv, genreMap));
-      return buildDiscoverMedia("TV", bases, ctx.user?.id ?? null);
+      return buildDiscoverMedia(bases, ctx.user?.id ?? null);
     },
+  }),
+);
+
+builder.queryField("genres", (t) =>
+  t.field({
+    type: [GenreType],
+    args: { mediaType: t.arg({ type: MediaTypeEnum, required: true }) },
+    resolve: (_root, args) => fetchGenres(args.mediaType),
+  }),
+);
+
+builder.queryField("watchProviders", (t) =>
+  t.field({
+    type: [WatchProviderType],
+    args: { mediaType: t.arg({ type: MediaTypeEnum, required: true }) },
+    resolve: (_root, args) => fetchWatchProviderCatalog(args.mediaType),
+  }),
+);
+
+builder.queryField("countries", (t) =>
+  t.field({
+    type: [CountryType],
+    resolve: () => fetchCountries(),
+  }),
+);
+
+builder.queryField("languages", (t) =>
+  t.field({
+    type: [LanguageType],
+    resolve: () => fetchLanguages(),
+  }),
+);
+
+builder.queryField("searchPeople", (t) =>
+  t.field({
+    type: [PersonType],
+    args: { query: t.arg.string({ required: true }) },
+    resolve: (_root, args) => searchPeople(args.query),
+  }),
+);
+
+builder.queryField("searchKeywords", (t) =>
+  t.field({
+    type: [KeywordType],
+    args: { query: t.arg.string({ required: true }) },
+    resolve: (_root, args) => searchKeywords(args.query),
+  }),
+);
+
+builder.queryField("searchMulti", (t) =>
+  t.field({
+    type: [MediaSummaryType],
+    args: { query: t.arg.string({ required: true }) },
+    resolve: (_root, args, ctx) => searchMultiMedia(args.query, ctx.user?.id ?? null),
   }),
 );
 
@@ -59,16 +137,16 @@ builder.queryField("mediaDetails", (t) =>
       const userId = ctx.user?.id ?? null;
 
       if (args.mediaType === "MOVIE") {
-        const { detail, base } = await fetchMovieDetail(args.tmdbId, "credits,videos,similar");
+        const { detail, base, availability } = await fetchMovieDetail(args.tmdbId, "credits,videos,similar");
         const genreMap = await getGenreMap("MOVIE");
         const similarBases = (detail.similar?.results ?? []).map((movie) => mapMovieBase(movie, genreMap));
-        return buildMediaDetail(base, detail, similarBases, userId);
+        return buildMediaDetail(base, detail, similarBases, userId, availability);
       }
 
-      const { detail, base } = await fetchTvDetail(args.tmdbId, "credits,videos,similar");
+      const { detail, base, availability } = await fetchTvDetail(args.tmdbId, "credits,videos,similar");
       const genreMap = await getGenreMap("TV");
       const similarBases = (detail.similar?.results ?? []).map((tv) => mapTvBase(tv, genreMap));
-      return buildMediaDetail(base, detail, similarBases, userId);
+      return buildMediaDetail(base, detail, similarBases, userId, availability);
     },
   }),
 );

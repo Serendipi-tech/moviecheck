@@ -1,18 +1,37 @@
 import { prisma } from "../../../src/lib/prisma";
 import { tmdbGet } from "../../../src/lib/tmdb";
 import type {
+  AvailabilityShape,
   MediaDetailShape,
   MediaSummaryShape,
   MediaType,
+  PersonFilterShape,
+  TmdbCountryEntry,
   TmdbDiscoverMovie,
   TmdbDiscoverTv,
+  TmdbGenre,
   TmdbGenreListResponse,
+  TmdbKeywordSearchResponse,
+  TmdbLanguageEntry,
   TmdbMovieDetail,
+  TmdbPersonSearchResponse,
+  TmdbSearchMultiResponse,
   TmdbTvDetail,
+  TmdbWatchProviderCatalogResponse,
+  WatchProviderShape,
+  CatalogGenreShape,
+  CatalogWatchProviderShape,
+  CountryShape,
+  LanguageShape,
+  PersonShape,
+  KeywordShape,
 } from "./discover.types";
 
-/** Campi di MediaSummary che non dipendono dall'utente che guarda. */
-type MediaSummaryBase = Omit<MediaSummaryShape, "myRating" | "isFavorite" | "isWatched" | "seasonsWatched">;
+/** Campi di MediaSummary che non dipendono né dall'utente né dalla disponibilità TMDB. */
+type MediaSummaryBase = Omit<
+  MediaSummaryShape,
+  "myRating" | "isFavorite" | "isWatched" | "seasonsWatched" | "watchProviders" | "productionCountries"
+>;
 
 type UserEnrichment = {
   myRating: number | null;
@@ -20,6 +39,9 @@ type UserEnrichment = {
   isWatched: boolean;
   seasonsWatched: number | null;
 };
+
+// Paese/piattaforme non cambiano in 5 minuti: cache lunga per non pagare il Percorso B ad ogni pagina (§4).
+const AVAILABILITY_CACHE_TTL_MS = 24 * 60 * 60 * 1000;
 
 // TMDB restituisce solo l'anno dentro la data completa (YYYY-MM-DD)
 function extractYear(dateString: string | null): number | null {
@@ -30,6 +52,19 @@ function extractYear(dateString: string | null): number | null {
 
 function mediaKey(tmdbId: number, mediaType: MediaType): string {
   return `${mediaType}:${tmdbId}`;
+}
+
+/**
+ * Estrae paese di produzione (origin_country) e piattaforme in streaming (solo
+ * flatrate, §3) da un dettaglio TMDB già scaricato con `watch/providers` appeso.
+ * Entrambi i campi possono essere assenti: si traduce in array vuoto, non errore.
+ */
+function detailToAvailability(detail: TmdbMovieDetail | TmdbTvDetail): AvailabilityShape {
+  const flatrate = detail["watch/providers"]?.results.IT?.flatrate ?? [];
+  return {
+    productionCountries: detail.origin_country ?? [],
+    watchProviders: flatrate.map((entry) => ({ name: entry.provider_name, logoPath: entry.logo_path })),
+  };
 }
 
 export async function getGenreMap(mediaType: MediaType): Promise<Map<number, string>> {
@@ -91,20 +126,25 @@ function tvDetailToBase(detail: TmdbTvDetail): MediaSummaryBase {
   };
 }
 
+// `watch/providers` va sempre richiesto insieme: stessa chiamata già in corso, zero costo aggiuntivo (§4 Percorso A).
+function withWatchProvidersAppend(append?: string): string {
+  return append ? `${append},watch/providers` : "watch/providers";
+}
+
 export async function fetchMovieDetail(
   tmdbId: number,
-  append?: "credits,videos,similar",
-): Promise<{ detail: TmdbMovieDetail; base: MediaSummaryBase }> {
-  const detail = await tmdbGet<TmdbMovieDetail>(`/movie/${tmdbId}`, append ? { append_to_response: append } : {});
-  return { detail, base: movieDetailToBase(detail) };
+  append?: string,
+): Promise<{ detail: TmdbMovieDetail; base: MediaSummaryBase; availability: AvailabilityShape }> {
+  const detail = await tmdbGet<TmdbMovieDetail>(`/movie/${tmdbId}`, { append_to_response: withWatchProvidersAppend(append) });
+  return { detail, base: movieDetailToBase(detail), availability: detailToAvailability(detail) };
 }
 
 export async function fetchTvDetail(
   tmdbId: number,
-  append?: "credits,videos,similar",
-): Promise<{ detail: TmdbTvDetail; base: MediaSummaryBase }> {
-  const detail = await tmdbGet<TmdbTvDetail>(`/tv/${tmdbId}`, append ? { append_to_response: append } : {});
-  return { detail, base: tvDetailToBase(detail) };
+  append?: string,
+): Promise<{ detail: TmdbTvDetail; base: MediaSummaryBase; availability: AvailabilityShape }> {
+  const detail = await tmdbGet<TmdbTvDetail>(`/tv/${tmdbId}`, { append_to_response: withWatchProvidersAppend(append) });
+  return { detail, base: tvDetailToBase(detail), availability: detailToAvailability(detail) };
 }
 
 /** Legge il totale reale di stagioni da TMDB. `null` se non determinabile. */
@@ -170,21 +210,47 @@ export async function fetchUserEnrichment(
   return result;
 }
 
-function toMediaSummary(base: MediaSummaryBase, enrichment?: UserEnrichment): MediaSummaryShape {
+function toMediaSummary(base: MediaSummaryBase, enrichment?: UserEnrichment, availability?: AvailabilityShape): MediaSummaryShape {
   return {
     ...base,
     myRating: enrichment?.myRating ?? null,
     isFavorite: enrichment?.isFavorite ?? false,
     isWatched: enrichment?.isWatched ?? false,
     seasonsWatched: enrichment?.seasonsWatched ?? null,
+    watchProviders: availability?.watchProviders ?? [],
+    productionCountries: availability?.productionCountries ?? [],
   };
+}
+
+/**
+ * Percorso B (§4): arricchisce riferimenti-lista (senza paese/piattaforme) con una
+ * chiamata dettaglio per titolo, in parallelo, cache lunga. Non va richiamata quando
+ * la disponibilità è già nota da un dettaglio appena scaricato (Percorso A) — sprecherebbe
+ * la chiamata già fatta.
+ */
+export async function fetchTmdbAvailability(
+  refs: { tmdbId: number; mediaType: MediaType }[],
+): Promise<Map<string, AvailabilityShape>> {
+  const result = new Map<string, AvailabilityShape>();
+  await Promise.all(
+    refs.map(async (ref) => {
+      const path = ref.mediaType === "MOVIE" ? `/movie/${ref.tmdbId}` : `/tv/${ref.tmdbId}`;
+      const detail = await tmdbGet<TmdbMovieDetail | TmdbTvDetail>(
+        path,
+        { append_to_response: "watch/providers" },
+        AVAILABILITY_CACHE_TTL_MS,
+      );
+      result.set(mediaKey(ref.tmdbId, ref.mediaType), detailToAvailability(detail));
+    }),
+  );
+  return result;
 }
 
 /** Un MediaSummary completo per un singolo riferimento — usato dalle mutation. */
 export async function buildMediaSummary(tmdbId: number, mediaType: MediaType, userId: string | null): Promise<MediaSummaryShape> {
-  const { base } = mediaType === "MOVIE" ? await fetchMovieDetail(tmdbId) : await fetchTvDetail(tmdbId);
+  const { base, availability } = mediaType === "MOVIE" ? await fetchMovieDetail(tmdbId) : await fetchTvDetail(tmdbId);
   const enrichment = await fetchUserEnrichment([{ tmdbId, mediaType }], userId);
-  return toMediaSummary(base, enrichment.get(mediaKey(tmdbId, mediaType)));
+  return toMediaSummary(base, enrichment.get(mediaKey(tmdbId, mediaType)), availability);
 }
 
 /** MediaSummary per più riferimenti già noti (preferiti, contenuto di una lista). */
@@ -192,26 +258,26 @@ export async function buildMediaSummaries(
   refs: { tmdbId: number; mediaType: MediaType }[],
   userId: string | null,
 ): Promise<MediaSummaryShape[]> {
-  const bases = await Promise.all(
-    refs.map(async (ref) => {
-      const { base } = ref.mediaType === "MOVIE" ? await fetchMovieDetail(ref.tmdbId) : await fetchTvDetail(ref.tmdbId);
-      return base;
-    }),
+  const entries = await Promise.all(
+    refs.map(async (ref) => (ref.mediaType === "MOVIE" ? fetchMovieDetail(ref.tmdbId) : fetchTvDetail(ref.tmdbId))),
   );
   const enrichment = await fetchUserEnrichment(refs, userId);
-  return bases.map((base) => toMediaSummary(base, enrichment.get(mediaKey(base.tmdbId, base.mediaType))));
+  return entries.map(({ base, availability }) =>
+    toMediaSummary(base, enrichment.get(mediaKey(base.tmdbId, base.mediaType)), availability),
+  );
 }
 
-export async function buildDiscoverMedia(
-  mediaType: MediaType,
-  bases: MediaSummaryBase[],
-  userId: string | null,
-): Promise<MediaSummaryShape[]> {
-  const enrichment = await fetchUserEnrichment(
-    bases.map((base) => ({ tmdbId: base.tmdbId, mediaType: base.mediaType })),
-    userId,
+/**
+ * Percorso B: bases da lista (/discover o /search/multi), senza paese/piattaforme —
+ * arricchite qui con fetchTmdbAvailability. mediaType non serve come parametro: ogni
+ * base porta già il proprio (utile anche per liste miste come la ricerca testuale).
+ */
+export async function buildDiscoverMedia(bases: MediaSummaryBase[], userId: string | null): Promise<MediaSummaryShape[]> {
+  const refs = bases.map((base) => ({ tmdbId: base.tmdbId, mediaType: base.mediaType }));
+  const [enrichment, availability] = await Promise.all([fetchUserEnrichment(refs, userId), fetchTmdbAvailability(refs)]);
+  return bases.map((base) =>
+    toMediaSummary(base, enrichment.get(mediaKey(base.tmdbId, base.mediaType)), availability.get(mediaKey(base.tmdbId, base.mediaType))),
   );
-  return bases.map((base) => toMediaSummary(base, enrichment.get(mediaKey(base.tmdbId, base.mediaType))));
 }
 
 /**
@@ -226,6 +292,7 @@ export async function buildMediaDetail(
   detail: TmdbMovieDetail | TmdbTvDetail,
   similarBases: MediaSummaryBase[],
   userId: string | null,
+  availability: AvailabilityShape,
 ): Promise<MediaDetailShape> {
   const totalSeasons = "number_of_seasons" in detail ? detail.number_of_seasons ?? null : null;
 
@@ -233,7 +300,12 @@ export async function buildMediaDetail(
     { tmdbId: base.tmdbId, mediaType: base.mediaType },
     ...similarBases.map((similar) => ({ tmdbId: similar.tmdbId, mediaType: similar.mediaType })),
   ];
-  const enrichment = await fetchUserEnrichment(allRefs, userId);
+  const similarRefs = similarBases.map((similar) => ({ tmdbId: similar.tmdbId, mediaType: similar.mediaType }));
+  const [enrichment, similarAvailability] = await Promise.all([
+    fetchUserEnrichment(allRefs, userId),
+    // similar[] è Percorso B (lista): paese/piattaforme non sono nella risposta /discover già scaricata.
+    fetchTmdbAvailability(similarRefs),
+  ]);
   const primary = enrichment.get(mediaKey(base.tmdbId, base.mediaType));
 
   const isWatched =
@@ -242,7 +314,11 @@ export async function buildMediaDetail(
       : Boolean(primary?.isWatched);
 
   const similar = similarBases.map((similarBase) =>
-    toMediaSummary(similarBase, enrichment.get(mediaKey(similarBase.tmdbId, similarBase.mediaType))),
+    toMediaSummary(
+      similarBase,
+      enrichment.get(mediaKey(similarBase.tmdbId, similarBase.mediaType)),
+      similarAvailability.get(mediaKey(similarBase.tmdbId, similarBase.mediaType)),
+    ),
   );
 
   const trailer = detail.videos?.results.find((video) => video.site === "YouTube" && video.type === "Trailer");
@@ -253,6 +329,8 @@ export async function buildMediaDetail(
     isFavorite: primary?.isFavorite ?? false,
     isWatched,
     seasonsWatched: primary?.seasonsWatched ?? null,
+    watchProviders: availability.watchProviders,
+    productionCountries: availability.productionCountries,
     backdropPath: detail.backdrop_path,
     runtimeMinutes: "runtime" in detail ? detail.runtime ?? null : null,
     totalSeasons,
@@ -265,5 +343,146 @@ export async function buildMediaDetail(
       profilePath: member.profile_path,
     })),
     similar,
+  };
+}
+
+// ---------------------------------------------------------------------------
+// Cataloghi filtro e ricerca testuale (§6, §8 del contratto) — cache lunga per
+// i cataloghi che cambiano raramente, default per i dati che devono restare freschi.
+// ---------------------------------------------------------------------------
+
+const CATALOG_CACHE_TTL_MS = 24 * 60 * 60 * 1000;
+
+export async function fetchGenres(mediaType: MediaType): Promise<CatalogGenreShape[]> {
+  const path = mediaType === "MOVIE" ? "/genre/movie/list" : "/genre/tv/list";
+  const data = await tmdbGet<TmdbGenreListResponse>(path, {}, CATALOG_CACHE_TTL_MS);
+  return data.genres.map((genre: TmdbGenre) => ({ id: genre.id, name: genre.name }));
+}
+
+export async function fetchWatchProviderCatalog(mediaType: MediaType): Promise<CatalogWatchProviderShape[]> {
+  const path = mediaType === "MOVIE" ? "/watch/providers/movie" : "/watch/providers/tv";
+  const data = await tmdbGet<TmdbWatchProviderCatalogResponse>(path, { watch_region: "IT" }, CATALOG_CACHE_TTL_MS);
+  return data.results
+    .map((provider) => ({
+      id: provider.provider_id,
+      name: provider.provider_name,
+      logoPath: provider.logo_path,
+      displayPriority: provider.display_priority,
+    }))
+    .sort((a, b) => a.displayPriority - b.displayPriority);
+}
+
+export async function fetchCountries(): Promise<CountryShape[]> {
+  const data = await tmdbGet<TmdbCountryEntry[]>("/configuration/countries", {}, CATALOG_CACHE_TTL_MS);
+  return data.map((country) => ({ code: country.iso_3166_1, name: country.english_name }));
+}
+
+export async function fetchLanguages(): Promise<LanguageShape[]> {
+  const data = await tmdbGet<TmdbLanguageEntry[]>("/configuration/languages", {}, CATALOG_CACHE_TTL_MS);
+  return data.map((language) => ({ code: language.iso_639_1, name: language.english_name }));
+}
+
+// "Acting"/"Directing" sono gli unici valori osservati dal vivo; qualunque altro cade su OTHER (§6).
+function toPersonDepartment(department?: string): "ACTING" | "DIRECTING" | "OTHER" {
+  if (department === "Acting") return "ACTING";
+  if (department === "Directing") return "DIRECTING";
+  return "OTHER";
+}
+
+export async function searchPeople(query: string): Promise<PersonShape[]> {
+  if (!query.trim()) return [];
+  const data = await tmdbGet<TmdbPersonSearchResponse>("/search/person", { query });
+  return data.results.map((person) => ({
+    id: person.id,
+    name: person.name,
+    profilePath: person.profile_path,
+    department: toPersonDepartment(person.known_for_department),
+  }));
+}
+
+export async function searchKeywords(query: string): Promise<KeywordShape[]> {
+  if (!query.trim()) return [];
+  const data = await tmdbGet<TmdbKeywordSearchResponse>("/search/keyword", { query });
+  return data.results.map((keyword) => ({ id: keyword.id, name: keyword.name }));
+}
+
+/**
+ * Ricerca testuale libera (§8): scarta i risultati "person" (forma incompatibile con
+ * MediaSummary) e arricchisce i rimanenti con lo stesso Percorso B di §4 — sono
+ * risultati-lista, non dettaglio.
+ */
+export async function searchMultiMedia(query: string, userId: string | null): Promise<MediaSummaryShape[]> {
+  if (!query.trim()) return [];
+
+  const data = await tmdbGet<TmdbSearchMultiResponse>("/search/multi", { query });
+  const [movieGenreMap, tvGenreMap] = await Promise.all([getGenreMap("MOVIE"), getGenreMap("TV")]);
+
+  const bases: MediaSummaryBase[] = [];
+  for (const item of data.results) {
+    if (item.media_type === "movie") bases.push(mapMovieBase(item, movieGenreMap));
+    else if (item.media_type === "tv") bases.push(mapTvBase(item, tvGenreMap));
+    // "person" scartato: nessuna forma MediaSummary possibile (§8)
+  }
+
+  return buildDiscoverMedia(bases, userId);
+}
+
+// ---------------------------------------------------------------------------
+// Traduzione filtri → parametri TMDB per discoverMedia (§6) — vive qui, non nel client.
+// ---------------------------------------------------------------------------
+
+export type DiscoverMediaArgs = {
+  mediaType: MediaType;
+  genreIds?: readonly number[] | null;
+  watchProviderIds?: readonly number[] | null;
+  yearFrom?: number | null;
+  yearTo?: number | null;
+  personIds?: readonly PersonFilterShape[] | null;
+  keywordIds?: readonly number[] | null;
+  runtimeMin?: number | null;
+  runtimeMax?: number | null;
+  voteMin?: number | null;
+  originalLanguage?: string | null;
+  originCountry?: string | null;
+  sortBy?: string | null;
+  page?: number | null;
+};
+
+// L'anno ha due nomi diversi su film/serie (filtri-ricerca.md §3): si traduce qui, non nel client.
+function buildYearRangeParams(mediaType: MediaType, yearFrom?: number | null, yearTo?: number | null) {
+  const field = mediaType === "MOVIE" ? "primary_release_date" : "first_air_date";
+  return {
+    [`${field}.gte`]: yearFrom ? `${yearFrom}-01-01` : undefined,
+    [`${field}.lte`]: yearTo ? `${yearTo}-12-31` : undefined,
+  };
+}
+
+// with_cast/with_crew valgono solo per i film: TMDB li ignora sulle serie (§6) — qui si dichiara, non si scopre.
+function buildPersonParams(mediaType: MediaType, personIds?: readonly PersonFilterShape[] | null) {
+  if (mediaType === "TV" || !personIds || personIds.length === 0) return {};
+  const cast = personIds.filter((person) => person.role === "CAST").map((person) => person.id);
+  const crew = personIds.filter((person) => person.role === "CREW").map((person) => person.id);
+  return {
+    with_cast: cast.length > 0 ? cast.join(",") : undefined,
+    with_crew: crew.length > 0 ? crew.join(",") : undefined,
+  };
+}
+
+/** Tutti i parametri comuni a /discover/movie e /discover/tv, tradotti dal filtro unico (§6). */
+export function buildDiscoverParams(args: DiscoverMediaArgs): Record<string, string | number | undefined> {
+  return {
+    with_genres: args.genreIds && args.genreIds.length > 0 ? args.genreIds.join(",") : undefined,
+    with_watch_providers: args.watchProviderIds && args.watchProviderIds.length > 0 ? args.watchProviderIds.join(",") : undefined,
+    watch_region: "IT",
+    with_keywords: args.keywordIds && args.keywordIds.length > 0 ? args.keywordIds.join(",") : undefined,
+    "with_runtime.gte": args.runtimeMin ?? undefined,
+    "with_runtime.lte": args.runtimeMax ?? undefined,
+    "vote_average.gte": args.voteMin ?? undefined,
+    with_original_language: args.originalLanguage ?? undefined,
+    with_origin_country: args.originCountry ?? undefined,
+    sort_by: args.sortBy ?? "popularity.desc",
+    page: args.page ?? 1,
+    ...buildYearRangeParams(args.mediaType, args.yearFrom, args.yearTo),
+    ...buildPersonParams(args.mediaType, args.personIds),
   };
 }

@@ -1,18 +1,25 @@
 import { useQuery } from "@apollo/client/react";
 import { DISCOVER_MEDIA } from "../../gql_crud/discover/queries";
-import type { DiscoverParams, MediaSummary } from "../../types/domain";
+import type { DiscoverFilters, MediaSummary, MediaType } from "../../types/domain";
 
-export function useDiscover(params: DiscoverParams) {
+export function useDiscover(params: { mediaType: MediaType } & DiscoverFilters) {
   const { data, loading, error, refetch } = useQuery<{ discoverMedia: MediaSummary[] }>(
     DISCOVER_MEDIA,
     {
       variables: {
         mediaType: params.mediaType,
-        withGenres: params.withGenres,
-        year: params.year,
-        withWatchProviders: params.withWatchProviders,
-        sortBy: params.sortBy ?? "popularity.desc",
-        page: params.page ?? 1,
+        genreIds: params.genreIds,
+        watchProviderIds: params.watchProviderIds,
+        yearFrom: params.yearFrom,
+        yearTo: params.yearTo,
+        personIds: params.personIds,
+        keywordIds: params.keywordIds,
+        runtimeMin: params.runtimeMin,
+        runtimeMax: params.runtimeMax,
+        voteMin: params.voteMin,
+        originalLanguage: params.originalLanguage,
+        originCountry: params.originCountry,
+        sortBy: params.sortBy,
       },
     },
   );

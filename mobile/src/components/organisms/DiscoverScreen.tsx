@@ -3,39 +3,116 @@ import { View } from "react-native";
 import { useTranslation } from "react-i18next";
 import { Screen } from "../atoms/Screen";
 import { Button } from "../atoms/Button";
+import { SearchBar } from "../molecules/SearchBar";
+import { FilterPanel } from "./FilterPanel";
+import { SavedFilterBar } from "./SavedFilterBar";
 import { MediaGrid } from "./MediaGrid";
 import { useDiscover } from "../../utils/hooks/useDiscover";
+import { useSearchMulti } from "../../utils/hooks/useSearchMulti";
 import { useFavorites } from "../../utils/hooks/useFavorites";
-import type { MediaType } from "../../types/domain";
+import { useSavedFilters } from "../../utils/hooks/useSavedFilters";
+import type { DiscoverFilters, MediaType, SavedFilter } from "../../types/domain";
 
 type DiscoverScreenProps = {
   onSelectMedia: (tmdbId: number, mediaType: MediaType) => void;
 };
 
+// Valore neutro: nessun campo opzionale, FilterPanel ha sempre un oggetto completo (contratto §7).
+const EMPTY_FILTERS: DiscoverFilters = {
+  genreIds: [],
+  watchProviderIds: [],
+  yearFrom: null,
+  yearTo: null,
+  personIds: [],
+  keywordIds: [],
+  runtimeMin: null,
+  runtimeMax: null,
+  voteMin: null,
+  originalLanguage: null,
+  originCountry: null,
+  sortBy: "popularity.desc",
+};
+
 export function DiscoverScreen({ onSelectMedia }: DiscoverScreenProps) {
   const { t } = useTranslation();
   const [selectedType, setSelectedType] = useState<MediaType>("MOVIE");
-  const { results, loading } = useDiscover({ mediaType: selectedType, page: 1 });
+  const [filters, setFilters] = useState<DiscoverFilters>(EMPTY_FILTERS);
+  const [isFilterPanelOpen, setIsFilterPanelOpen] = useState(false);
+  const [searchQuery, setSearchQuery] = useState("");
+  const [saveError, setSaveError] = useState<string | null>(null);
+
+  const isSearching = searchQuery.trim().length > 0;
+
+  const discover = useDiscover({ mediaType: selectedType, ...filters });
+  const search = useSearchMulti(searchQuery);
   const { toggleFavorite } = useFavorites();
+  const { savedFilters, saveFilter, deleteSavedFilter } = useSavedFilters();
+
+  // Un solo MediaGrid, due fonti dati, mai mostrate insieme (contratto §8).
+  const results = isSearching ? search.results : discover.results;
+  const loading = isSearching ? search.loading : discover.loading;
+
+  const handleSaveCurrent = async (name: string) => {
+    // Azzerato subito, prima di sapere l'esito: un salvataggio riuscito non deve
+    // lasciare visibile l'errore del tentativo precedente (contratto §6).
+    setSaveError(null);
+    try {
+      await saveFilter(name, { ...filters, mediaType: selectedType });
+    } catch (err) {
+      setSaveError(err instanceof Error ? err.message : t("common.error"));
+    }
+  };
+
+  const handleApplySavedFilter = (savedFilter: SavedFilter) => {
+    const { mediaType, ...restFilters } = savedFilter.params as unknown as DiscoverFilters & {
+      mediaType: MediaType;
+    };
+    setSelectedType(mediaType);
+    setFilters(restFilters);
+  };
 
   return (
     <Screen title={t("discover.title")} flush>
-      <View className="mb-4 flex-row gap-2 px-screen">
-        <Button
-          label={t("discover.typeMovies")}
-          variant={selectedType === "MOVIE" ? "primary" : "ghost"}
-          onPress={() => setSelectedType("MOVIE")}
-        />
-        <Button
-          label={t("discover.typeSeries")}
-          variant={selectedType === "TV" ? "primary" : "ghost"}
-          onPress={() => setSelectedType("TV")}
+      <View className="mb-4 gap-2 px-screen">
+        <View className="flex-row gap-2">
+          <Button
+            label={t("discover.typeMovies")}
+            variant={selectedType === "MOVIE" ? "primary" : "ghost"}
+            onPress={() => setSelectedType("MOVIE")}
+          />
+          <Button
+            label={t("discover.typeSeries")}
+            variant={selectedType === "TV" ? "primary" : "ghost"}
+            onPress={() => setSelectedType("TV")}
+          />
+          <Button
+            label={t("filters.title")}
+            variant="ghost"
+            icon="options-outline"
+            onPress={() => setIsFilterPanelOpen(true)}
+          />
+        </View>
+        <SearchBar value={searchQuery} onChangeText={setSearchQuery} placeholder={t("search.placeholder")} />
+        <SavedFilterBar
+          filters={savedFilters}
+          onApply={handleApplySavedFilter}
+          onDelete={deleteSavedFilter}
+          onSaveCurrent={handleSaveCurrent}
+          saveError={saveError}
         />
       </View>
+      {isFilterPanelOpen ? (
+        <FilterPanel
+          mediaType={selectedType}
+          value={filters}
+          onChange={setFilters}
+          onClose={() => setIsFilterPanelOpen(false)}
+        />
+      ) : null}
       <MediaGrid
         items={results}
         loading={loading}
-        emptyLabel={t("discover.empty")}
+        emptyLabel={isSearching ? t("search.empty") : t("discover.empty")}
         onSelectMedia={onSelectMedia}
         onToggleFavorite={toggleFavorite}
       />

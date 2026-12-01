@@ -10,8 +10,13 @@ function getApiKey(): string {
   return key;
 }
 
-// Cache in-memory semplice: evita di richiamare TMDB per gli stessi parametri entro il TTL
-export async function tmdbGet<T>(path: string, params: Record<string, string | number | undefined> = {}): Promise<T> {
+// Cache in-memory semplice: evita di richiamare TMDB per gli stessi parametri entro il TTL.
+// ttlMs permette TTL più lunghi per dati che cambiano raramente (paese/piattaforme, cataloghi).
+export async function tmdbGet<T>(
+  path: string,
+  params: Record<string, string | number | undefined> = {},
+  ttlMs: number = CACHE_TTL_MS,
+): Promise<T> {
   const query = new URLSearchParams({ language: "it-IT" });
   for (const [key, value] of Object.entries(params)) {
     if (value !== undefined) query.set(key, String(value));
@@ -31,6 +36,6 @@ export async function tmdbGet<T>(path: string, params: Record<string, string | n
   }
 
   const data = (await response.json()) as T;
-  cache.set(cacheKey, { expiresAt: Date.now() + CACHE_TTL_MS, data });
+  cache.set(cacheKey, { expiresAt: Date.now() + ttlMs, data });
   return data;
 }

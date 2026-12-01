@@ -62,6 +62,10 @@ export function DiscoverScreen({ onSelectMedia }: DiscoverScreenProps) {
   const [isFilterPanelOpen, setIsFilterPanelOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
   const [saveError, setSaveError] = useState<string | null>(null);
+  // Nomi di persone/keyword scelte nel pannello: qui, non nel pannello, perché le chip
+  // in questa schermata restano visibili anche dopo che il pannello si chiude.
+  const [personNames, setPersonNames] = useState<Record<number, string>>({});
+  const [keywordNames, setKeywordNames] = useState<Record<number, string>>({});
 
   const isSearching = searchQuery.trim().length > 0;
 
@@ -72,7 +76,7 @@ export function DiscoverScreen({ onSelectMedia }: DiscoverScreenProps) {
   const { genres } = useGenres(selectedType);
   const { watchProviders } = useWatchProviders(selectedType);
   const { countries } = useCountries();
-  const activeChips = useActiveFilterChips(filters, { genres, watchProviders, countries });
+  const activeChips = useActiveFilterChips(filters, { genres, watchProviders, countries, personNames, keywordNames });
 
   // Un solo MediaGrid, due fonti dati, mai mostrate insieme (contratto §8).
   const results = isSearching ? search.results : discover.results;
@@ -141,6 +145,10 @@ export function DiscoverScreen({ onSelectMedia }: DiscoverScreenProps) {
           value={filters}
           onChange={setFilters}
           onClose={() => setIsFilterPanelOpen(false)}
+          personNames={personNames}
+          keywordNames={keywordNames}
+          onPersonNamed={(id, name) => setPersonNames((current) => ({ ...current, [id]: name }))}
+          onKeywordNamed={(id, name) => setKeywordNames((current) => ({ ...current, [id]: name }))}
         />
       </Modal>
       <MediaGrid

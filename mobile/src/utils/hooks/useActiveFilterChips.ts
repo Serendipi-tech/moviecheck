@@ -7,6 +7,9 @@ type FilterLookups = {
   genres: Genre[];
   watchProviders: WatchProvider[];
   countries: Country[];
+  /** Nomi già visti durante la ricerca (persone/keyword non hanno un catalogo scaricabile). */
+  personNames?: Record<number, string>;
+  keywordNames?: Record<number, string>;
 };
 
 /**
@@ -17,9 +20,12 @@ type FilterLookups = {
  * dimensioni singole → il nome del campo (`"yearFrom"`); dimensioni a lista →
  * `"<campo>-<id>"` (`"genre-28"`), `"person-<id>-<role>"` per personIds.
  *
- * `personIds`/`keywordIds` non hanno qui un catalogo nomi (solo generi, piattaforme
- * e paesi lo hanno, per vincolo della firma in contratto-filtri-icone.md §7): la
- * chip mostra l'etichetta di ruolo/categoria invece del nome della persona/keyword.
+ * `personIds`/`keywordIds` non hanno un catalogo scaricabile (sono ricerca libera):
+ * il nome arriva da `lookups.personNames`/`keywordNames`, popolati da chi ha fatto la
+ * ricerca (`FilterPanelPeopleSection`, tramite il cache persistente di `DiscoverScreen`
+ * — non locale al pannello, altrimenti si perderebbe chiudendolo). Se il nome non è
+ * ancora noto (caso raro: preset salvato mai aperto in questa sessione), ricade
+ * sull'etichetta di ruolo/categoria.
  * `sortBy` non produce una chip: ha sempre un valore, non è un filtro rimovibile.
  */
 export function useActiveFilterChips(filters: DiscoverFilters, lookups: FilterLookups): FilterChip[] {
@@ -45,11 +51,12 @@ export function useActiveFilterChips(filters: DiscoverFilters, lookups: FilterLo
 
   for (const person of filters.personIds) {
     const roleLabel = person.role === "CAST" ? t("filters.cast") : t("filters.crew");
-    chips.push({ key: `person-${person.id}-${person.role}`, label: roleLabel });
+    const name = lookups.personNames?.[person.id];
+    chips.push({ key: `person-${person.id}-${person.role}`, label: name ? `${name} (${roleLabel})` : roleLabel });
   }
 
   for (const id of filters.keywordIds) {
-    chips.push({ key: `keyword-${id}`, label: t("filters.keywords") });
+    chips.push({ key: `keyword-${id}`, label: lookups.keywordNames?.[id] ?? t("filters.keywords") });
   }
 
   if (filters.runtimeMin !== null) {

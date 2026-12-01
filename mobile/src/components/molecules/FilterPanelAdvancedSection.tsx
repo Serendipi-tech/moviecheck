@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 import { RangeField } from "./RangeField";
 import { MultiSelectField } from "./MultiSelectField";
 import { Button } from "../atoms/Button";
+import { TextField } from "../atoms/TextField";
 import { useCountries } from "../../utils/hooks/useCountries";
 import { useLanguages } from "../../utils/hooks/useLanguages";
 import { countryFlagEmoji } from "../../utils/generic_function";
@@ -17,7 +18,7 @@ const SORT_OPTIONS = [
 ] as const;
 
 const RUNTIME_BOUNDS = { min: 0, max: 300 };
-const VOTE_BOUNDS = { min: 0, max: 10 };
+const VOTE_MIN_BOUNDS = { min: 0, max: 10 };
 
 type FilterPanelAdvancedSectionProps = {
   runtimeMin: number | null;
@@ -56,6 +57,13 @@ export function FilterPanelAdvancedSection({
   const singleSelectChange = (onChangeValue: (value: string | null) => void) => (selected: (string | number)[]) =>
     onChangeValue(selected.length === 0 ? null : String(selected[selected.length - 1]));
 
+  const handleVoteMinChange = (text: string) => {
+    if (text.trim().length === 0) return onChangeVoteMin(null);
+    const parsed = Number(text);
+    if (Number.isNaN(parsed)) return;
+    onChangeVoteMin(Math.min(VOTE_MIN_BOUNDS.max, Math.max(VOTE_MIN_BOUNDS.min, parsed)));
+  };
+
   return (
     <View className="gap-4">
       <RangeField
@@ -66,14 +74,16 @@ export function FilterPanelAdvancedSection({
         onChange={([from, to]) => onChangeRuntime(from, to)}
       />
 
-      {/* Il secondo campo resta fisso a 10 (non esiste un voteMax in DiscoverFilters): solo il primo conta. */}
-      <RangeField
-        label={t("filters.voteMin")}
-        min={VOTE_BOUNDS.min}
-        max={VOTE_BOUNDS.max}
-        value={[voteMin ?? VOTE_BOUNDS.min, VOTE_BOUNDS.max]}
-        onChange={([from]) => onChangeVoteMin(from)}
-      />
+      {/* Valore singolo, non un intervallo: DiscoverFilters non ha un voteMax (un secondo
+          campo "fino a 10" sarebbe sempre uguale, inerte). */}
+      <View className="gap-1">
+        <Text className="text-body font-medium text-muted">{t("filters.voteMin")}</Text>
+        <TextField
+          keyboardType="numeric"
+          value={voteMin === null ? "" : String(voteMin)}
+          onChangeText={handleVoteMinChange}
+        />
+      </View>
 
       <MultiSelectField
         label={t("filters.originalLanguage")}

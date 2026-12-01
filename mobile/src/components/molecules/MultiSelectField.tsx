@@ -1,6 +1,7 @@
 import { useState, type ReactNode } from "react";
 import { Modal, Pressable, ScrollView, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Icon } from "../atoms/Icon";
 import { Button } from "../atoms/Button";
 import { TextField } from "../atoms/TextField";
@@ -23,6 +24,7 @@ type MultiSelectFieldProps = {
  */
 export function MultiSelectField({ label, placeholder, options, selected, onChange }: MultiSelectFieldProps) {
   const { t } = useTranslation();
+  const insets = useSafeAreaInsets();
   const [isOpen, setIsOpen] = useState(false);
   const [query, setQuery] = useState("");
 
@@ -58,7 +60,7 @@ export function MultiSelectField({ label, placeholder, options, selected, onChan
       </Pressable>
 
       <Modal visible={isOpen} animationType="slide" onRequestClose={() => setIsOpen(false)}>
-        <View className="flex-1 gap-4 bg-background px-screen py-4">
+        <View className="flex-1 gap-4 bg-background px-screen py-4" style={{ paddingTop: insets.top + 16 }}>
           <View className="flex-row items-center justify-between">
             <Text className="text-screen font-bold text-text">{label}</Text>
             <Button label={t("common.close")} variant="ghost" onPress={() => setIsOpen(false)} />

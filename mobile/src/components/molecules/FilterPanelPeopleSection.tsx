@@ -12,8 +12,12 @@ type FilterPanelPeopleSectionProps = {
   mediaType: MediaType;
   personIds: DiscoverFilters["personIds"];
   keywordIds: DiscoverFilters["keywordIds"];
+  personNames: Record<number, string>;
+  keywordNames: Record<number, string>;
   onChangePersonIds: (personIds: DiscoverFilters["personIds"]) => void;
   onChangeKeywordIds: (keywordIds: number[]) => void;
+  onPersonNamed: (id: number, name: string) => void;
+  onKeywordNamed: (id: number, name: string) => void;
 };
 
 // TMDB non distingue un terzo ruolo: chi non è "Acting" va trattato come crew (contratto §6).
@@ -22,36 +26,38 @@ function roleFromDepartment(department: Person["department"]): "CAST" | "CREW" {
 }
 
 /**
- * Sezione persone/keyword del FilterPanel. I nomi di persone/keyword già scelte
- * non stanno in DiscoverFilters (solo id), quindi questa sezione li tiene in una
- * cache locale solo per mostrarli come chip rimovibili.
+ * Sezione persone/keyword del FilterPanel. I nomi non stanno in DiscoverFilters
+ * (solo id): la cache vive in DiscoverScreen, non qui — altrimenti si perderebbe
+ * alla chiusura del pannello, proprio mentre la chip resterebbe visibile fuori.
  */
 export function FilterPanelPeopleSection({
   mediaType,
   personIds,
   keywordIds,
+  personNames,
+  keywordNames,
   onChangePersonIds,
   onChangeKeywordIds,
+  onPersonNamed,
+  onKeywordNamed,
 }: FilterPanelPeopleSectionProps) {
   const { t } = useTranslation();
   const [personQuery, setPersonQuery] = useState("");
   const [keywordQuery, setKeywordQuery] = useState("");
-  const [personNames, setPersonNames] = useState<Record<number, string>>({});
-  const [keywordNames, setKeywordNames] = useState<Record<number, string>>({});
 
   const { results: personResults } = usePersonSearch(personQuery);
   const { results: keywordResults } = useKeywordSearch(keywordQuery);
 
   const handleSelectPerson = (person: Person) => {
     if (personIds.some((entry) => entry.id === person.id)) return;
-    setPersonNames((current) => ({ ...current, [person.id]: person.name }));
+    onPersonNamed(person.id, person.name);
     onChangePersonIds([...personIds, { id: person.id, role: roleFromDepartment(person.department) }]);
     setPersonQuery("");
   };
 
   const handleSelectKeyword = (keyword: Keyword) => {
     if (keywordIds.includes(keyword.id)) return;
-    setKeywordNames((current) => ({ ...current, [keyword.id]: keyword.name }));
+    onKeywordNamed(keyword.id, keyword.name);
     onChangeKeywordIds([...keywordIds, keyword.id]);
     setKeywordQuery("");
   };

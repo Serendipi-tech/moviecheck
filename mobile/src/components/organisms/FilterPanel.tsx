@@ -1,5 +1,6 @@
 import { ScrollView, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Button } from "../atoms/Button";
 import { FilterPanelMediaSection } from "../molecules/FilterPanelMediaSection";
 import { FilterPanelAdvancedSection } from "../molecules/FilterPanelAdvancedSection";
@@ -11,6 +12,11 @@ type FilterPanelProps = {
   value: DiscoverFilters;
   onChange: (value: DiscoverFilters) => void;
   onClose: () => void;
+  /** Persistente in DiscoverScreen: sopravvive alla chiusura del pannello. */
+  personNames: Record<number, string>;
+  keywordNames: Record<number, string>;
+  onPersonNamed: (id: number, name: string) => void;
+  onKeywordNamed: (id: number, name: string) => void;
 };
 
 // Valore neutro: nessun filtro attivo, stesso ordinamento di default di useDiscover.
@@ -36,12 +42,22 @@ const NEUTRAL_FILTERS: DiscoverFilters = {
  * già propagate in diretta via onChange); "Azzera" riporta tutto al neutro
  * senza chiudere.
  */
-export function FilterPanel({ mediaType, value, onChange, onClose }: FilterPanelProps) {
+export function FilterPanel({
+  mediaType,
+  value,
+  onChange,
+  onClose,
+  personNames,
+  keywordNames,
+  onPersonNamed,
+  onKeywordNamed,
+}: FilterPanelProps) {
   const { t } = useTranslation();
+  const insets = useSafeAreaInsets();
 
   return (
     <View className="flex-1 bg-background">
-      <View className="flex-row items-center justify-between px-screen py-3">
+      <View className="flex-row items-center justify-between px-screen py-3" style={{ paddingTop: insets.top + 12 }}>
         <Text className="text-screen font-bold text-text">{t("filters.title")}</Text>
         <Button label={t("common.close")} variant="ghost" onPress={onClose} />
       </View>
@@ -63,8 +79,12 @@ export function FilterPanel({ mediaType, value, onChange, onClose }: FilterPanel
           mediaType={mediaType}
           personIds={value.personIds}
           keywordIds={value.keywordIds}
+          personNames={personNames}
+          keywordNames={keywordNames}
           onChangePersonIds={(personIds) => onChange({ ...value, personIds })}
           onChangeKeywordIds={(keywordIds) => onChange({ ...value, keywordIds })}
+          onPersonNamed={onPersonNamed}
+          onKeywordNamed={onKeywordNamed}
         />
 
         <FilterPanelAdvancedSection

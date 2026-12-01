@@ -458,23 +458,26 @@ function buildYearRangeParams(mediaType: MediaType, yearFrom?: number | null, ye
 }
 
 // with_cast/with_crew valgono solo per i film: TMDB li ignora sulle serie (§6) — qui si dichiara, non si scopre.
+// "|" (OR, un titolo basta soddisfarne uno) non "," (AND, deve soddisfarli tutti) — verificato dal
+// vivo il 01/12/2026: con due piattaforme, "," dà 432 risultati (solo in comune), "|" ne dà 8552 (unione).
+// Selezionare più valori nello stesso filtro deve ampliare i risultati, non restringerli a un'intersezione quasi vuota.
 function buildPersonParams(mediaType: MediaType, personIds?: readonly PersonFilterShape[] | null) {
   if (mediaType === "TV" || !personIds || personIds.length === 0) return {};
   const cast = personIds.filter((person) => person.role === "CAST").map((person) => person.id);
   const crew = personIds.filter((person) => person.role === "CREW").map((person) => person.id);
   return {
-    with_cast: cast.length > 0 ? cast.join(",") : undefined,
-    with_crew: crew.length > 0 ? crew.join(",") : undefined,
+    with_cast: cast.length > 0 ? cast.join("|") : undefined,
+    with_crew: crew.length > 0 ? crew.join("|") : undefined,
   };
 }
 
 /** Tutti i parametri comuni a /discover/movie e /discover/tv, tradotti dal filtro unico (§6). */
 export function buildDiscoverParams(args: DiscoverMediaArgs): Record<string, string | number | undefined> {
   return {
-    with_genres: args.genreIds && args.genreIds.length > 0 ? args.genreIds.join(",") : undefined,
-    with_watch_providers: args.watchProviderIds && args.watchProviderIds.length > 0 ? args.watchProviderIds.join(",") : undefined,
+    with_genres: args.genreIds && args.genreIds.length > 0 ? args.genreIds.join("|") : undefined,
+    with_watch_providers: args.watchProviderIds && args.watchProviderIds.length > 0 ? args.watchProviderIds.join("|") : undefined,
     watch_region: "IT",
-    with_keywords: args.keywordIds && args.keywordIds.length > 0 ? args.keywordIds.join(",") : undefined,
+    with_keywords: args.keywordIds && args.keywordIds.length > 0 ? args.keywordIds.join("|") : undefined,
     "with_runtime.gte": args.runtimeMin ?? undefined,
     "with_runtime.lte": args.runtimeMax ?? undefined,
     "vote_average.gte": args.voteMin ?? undefined,

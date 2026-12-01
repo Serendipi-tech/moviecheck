@@ -80,6 +80,10 @@ export type ListSummary = {
   id: string;
   name: string;
   itemCount: number;
+  /** Due liste di proprietari diversi possono chiamarsi uguale: l'interfaccia distingue di chi è. */
+  isOwner: boolean;
+  owner: PublicUser;
+  members: PublicUser[];
 };
 
 export type SavedFilter = {

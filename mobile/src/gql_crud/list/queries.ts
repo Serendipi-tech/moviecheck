@@ -7,6 +7,17 @@ export const MY_LISTS = gql`
       id
       name
       itemCount
+      isOwner
+      owner {
+        id
+        username
+        displayName
+      }
+      members {
+        id
+        username
+        displayName
+      }
     }
   }
 `;

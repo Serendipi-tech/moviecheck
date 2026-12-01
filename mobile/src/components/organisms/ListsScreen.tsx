@@ -42,17 +42,23 @@ export function ListsScreen({ onSelectList }: ListsScreenProps) {
               <Text className="text-text">
                 {item.name} · {item.itemCount}
               </Text>
-              <Text
-                className="text-primary"
-                // La riga intera naviga: qui serve bloccare la risalita del tocco,
-                // altrimenti "Elimina" aprirebbe anche il dettaglio della lista.
-                onPress={(event) => {
-                  event.stopPropagation();
-                  deleteList(item.id);
-                }}
-              >
-                {t("lists.delete")}
-              </Text>
+              {item.isOwner ? (
+                <Text
+                  className="text-primary"
+                  // La riga intera naviga: qui serve bloccare la risalita del tocco,
+                  // altrimenti "Elimina" aprirebbe anche il dettaglio della lista.
+                  onPress={(event) => {
+                    event.stopPropagation();
+                    deleteList(item.id);
+                  }}
+                >
+                  {t("lists.delete")}
+                </Text>
+              ) : (
+                <Text className="text-muted">
+                  {t("listMembers.sharedBy", { username: item.owner.username })}
+                </Text>
+              )}
             </Pressable>
           )}
           ListEmptyComponent={

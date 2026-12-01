@@ -1,8 +1,11 @@
-import { Pressable, Text, View } from "react-native";
+import { Image, Pressable, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 import { PosterImage } from "../atoms/PosterImage";
 import { RatingBadge } from "../atoms/RatingBadge";
 import { WatchedMark } from "../atoms/WatchedMark";
+import { Icon } from "../atoms/Icon";
+import { colors } from "../../theme/colors";
+import { tmdbImageUrl } from "../../utils/generic_function";
 import type { MediaSummary } from "../../types/domain";
 
 type MediaCardProps = {
@@ -33,13 +36,14 @@ export function MediaCard({ media, onPress, onToggleFavorite }: MediaCardProps) 
           {media.title}
         </Text>
         <Pressable onPress={onToggleFavorite} hitSlop={8}>
-          <Text className="text-card text-primary">{media.isFavorite ? "★" : "☆"}</Text>
+          <Icon name={media.isFavorite ? "heart" : "heart-outline"} color={colors.primary} />
         </Pressable>
       </View>
 
       <View className="flex-row items-center justify-between">
         <Text className="text-caption text-muted">
           {mediaTypeLabel} · {media.releaseYear ?? t("common.notAvailable")}
+          {media.productionCountries.length > 0 ? ` · ${media.productionCountries.join(", ")}` : ""}
         </Text>
         {media.myRating !== null ? (
           <RatingBadge score={media.myRating} variant="mine" />
@@ -47,6 +51,18 @@ export function MediaCard({ media, onPress, onToggleFavorite }: MediaCardProps) 
           <RatingBadge score={media.voteAverage} variant="tmdb" />
         )}
       </View>
+
+      {media.watchProviders.length > 0 ? (
+        <View className="flex-row gap-1">
+          {media.watchProviders.map((provider) => (
+            <Image
+              key={provider.name}
+              source={{ uri: tmdbImageUrl(provider.logoPath, "w45") ?? undefined }}
+              className="h-5 w-5 rounded"
+            />
+          ))}
+        </View>
+      ) : null}
 
       {media.overview ? (
         <Text className="text-body text-muted" numberOfLines={2}>

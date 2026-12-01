@@ -7,6 +7,8 @@ const TMDB_IMAGE_BASE = "https://image.tmdb.org/t/p";
 export type PosterSize = "w154" | "w185" | "w342" | "w500";
 export type BackdropSize = "w300" | "w780" | "w1280";
 export type ProfileSize = "w45" | "w185";
+/** Stesso valore "w45" di ProfileSize ma per loghi piattaforma, non foto cast: tipi distinti a parità di valore. */
+export type LogoSize = "w45" | "w92";
 
 /**
  * Il backend restituisce solo il path TMDB: la dimensione dipende da dove
@@ -14,7 +16,7 @@ export type ProfileSize = "w45" | "w185";
  */
 export function tmdbImageUrl(
   path: string | null | undefined,
-  size: PosterSize | BackdropSize | ProfileSize,
+  size: PosterSize | BackdropSize | ProfileSize | LogoSize,
 ): string | null {
   if (!path) return null;
   return `${TMDB_IMAGE_BASE}/${size}${path}`;

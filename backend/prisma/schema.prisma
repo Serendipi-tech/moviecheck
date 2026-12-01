@@ -21,6 +21,9 @@ enum MediaType {
 model User {
   id           String        @id @default(cuid())
   email        String        @unique
+  // Pubblico: è così che un amico ti trova (preliminare "amici-liste-condivise.md" §2).
+  // Mai l'email: cercare per email permetterebbe di scoprire chi ha un account qui.
+  username     String        @unique
   passwordHash String
   displayName  String?
   createdAt    DateTime      @default(now())
@@ -29,6 +32,45 @@ model User {
   lists        List[]
   savedFilters SavedFilter[]
   watched      Watched[]
+  sentRequests     Friendship[]  @relation("requester")
+  receivedRequests Friendship[]  @relation("addressee")
+  listMemberships  ListMember[]
+  itemsAdded       ListItem[]    @relation("addedBy")
+}
+
+enum FriendshipStatus {
+  PENDING
+  ACCEPTED
+}
+
+// Una riga per amicizia, non due: serve sapere chi ha chiesto a chi per poter
+// mostrare "Marco ti ha inviato una richiesta" (amici-liste-condivise.md §3).
+// Un rifiuto cancella la riga invece di salvarla come stato: un "no" che
+// nessuno dei due ha interesse a rileggere, e impedirebbe di riprovare.
+model Friendship {
+  id          String           @id @default(cuid())
+  requesterId String
+  requester   User             @relation("requester", fields: [requesterId], references: [id], onDelete: Cascade)
+  addresseeId String
+  addressee   User             @relation("addressee", fields: [addresseeId], references: [id], onDelete: Cascade)
+  status      FriendshipStatus @default(PENDING)
+  createdAt   DateTime         @default(now())
+  respondedAt DateTime?
+
+  @@unique([requesterId, addresseeId])
+}
+
+// Essere membro è il permesso di scrittura: tutti i membri aggiungono e
+// tolgono, nessun campo ruolo (§3). Il proprietario resta List.userId.
+model ListMember {
+  id       String   @id @default(cuid())
+  listId   String
+  list     List     @relation(fields: [listId], references: [id], onDelete: Cascade)
+  userId   String
+  user     User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  joinedAt DateTime @default(now())
+
+  @@unique([listId, userId])
 }
 
 model Rating {
@@ -57,13 +99,14 @@ model Favorite {
 }
 
 model List {
-  id        String     @id @default(cuid())
+  id        String       @id @default(cuid())
   userId    String
-  user      User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  user      User         @relation(fields: [userId], references: [id], onDelete: Cascade)
   name      String
-  createdAt DateTime   @default(now())
-  updatedAt DateTime   @updatedAt
+  createdAt DateTime     @default(now())
+  updatedAt DateTime     @updatedAt
   items     ListItem[]
+  members   ListMember[]
 }
 
 model ListItem {
@@ -73,6 +116,10 @@ model ListItem {
   tmdbId    Int
   mediaType MediaType
   addedAt   DateTime  @default(now())
+  // Nullable: le righe già esistenti non hanno un valore, e se l'utente viene
+  // cancellato il film deve restare nella lista degli altri (§3).
+  addedById String?
+  addedBy   User?     @relation("addedBy", fields: [addedById], references: [id], onDelete: SetNull)
 
   @@unique([listId, tmdbId, mediaType])
 }

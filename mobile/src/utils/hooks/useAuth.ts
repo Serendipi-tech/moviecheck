@@ -32,8 +32,8 @@ export function useAuth() {
     await persistSession(result.login.token);
   }, [loginMutation, persistSession]);
 
-  const signup = useCallback(async (email: string, password: string, displayName?: string) => {
-    const { data: result } = await signupMutation({ variables: { email, password, displayName } });
+  const signup = useCallback(async (email: string, username: string, password: string, displayName?: string) => {
+    const { data: result } = await signupMutation({ variables: { email, username, password, displayName } });
     if (!result) throw new Error("Registrazione senza risposta dal server");
     await persistSession(result.signup.token);
   }, [signupMutation, persistSession]);

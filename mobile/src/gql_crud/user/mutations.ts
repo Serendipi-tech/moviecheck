@@ -1,12 +1,13 @@
 import { gql } from "@apollo/client";
 
 export const SIGNUP = gql`
-  mutation Signup($email: String!, $password: String!, $displayName: String) {
-    signup(email: $email, password: $password, displayName: $displayName) {
+  mutation Signup($email: String!, $username: String!, $password: String!, $displayName: String) {
+    signup(email: $email, username: $username, password: $password, displayName: $displayName) {
       token
       user {
         id
         email
+        username
         displayName
       }
     }

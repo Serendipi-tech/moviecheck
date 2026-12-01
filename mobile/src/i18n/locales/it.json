@@ -30,6 +30,7 @@
       "title": "Crea account",
       "nameLabel": "Nome",
       "emailLabel": "Email",
+      "usernameLabel": "Nome utente (per farti trovare dagli amici)",
       "passwordLabel": "Password",
       "submit": "Registrati",
       "submitting": "Creazione…",

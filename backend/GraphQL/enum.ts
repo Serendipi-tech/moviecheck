@@ -10,5 +10,9 @@ export const PersonRoleEnum = builder.enumType("PersonRole", {
   values: ["CAST", "CREW"] as const,
 });
 
+export const FriendshipStatusEnum = builder.enumType("FriendshipStatus", {
+  values: ["PENDING", "ACCEPTED"] as const,
+});
+
 builder.addScalarType("JSON", GraphQLJSON, {});
 

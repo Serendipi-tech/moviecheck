@@ -1,25 +1,46 @@
 import bcrypt from "bcryptjs";
+import { Prisma } from "../../../generated/prisma/client";
 import { builder } from "../../Builder";
 import { prisma } from "../../../src/lib/prisma";
 import { signToken } from "../../../src/lib/auth";
 import { AuthPayloadType } from "./user.objects";
 
 const PASSWORD_SALT_ROUNDS = 10;
+// Pubblico (amici-liste-condivise.md §2): solo minuscole/cifre/underscore, 3-20 caratteri.
+const USERNAME_PATTERN = /^[a-z0-9_]{3,20}$/;
 
 builder.mutationField("signup", (t) =>
   t.field({
     type: AuthPayloadType,
     args: {
       email: t.arg.string({ required: true }),
+      username: t.arg.string({ required: true }),
       password: t.arg.string({ required: true }),
       displayName: t.arg.string({ required: false }),
     },
     resolve: async (_root, args) => {
+      // Normalizzato in minuscolo prima del controllo di unicità: "Marco" e "marco"
+      // sarebbero due righe diverse per Postgres (case-sensitive), ma lo stesso
+      // username per chi cerca una persona.
+      const username = args.username.toLowerCase();
+      if (!USERNAME_PATTERN.test(username)) {
+        throw new Error("Lo username può contenere solo lettere minuscole, numeri e underscore (3-20 caratteri)");
+      }
+
       const passwordHash = await bcrypt.hash(args.password, PASSWORD_SALT_ROUNDS);
-      const user = await prisma.user.create({
-        data: { email: args.email, passwordHash, displayName: args.displayName ?? null },
-      });
-      return { token: signToken({ id: user.id, email: user.email }), user };
+      try {
+        const user = await prisma.user.create({
+          data: { email: args.email, username, passwordHash, displayName: args.displayName ?? null },
+        });
+        return { token: signToken({ id: user.id, email: user.email }), user };
+      } catch (error) {
+        if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2002") {
+          const target = (error.meta?.target as string[] | undefined) ?? [];
+          if (target.includes("username")) throw new Error("Username già in uso");
+          if (target.includes("email")) throw new Error("Email già registrata");
+        }
+        throw error;
+      }
     },
   }),
 );

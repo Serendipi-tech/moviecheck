@@ -6,3 +6,5 @@ import "./listItem";
 import "./savedFilter";
 import "./discover";
 import "./watched";
+import "./friendship";
+import "./listMember";

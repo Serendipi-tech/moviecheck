@@ -18,7 +18,11 @@ builder.mutationField("deleteList", (t) =>
     args: { listId: t.arg.id({ required: true }) },
     resolve: async (_root, args, ctx) => {
       if (!ctx.user) throw new Error("Autenticazione richiesta");
-      await prisma.list.deleteMany({ where: { id: String(args.listId), userId: ctx.user.id } });
+      // deleteMany non lancia se non trova righe: senza il controllo sul conteggio,
+      // un membro (accesso, non proprietà) riceverebbe "true" senza aver eliminato
+      // nulla — scoperto dal vivo provando esattamente questo caso.
+      const { count } = await prisma.list.deleteMany({ where: { id: String(args.listId), userId: ctx.user.id } });
+      if (count === 0) throw new Error("Lista non trovata");
       return true;
     },
   }),

@@ -5,7 +5,7 @@ import { Button } from "../atoms/Button";
 import { FormField } from "../molecules/FormField";
 
 type SignupFormProps = {
-  onSubmit: (email: string, password: string, displayName: string) => Promise<void>;
+  onSubmit: (email: string, username: string, password: string, displayName: string) => Promise<void>;
   onNavigateToLogin: () => void;
 };
 
@@ -13,6 +13,7 @@ export function SignupForm({ onSubmit, onNavigateToLogin }: SignupFormProps) {
   const { t } = useTranslation();
   const [displayName, setDisplayName] = useState("");
   const [email, setEmail] = useState("");
+  const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
@@ -21,9 +22,11 @@ export function SignupForm({ onSubmit, onNavigateToLogin }: SignupFormProps) {
     setError(null);
     setSubmitting(true);
     try {
-      await onSubmit(email, password, displayName);
-    } catch {
-      setError(t("auth.signup.error"));
+      await onSubmit(email, username, password, displayName);
+    } catch (err) {
+      // Il backend distingue "username non valido" da "già in uso" da "email già
+      // registrata": mostrare il messaggio reale invece di uno generico per tutti.
+      setError(err instanceof Error ? err.message : t("auth.signup.error"));
     } finally {
       setSubmitting(false);
     }
@@ -39,6 +42,12 @@ export function SignupForm({ onSubmit, onNavigateToLogin }: SignupFormProps) {
         onChangeText={setEmail}
         autoCapitalize="none"
         keyboardType="email-address"
+      />
+      <FormField
+        label={t("auth.signup.usernameLabel")}
+        value={username}
+        onChangeText={(text) => setUsername(text.toLowerCase())}
+        autoCapitalize="none"
       />
       <FormField label={t("auth.signup.passwordLabel")} value={password} onChangeText={setPassword} secureTextEntry />
       {error ? <Text className="text-body text-primary">{error}</Text> : null}

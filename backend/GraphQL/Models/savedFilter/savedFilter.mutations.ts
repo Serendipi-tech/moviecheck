@@ -85,7 +85,10 @@ builder.mutationField("deleteSavedFilter", (t) =>
     args: { filterId: t.arg.id({ required: true }) },
     resolve: async (_root, args, ctx) => {
       if (!ctx.user) throw new Error("Autenticazione richiesta");
-      await prisma.savedFilter.deleteMany({ where: { id: String(args.filterId), userId: ctx.user.id } });
+      // Stesso difetto trovato dal vivo su deleteList: deleteMany non lancia su
+      // zero righe, "true" a prescindere mentirebbe se il filtro non era suo.
+      const { count } = await prisma.savedFilter.deleteMany({ where: { id: String(args.filterId), userId: ctx.user.id } });
+      if (count === 0) throw new Error("Filtro non trovato");
       return true;
     },
   }),

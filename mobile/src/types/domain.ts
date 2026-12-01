@@ -3,6 +3,14 @@ export type MediaType = "MOVIE" | "TV";
 export type User = {
   id: string;
   email: string;
+  username: string;
+  displayName: string | null;
+};
+
+/** Un'altra persona (ricerca, amici, membri di una lista): mai l'email (amici-liste-condivise.md §5). */
+export type PublicUser = {
+  id: string;
+  username: string;
   displayName: string | null;
 };
 

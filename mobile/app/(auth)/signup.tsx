@@ -7,8 +7,8 @@ export default function Signup() {
 
   return (
     <SignupForm
-      onSubmit={async (email, password, displayName) => {
-        await signup(email, password, displayName);
+      onSubmit={async (email, username, password, displayName) => {
+        await signup(email, username, password, displayName);
         router.replace("/(tabs)/discover");
       }}
       onNavigateToLogin={() => router.back()}

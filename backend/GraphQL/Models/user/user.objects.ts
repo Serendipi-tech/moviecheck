@@ -5,6 +5,22 @@ export const UserType = builder.prismaObject("User", {
   fields: (t) => ({
     id: t.exposeID("id"),
     email: t.exposeString("email"),
+    username: t.exposeString("username"),
+    displayName: t.exposeString("displayName", { nullable: true }),
+  }),
+});
+
+/**
+ * Variante dello stesso modello Prisma, campi diversi: UserType rappresenta solo
+ * `me` (ha l'email); PublicUser rappresenta un'altra persona (ricerca, amici,
+ * membri di una lista, `addedBy`). Nessun campo privato sul tipo pubblico, così
+ * l'errore non è possibile invece che sconsigliato (amici-liste-condivise.md §5).
+ */
+export const PublicUserType = builder.prismaObject("User", {
+  variant: "PublicUser",
+  fields: (t) => ({
+    id: t.exposeID("id"),
+    username: t.exposeString("username"),
     displayName: t.exposeString("displayName", { nullable: true }),
   }),
 });

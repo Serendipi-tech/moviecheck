@@ -17,6 +17,9 @@ export type MediaRef = {
   mediaType: MediaType;
 };
 
+/** Forma minima per l'embedding in MediaSummary — distinta da WatchProvider (catalogo filtri). */
+export type WatchProviderShape = { name: string; logoPath: string | null };
+
 /** Scheda sintetica: quanto basta a una card in griglia. Vale sia per i film sia per le serie. */
 export type MediaSummary = MediaRef & {
   title: string;
@@ -30,6 +33,10 @@ export type MediaSummary = MediaRef & {
   isWatched: boolean;
   /** null per i film; per le serie quante stagioni hai visto */
   seasonsWatched: number | null;
+  /** sempre un array, mai null: nessun dato è un fatto, non un'informazione mancante */
+  watchProviders: WatchProviderShape[];
+  /** codici ISO 3166-1, da origin_country — mai production_countries (contratto-filtri-icone.md §3) */
+  productionCountries: string[];
 };
 
 export type CastMember = {
@@ -73,11 +80,25 @@ export type SavedFilter = {
   params: Record<string, unknown>;
 };
 
-export type DiscoverParams = {
-  mediaType: MediaType;
-  withGenres?: number[];
-  year?: number;
-  withWatchProviders?: number[];
-  sortBy?: string;
-  page?: number;
+export type WatchProvider = { id: number; name: string; logoPath: string | null; displayPriority: number };
+export type Genre = { id: number; name: string };
+export type Country = { code: string; name: string };
+export type Language = { code: string; name: string };
+export type Person = { id: number; name: string; profilePath: string | null; department: "ACTING" | "DIRECTING" | "OTHER" };
+export type Keyword = { id: number; name: string };
+
+/** Valore completo che FilterPanel edita: nessun campo opzionale, sempre un valore neutro. */
+export type DiscoverFilters = {
+  genreIds: number[];
+  watchProviderIds: number[];
+  yearFrom: number | null;
+  yearTo: number | null;
+  personIds: { id: number; role: "CAST" | "CREW" }[];
+  keywordIds: number[];
+  runtimeMin: number | null;
+  runtimeMax: number | null;
+  voteMin: number | null;
+  originalLanguage: string | null;
+  originCountry: string | null;
+  sortBy: string;
 };

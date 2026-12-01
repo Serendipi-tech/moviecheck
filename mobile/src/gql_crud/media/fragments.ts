@@ -19,5 +19,10 @@ export const MEDIA_SUMMARY_FIELDS = gql`
     isFavorite
     isWatched
     seasonsWatched
+    watchProviders {
+      name
+      logoPath
+    }
+    productionCountries
   }
 `;

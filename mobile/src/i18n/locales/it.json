@@ -85,5 +85,32 @@
   "profile": {
     "title": "Profilo",
     "logout": "Esci"
+  },
+  "filters": {
+    "title": "Filtri",
+    "apply": "Applica",
+    "reset": "Azzera",
+    "genres": "Generi",
+    "watchProviders": "Piattaforme",
+    "yearFrom": "Dal",
+    "yearTo": "Al",
+    "cast": "Attore",
+    "crew": "Regista",
+    "notAvailableForSeries": "Non disponibile per le serie",
+    "keywords": "Parole chiave",
+    "runtimeMin": "Durata minima (min)",
+    "runtimeMax": "Durata massima (min)",
+    "voteMin": "Voto minimo",
+    "originalLanguage": "Lingua originale",
+    "originCountry": "Paese",
+    "sortBy": "Ordina per",
+    "save": "Salva filtro",
+    "savedFilters": "Filtri salvati",
+    "savedFiltersEmpty": "Nessun filtro salvato.",
+    "savedFilterNamePlaceholder": "Nome filtro"
+  },
+  "search": {
+    "placeholder": "Cerca film o serie…",
+    "empty": "Nessun risultato per questa ricerca."
   }
 }

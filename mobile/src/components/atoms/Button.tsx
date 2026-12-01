@@ -1,11 +1,15 @@
 import { Pressable, Text, type PressableProps } from "react-native";
+import type { Ionicons } from "@expo/vector-icons";
+import { Icon } from "./Icon";
+import { colors } from "../../theme/colors";
 
 type ButtonProps = PressableProps & {
   label: string;
   variant?: "primary" | "ghost" | "danger";
+  icon?: keyof typeof Ionicons.glyphMap;
 };
 
-export function Button({ label, variant = "primary", disabled, ...pressableProps }: ButtonProps) {
+export function Button({ label, variant = "primary", icon, disabled, ...pressableProps }: ButtonProps) {
   // La prop disabled veniva passata ma non cambiava nulla: durante il login
   // il bottone sembrava ancora premibile.
   const background = disabled
@@ -17,13 +21,15 @@ export function Button({ label, variant = "primary", disabled, ...pressableProps
         : "border border-border";
 
   const labelColor = disabled ? "text-textDisabled" : variant === "ghost" ? "text-muted" : "text-text";
+  const iconColor = disabled ? colors.textDisabled : variant === "ghost" ? colors.muted : colors.text;
 
   return (
     <Pressable
       {...pressableProps}
       disabled={disabled}
-      className={`items-center rounded-xl px-4 py-3 ${background}`}
+      className={`flex-row items-center justify-center gap-2 rounded-xl px-4 py-3 ${background}`}
     >
+      {icon && <Icon name={icon} color={iconColor} />}
       <Text className={`text-card font-semibold ${labelColor}`}>{label}</Text>
     </Pressable>
   );

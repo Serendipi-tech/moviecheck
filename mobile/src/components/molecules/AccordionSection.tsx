@@ -1,5 +1,7 @@
 import { useState, type ReactNode } from "react";
 import { Pressable, Text, View } from "react-native";
+import { Icon } from "../atoms/Icon";
+import { colors } from "../../theme/colors";
 
 type AccordionSectionProps = {
   title: string;
@@ -21,7 +23,7 @@ export function AccordionSection({ title, children, initiallyOpen = false }: Acc
         className="flex-row items-center justify-between py-2"
       >
         <Text className="text-section font-semibold text-text">{title}</Text>
-        <Text className={`text-section text-muted ${open ? "rotate-90" : ""}`}>›</Text>
+        <Icon name={open ? "chevron-down" : "chevron-forward"} color={colors.muted} />
       </Pressable>
       {open ? <View>{children}</View> : null}
     </View>

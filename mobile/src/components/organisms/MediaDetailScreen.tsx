@@ -1,9 +1,12 @@
-import { ActivityIndicator, Linking, Pressable, ScrollView, Text, View } from "react-native";
+import { ActivityIndicator, Linking, Pressable, ScrollView, Text, View, type ViewStyle } from "react-native";
 import { useTranslation } from "react-i18next";
 import { router } from "expo-router";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Button } from "../atoms/Button";
 import { BackdropImage } from "../atoms/BackdropImage";
+import { PosterImage } from "../atoms/PosterImage";
 import { RatingBadge } from "../atoms/RatingBadge";
+import { Icon } from "../atoms/Icon";
 import { Screen } from "../atoms/Screen";
 import { GenreList } from "../molecules/GenreList";
 import { SeasonStepper } from "../molecules/SeasonStepper";
@@ -25,17 +28,35 @@ type MediaDetailScreenProps = {
 
 const RATING_SCORES = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
 
+/** Bottone circolare translucido sopra il backdrop: indietro e preferito usano lo stesso stile. */
+function FloatingIconButton({ name, onPress, style }: { name: "chevron-back" | "heart" | "heart-outline"; onPress: () => void; style?: ViewStyle }) {
+  return (
+    <Pressable
+      onPress={onPress}
+      style={style}
+      className="absolute h-10 w-10 items-center justify-center rounded-full bg-overlay"
+    >
+      <Icon name={name} color={colors.text} />
+    </Pressable>
+  );
+}
+
 /** Dettaglio completo di un film o di una serie: header, trama, azioni, voto e accordion. */
 export function MediaDetailScreen({ tmdbId, mediaType }: MediaDetailScreenProps) {
   const { t } = useTranslation();
+  const insets = useSafeAreaInsets();
   const { media, loading } = useMediaDetails(tmdbId, mediaType);
   const { toggleFavorite } = useFavorites();
   const { setWatched, setSeasonsWatched } = useWatched();
   const { rate } = useRatings();
 
+  // Il back flottante serve anche negli stati di caricamento/errore: senza, lo schermo è un vicolo cieco.
+  const backButtonStyle = { top: insets.top + 12, left: 16 };
+
   if (loading) {
     return (
-      <Screen edges={["top", "bottom"]}>
+      <Screen edges={["bottom"]}>
+        <FloatingIconButton name="chevron-back" onPress={() => router.back()} style={backButtonStyle} />
         <View className="flex-1 items-center justify-center">
           <ActivityIndicator color={colors.primary} />
         </View>
@@ -45,8 +66,11 @@ export function MediaDetailScreen({ tmdbId, mediaType }: MediaDetailScreenProps)
 
   if (!media) {
     return (
-      <Screen edges={["top", "bottom"]}>
-        <Text className="px-screen text-body text-muted">{t("common.error")}</Text>
+      <Screen edges={["bottom"]}>
+        <FloatingIconButton name="chevron-back" onPress={() => router.back()} style={backButtonStyle} />
+        <View className="flex-1 items-center justify-center px-screen">
+          <Text className="text-body text-muted">{t("common.error")}</Text>
+        </View>
       </Screen>
     );
   }
@@ -74,34 +98,45 @@ export function MediaDetailScreen({ tmdbId, mediaType }: MediaDetailScreenProps)
   };
 
   return (
-    <Screen edges={["top", "bottom"]}>
+    <Screen edges={["bottom"]}>
       <ScrollView>
-        <BackdropImage path={media.backdropPath} />
+        <View>
+          <BackdropImage path={media.backdropPath} />
+          <FloatingIconButton name="chevron-back" onPress={() => router.back()} style={backButtonStyle} />
+          <FloatingIconButton
+            name={media.isFavorite ? "heart" : "heart-outline"}
+            onPress={() => toggleFavorite(tmdbId, mediaType)}
+            style={{ top: insets.top + 12, right: 16 }}
+          />
+        </View>
 
         <View className="gap-4 px-screen py-4">
-          <View className="gap-1">
-            <Text className="text-display font-bold text-text">{media.title}</Text>
-            {media.tagline ? (
-              <Text className="text-body italic text-muted">{media.tagline}</Text>
-            ) : null}
+          {/* Poster sovrapposto al backdrop: rompe la pila di blocchi tutti uguali, dà profondità. */}
+          <View className="-mt-16 flex-row items-end gap-3">
+            <View className="w-28">
+              <PosterImage path={media.posterPath} size="w185" className="border-2 border-background" />
+            </View>
+            <View className="flex-1 gap-1 pb-1">
+              <Text className="text-display font-bold text-text">{media.title}</Text>
+              {metaLabel ? <Text className="text-body text-muted">{metaLabel}</Text> : null}
+            </View>
           </View>
+
+          {media.tagline ? <Text className="text-body italic text-muted">{media.tagline}</Text> : null}
 
           <GenreList genres={media.genres} />
 
-          <View className="flex-row items-center justify-between">
-            {metaLabel ? <Text className="text-body text-muted">{metaLabel}</Text> : <View />}
-            <View className="flex-row items-center gap-4">
-              <View className="items-center gap-1">
-                <Text className="text-caption text-muted">{t("mediaDetail.tmdbRating")}</Text>
-                <RatingBadge variant="tmdb" score={media.voteAverage} />
-              </View>
-              {media.myRating !== null ? (
-                <View className="items-center gap-1">
-                  <Text className="text-caption text-muted">{t("mediaDetail.yourRating")}</Text>
-                  <RatingBadge variant="mine" score={media.myRating} />
-                </View>
-              ) : null}
+          <View className="flex-row items-center gap-4">
+            <View className="items-center gap-1">
+              <Text className="text-caption text-muted">{t("mediaDetail.tmdbRating")}</Text>
+              <RatingBadge variant="tmdb" score={media.voteAverage} />
             </View>
+            {media.myRating !== null ? (
+              <View className="items-center gap-1">
+                <Text className="text-caption text-muted">{t("mediaDetail.yourRating")}</Text>
+                <RatingBadge variant="mine" score={media.myRating} />
+              </View>
+            ) : null}
           </View>
 
           <View className="gap-2">
@@ -111,14 +146,11 @@ export function MediaDetailScreen({ tmdbId, mediaType }: MediaDetailScreenProps)
             </Text>
           </View>
 
-          <Button
-            label={media.isFavorite ? t("mediaDetail.removeFavorite") : t("mediaDetail.addFavorite")}
-            onPress={() => toggleFavorite(tmdbId, mediaType)}
-          />
-
           {isMovie ? (
             <Button
               label={media.isWatched ? t("mediaDetail.markNotWatched") : t("mediaDetail.markWatched")}
+              icon={media.isWatched ? "checkmark-circle" : "checkmark-circle-outline"}
+              variant={media.isWatched ? "primary" : "ghost"}
               onPress={() => setWatched(tmdbId, mediaType, !media.isWatched)}
             />
           ) : (
@@ -129,21 +161,24 @@ export function MediaDetailScreen({ tmdbId, mediaType }: MediaDetailScreenProps)
             />
           )}
 
-          <View className="flex-row flex-wrap gap-2">
-            {RATING_SCORES.map((score) => {
-              const selected = media.myRating === score;
-              return (
-                <Pressable
-                  key={score}
-                  onPress={() => rate(tmdbId, mediaType, score)}
-                  className={`h-9 w-9 items-center justify-center rounded-full ${selected ? "bg-primary" : "bg-surfaceAlt"}`}
-                >
-                  <Text className={`text-body font-medium ${selected ? "text-text" : "text-muted"}`}>
-                    {score}
-                  </Text>
-                </Pressable>
-              );
-            })}
+          <View className="gap-2">
+            <Text className="text-caption font-medium text-muted">{t("mediaDetail.yourRating")}</Text>
+            <View className="flex-row flex-wrap gap-2">
+              {RATING_SCORES.map((score) => {
+                const selected = media.myRating === score;
+                return (
+                  <Pressable
+                    key={score}
+                    onPress={() => rate(tmdbId, mediaType, score)}
+                    className={`h-9 w-9 items-center justify-center rounded-full ${selected ? "bg-primary" : "bg-surfaceAlt"}`}
+                  >
+                    <Text className={`text-body font-medium ${selected ? "text-text" : "text-muted"}`}>
+                      {score}
+                    </Text>
+                  </Pressable>
+                );
+              })}
+            </View>
           </View>
 
           <AccordionSection title={t("mediaDetail.cast")}>
@@ -160,7 +195,7 @@ export function MediaDetailScreen({ tmdbId, mediaType }: MediaDetailScreenProps)
 
           <AccordionSection title={t("mediaDetail.trailer")}>
             {media.trailerYoutubeKey ? (
-              <Button label={t("mediaDetail.openTrailer")} onPress={handleOpenTrailer} />
+              <Button label={t("mediaDetail.openTrailer")} icon="play-circle-outline" onPress={handleOpenTrailer} />
             ) : (
               <Text className="text-body text-muted">{t("mediaDetail.noTrailer")}</Text>
             )}

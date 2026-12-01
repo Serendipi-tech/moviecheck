@@ -102,3 +102,6 @@ export type DiscoverFilters = {
   originCountry: string | null;
   sortBy: string;
 };
+
+/** `DiscoverFilters` + `mediaType`: la forma di `SavedFilter.params` (contratto-filtri-icone.md §6). */
+export type DiscoverFiltersShape = DiscoverFilters & { mediaType: MediaType };

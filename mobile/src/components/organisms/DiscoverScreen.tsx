@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { View } from "react-native";
+import { Modal, View } from "react-native";
 import { useTranslation } from "react-i18next";
 import { Screen } from "../atoms/Screen";
 import { Button } from "../atoms/Button";
@@ -131,14 +131,18 @@ export function DiscoverScreen({ onSelectMedia }: DiscoverScreenProps) {
           saveError={saveError}
         />
       </View>
-      {isFilterPanelOpen ? (
+      <Modal
+        visible={isFilterPanelOpen}
+        animationType="slide"
+        onRequestClose={() => setIsFilterPanelOpen(false)}
+      >
         <FilterPanel
           mediaType={selectedType}
           value={filters}
           onChange={setFilters}
           onClose={() => setIsFilterPanelOpen(false)}
         />
-      ) : null}
+      </Modal>
       <MediaGrid
         items={results}
         loading={loading}

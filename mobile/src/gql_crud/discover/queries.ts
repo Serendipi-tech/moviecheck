@@ -49,11 +49,32 @@ export const SEARCH_MULTI = gql`
   }
 `;
 
+// mediaDetails restituisce MediaDetail, non MediaSummary: GraphQL non permette di
+// spalmare un fragment "on MediaSummary" su un tipo oggetto diverso, anche se i
+// campi coincidono (regola delle "possible fragment spreads") — per questo i campi
+// qui sono ripetuti, non presi dal fragment condiviso. Solo "similar" sotto resta
+// MediaSummary vero, lì il fragment è valido.
 export const MEDIA_DETAILS = gql`
   ${MEDIA_SUMMARY_FIELDS}
   query MediaDetails($tmdbId: Int!, $mediaType: MediaType!) {
     mediaDetails(tmdbId: $tmdbId, mediaType: $mediaType) {
-      ...MediaSummaryFields
+      tmdbId
+      mediaType
+      title
+      overview
+      posterPath
+      releaseYear
+      voteAverage
+      genres
+      myRating
+      isFavorite
+      isWatched
+      seasonsWatched
+      watchProviders {
+        name
+        logoPath
+      }
+      productionCountries
       backdropPath
       runtimeMinutes
       totalSeasons

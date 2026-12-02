@@ -9,6 +9,9 @@ type MediaGridProps = {
   emptyLabel: string;
   onSelectMedia: (tmdbId: number, mediaType: MediaType) => void;
   onToggleFavorite: (tmdbId: number, mediaType: MediaType) => void;
+  /** Solo Scopri pagina (i dati TMDB sono molti di più dei 20 di una pagina): Preferiti e Liste no. */
+  onEndReached?: () => void;
+  loadingMore?: boolean;
 };
 
 /**
@@ -21,6 +24,8 @@ export function MediaGrid({
   emptyLabel,
   onSelectMedia,
   onToggleFavorite,
+  onEndReached,
+  loadingMore = false,
 }: MediaGridProps) {
   if (loading) {
     return (
@@ -38,6 +43,11 @@ export function MediaGrid({
       contentContainerStyle={{ gap: 12, paddingHorizontal: 16, paddingBottom: 16 }}
       columnWrapperStyle={{ gap: 12 }}
       ListEmptyComponent={<Text className="text-body text-muted">{emptyLabel}</Text>}
+      onEndReached={onEndReached}
+      onEndReachedThreshold={0.5}
+      ListFooterComponent={
+        loadingMore ? <ActivityIndicator style={{ paddingVertical: 16 }} color={colors.primary} /> : undefined
+      }
       renderItem={({ item, index }) => {
         // Riga finale con una sola card: senza questo si allarga a tutta larghezza
         // invece di restare della stessa misura delle altre.

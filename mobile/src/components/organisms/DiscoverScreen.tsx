@@ -83,7 +83,8 @@ export function DiscoverScreen({ onSelectMedia }: DiscoverScreenProps) {
   );
 
   // Un solo MediaGrid, due fonti dati, mai mostrate insieme (contratto §8).
-  // "Solo non visti" filtra lato client: discoverMedia non pagina, niente da perdere.
+  // "Solo non visti" filtra lato client sulla pagina già caricata: ogni pagina
+  // successiva arriva già scremata allo stesso modo, quindi non si perde nulla.
   const discoverResults = filters.onlyUnwatched ? discover.results.filter((item) => !item.isWatched) : discover.results;
   const results = isSearching ? search.results : discoverResults;
   const loading = isSearching ? search.loading : discover.loading;
@@ -160,6 +161,8 @@ export function DiscoverScreen({ onSelectMedia }: DiscoverScreenProps) {
         emptyLabel={isSearching ? t("search.empty") : t("discover.empty")}
         onSelectMedia={onSelectMedia}
         onToggleFavorite={toggleFavorite}
+        onEndReached={isSearching ? undefined : discover.loadMore}
+        loadingMore={!isSearching && discover.loadingMore}
       />
     </Screen>
   );

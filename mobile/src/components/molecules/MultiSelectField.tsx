@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { Pressable, Text, View } from "react-native";
 import { BottomSheetScrollView } from "@gorhom/bottom-sheet";
 import { useTranslation } from "react-i18next";
@@ -24,12 +24,69 @@ type MultiSelectFieldProps = {
 /**
  * Campo compatto che apre una sheet a schermo intero con ricerca e multiselezione —
  * sostituisce il filtro-a-pillole inline (troppe opzioni, es. 251 paesi, non ci stanno
- * in una riga). Stesso pattern del Modal già usato da FilterPanel.
+ * in una riga). Dentro FilterPanel ce ne sono 4 insieme (generi, piattaforme, lingua,
+ * paese): senza il montaggio ritardato della sheet, FilterPanel si porta dietro 4
+ * BottomSheetModal sempre attive anche prima di aprirne una.
  */
 export function MultiSelectField({ label, placeholder, options, selected, onChange, commonIds }: MultiSelectFieldProps) {
   const { t } = useTranslation();
-  const insets = useSafeAreaInsets();
   const [isOpen, setIsOpen] = useState(false);
+  const [hasOpened, setHasOpened] = useState(false);
+
+  useEffect(() => {
+    if (isOpen) setHasOpened(true);
+  }, [isOpen]);
+
+  const summary =
+    selected.length === 0
+      ? placeholder
+      : selected.length === 1
+        ? options.find((option) => option.id === selected[0])?.label ?? placeholder
+        : t("filters.selectedCount", { count: selected.length });
+
+  return (
+    <View className="gap-2">
+      <Text className="text-caption font-medium text-muted">{label}</Text>
+      <Pressable
+        onPress={() => setIsOpen(true)}
+        className="flex-row items-center justify-between rounded-xl border border-border bg-surface px-4 py-3"
+      >
+        <Text className={`text-card ${selected.length === 0 ? "text-muted" : "text-text"}`} numberOfLines={1}>
+          {summary}
+        </Text>
+        <Icon name="chevron-down" size={18} color={colors.muted} />
+      </Pressable>
+
+      {hasOpened ? (
+        <MultiSelectSheet
+          label={label}
+          placeholder={placeholder}
+          options={options}
+          selected={selected}
+          onChange={onChange}
+          commonIds={commonIds}
+          isOpen={isOpen}
+          onClose={() => setIsOpen(false)}
+        />
+      ) : null}
+    </View>
+  );
+}
+
+type MultiSelectSheetProps = MultiSelectFieldProps & { isOpen: boolean; onClose: () => void };
+
+function MultiSelectSheet({
+  label,
+  placeholder,
+  options,
+  selected,
+  onChange,
+  commonIds,
+  isOpen,
+  onClose,
+}: MultiSelectSheetProps) {
+  const { t } = useTranslation();
+  const insets = useSafeAreaInsets();
   const [query, setQuery] = useState("");
 
   const normalizedQuery = query.trim().toLowerCase();
@@ -42,13 +99,6 @@ export function MultiSelectField({ label, placeholder, options, selected, onChan
     const isSelected = selected.includes(id);
     onChange(isSelected ? selected.filter((value) => value !== id) : [...selected, id]);
   };
-
-  const summary =
-    selected.length === 0
-      ? placeholder
-      : selected.length === 1
-        ? options.find((option) => option.id === selected[0])?.label ?? placeholder
-        : t("filters.selectedCount", { count: selected.length });
 
   // "Più comuni" per prime, nell'ordine dato da commonIds; il resto sotto, ordine invariato.
   const commonOptions = (commonIds ?? [])
@@ -73,50 +123,37 @@ export function MultiSelectField({ label, placeholder, options, selected, onChan
   };
 
   return (
-    <View className="gap-2">
-      <Text className="text-caption font-medium text-muted">{label}</Text>
-      <Pressable
-        onPress={() => setIsOpen(true)}
-        className="flex-row items-center justify-between rounded-xl border border-border bg-surface px-4 py-3"
-      >
-        <Text className={`text-card ${selected.length === 0 ? "text-muted" : "text-text"}`} numberOfLines={1}>
-          {summary}
-        </Text>
-        <Icon name="chevron-down" size={18} color={colors.muted} />
-      </Pressable>
-
-      <BottomSheet visible={isOpen} onClose={() => setIsOpen(false)}>
-        <View className="flex-1 gap-4 bg-background px-screen pt-2" style={{ paddingBottom: insets.bottom + 16 }}>
-          <View className="flex-row items-center justify-between">
-            <Text className="text-screen font-bold text-text">{label}</Text>
-            <Button label={t("common.close")} variant="ghost" onPress={() => setIsOpen(false)} />
-          </View>
-
-          <View className="flex-row items-center gap-2">
-            <Icon name="search-outline" color={colors.muted} />
-            <View className="flex-1">
-              <TextField value={query} onChangeText={setQuery} placeholder={placeholder} />
-            </View>
-          </View>
-
-          <BottomSheetScrollView style={{ flex: 1 }}>
-            {commonOptions.length > 0 && (
-              <>
-                <Text className="px-2 pb-1 pt-2 text-caption font-semibold text-muted">
-                  {t("filters.commonOptions")}
-                </Text>
-                {commonOptions.map(renderOption)}
-                <View className="my-2 h-px bg-border" />
-              </>
-            )}
-            {restOptions.map(renderOption)}
-          </BottomSheetScrollView>
-
-          {selected.length > 0 ? (
-            <Button label={t("filters.reset")} variant="ghost" onPress={() => onChange([])} />
-          ) : null}
+    <BottomSheet visible={isOpen} onClose={onClose}>
+      <View className="flex-1 gap-4 bg-background px-screen pt-2" style={{ paddingBottom: insets.bottom + 16 }}>
+        <View className="flex-row items-center justify-between">
+          <Text className="text-screen font-bold text-text">{label}</Text>
+          <Button label={t("common.close")} variant="ghost" onPress={onClose} />
         </View>
-      </BottomSheet>
-    </View>
+
+        <View className="flex-row items-center gap-2">
+          <Icon name="search-outline" color={colors.muted} />
+          <View className="flex-1">
+            <TextField value={query} onChangeText={setQuery} placeholder={placeholder} />
+          </View>
+        </View>
+
+        <BottomSheetScrollView style={{ flex: 1 }}>
+          {commonOptions.length > 0 && (
+            <>
+              <Text className="px-2 pb-1 pt-2 text-caption font-semibold text-muted">
+                {t("filters.commonOptions")}
+              </Text>
+              {commonOptions.map(renderOption)}
+              <View className="my-2 h-px bg-border" />
+            </>
+          )}
+          {restOptions.map(renderOption)}
+        </BottomSheetScrollView>
+
+        {selected.length > 0 ? (
+          <Button label={t("filters.reset")} variant="ghost" onPress={() => onChange([])} />
+        ) : null}
+      </View>
+    </BottomSheet>
   );
 }

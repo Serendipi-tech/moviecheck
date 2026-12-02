@@ -12,6 +12,7 @@ import type { PublicUser } from "../../types/domain";
 export function FriendsScreen() {
   const { t } = useTranslation();
   const [query, setQuery] = useState("");
+  const [addError, setAddError] = useState<string | null>(null);
   const { friends, pendingRequests, sentRequests, loading, sendFriendRequest, respondToFriendRequest } =
     useFriends();
   const { results } = useUserSearch(query);
@@ -24,8 +25,15 @@ export function FriendsScreen() {
     ...pendingRequests.map((request) => request.requester.id),
   ]);
 
-  const handleAdd = (user: PublicUser) => {
-    sendFriendRequest(user.username);
+  // Senza try/catch un fallimento (utente non trovato, errore di rete...) non dava
+  // alcun riscontro: stesso sintomo "clicco e non succede nulla" già visto altrove.
+  const handleAdd = async (user: PublicUser) => {
+    setAddError(null);
+    try {
+      await sendFriendRequest(user.username);
+    } catch (err) {
+      setAddError(err instanceof Error ? err.message : t("common.error"));
+    }
   };
 
   return (
@@ -38,6 +46,7 @@ export function FriendsScreen() {
           onAdd={handleAdd}
           pendingUserIds={pendingUserIds}
         />
+        {addError !== null ? <Text className="text-body text-primary">{addError}</Text> : null}
 
         <View className="gap-2">
           <Text className="text-body font-semibold text-text">{t("friends.requestsTitle")}</Text>

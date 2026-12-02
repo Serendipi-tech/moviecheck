@@ -56,12 +56,25 @@
     "delete": "Elimina",
     "empty": "Nessuna lista creata.",
     "itemCount_one": "{{count}} titolo",
-    "itemCount_other": "{{count}} titoli"
+    "itemCount_other": "{{count}} titoli",
+    "addToList": {
+      "title": "Aggiungi a una lista",
+      "action": "Aggiungi a una lista",
+      "empty": "Non hai ancora nessuna lista: creane una qui sopra."
+    }
   },
   "listDetail": {
     "empty": "Questa lista è ancora vuota.",
     "remove": "Togli dalla lista",
-    "notFound": "Lista non trovata."
+    "notFound": "Lista non trovata.",
+    "addMedia": {
+      "action": "Aggiungi film o serie",
+      "title": "Aggiungi a questa lista",
+      "favorites": "Dai tuoi preferiti",
+      "favoritesEmpty": "Nessun preferito salvato.",
+      "otherLists": "Dalle tue altre liste",
+      "otherListsEmpty": "Non hai altre liste."
+    }
   },
   "mediaDetail": {
     "overview": "Trama",
@@ -115,7 +128,10 @@
     "savedFiltersEmpty": "Nessun filtro salvato.",
     "savedFilterNamePlaceholder": "Nome filtro",
     "selectedCount_one": "{{count}} selezionato",
-    "selectedCount_other": "{{count}} selezionati"
+    "selectedCount_other": "{{count}} selezionati",
+    "commonOptions": "Più comuni",
+    "expandChips": "Mostra tutti",
+    "collapseChips": "Mostra meno"
   },
   "search": {
     "placeholder": "Cerca film o serie…",

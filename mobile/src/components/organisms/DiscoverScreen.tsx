@@ -6,7 +6,6 @@ import { Button } from "../atoms/Button";
 import { SearchBar } from "../molecules/SearchBar";
 import { ActiveFilterChips } from "../molecules/ActiveFilterChips";
 import { FilterPanel } from "./FilterPanel";
-import { SavedFilterBar } from "./SavedFilterBar";
 import { MediaGrid } from "./MediaGrid";
 import { useDiscover } from "../../utils/hooks/useDiscover";
 import { useSearchMulti } from "../../utils/hooks/useSearchMulti";
@@ -24,14 +23,12 @@ function clearFilterByChipKey(filters: DiscoverFilters, key: string): DiscoverFi
   if (key === "yearFrom" || key === "yearTo" || key === "runtimeMin" || key === "runtimeMax" || key === "voteMin" || key === "originalLanguage" || key === "originCountry") {
     return { ...filters, [key]: null };
   }
-  const [prefix, rawId] = key.split("-");
-  if (prefix === "genre") return { ...filters, genreIds: filters.genreIds.filter((id) => id !== Number(rawId)) };
-  if (prefix === "watchProvider") return { ...filters, watchProviderIds: filters.watchProviderIds.filter((id) => id !== Number(rawId)) };
-  if (prefix === "keyword") return { ...filters, keywordIds: filters.keywordIds.filter((id) => id !== Number(rawId)) };
-  if (prefix === "person") {
-    const [, id, role] = key.split("-");
-    return { ...filters, personIds: filters.personIds.filter((person) => !(person.id === Number(id) && person.role === role)) };
-  }
+  // Le dimensioni a lista hanno una sola chip accorpata (useActiveFilterChips): la
+  // "x" azzera l'intera dimensione, non ha senso scomporre la selezione nella chip.
+  if (key === "genreIds") return { ...filters, genreIds: [] };
+  if (key === "watchProviderIds") return { ...filters, watchProviderIds: [] };
+  if (key === "personIds") return { ...filters, personIds: [] };
+  if (key === "keywordIds") return { ...filters, keywordIds: [] };
   return filters;
 }
 
@@ -102,16 +99,20 @@ export function DiscoverScreen({ onSelectMedia }: DiscoverScreenProps) {
   };
 
   return (
-    <Screen title={t("discover.title")} flush>
+    <Screen title={t("discover.title")}>
       <View className="mb-4 gap-2 px-screen">
         <View className="flex-row gap-2">
           <Button
             label={t("discover.typeMovies")}
+            icon="film-outline"
+            expand
             variant={selectedType === "MOVIE" ? "primary" : "ghost"}
             onPress={() => setSelectedType("MOVIE")}
           />
           <Button
             label={t("discover.typeSeries")}
+            icon="tv-outline"
+            expand
             variant={selectedType === "TV" ? "primary" : "ghost"}
             onPress={() => setSelectedType("TV")}
           />
@@ -126,13 +127,6 @@ export function DiscoverScreen({ onSelectMedia }: DiscoverScreenProps) {
         <ActiveFilterChips
           chips={activeChips}
           onRemove={(key) => setFilters((current) => clearFilterByChipKey(current, key))}
-        />
-        <SavedFilterBar
-          filters={savedFilters}
-          onApply={handleApplySavedFilter}
-          onDelete={deleteSavedFilter}
-          onSaveCurrent={handleSaveCurrent}
-          saveError={saveError}
         />
       </View>
       <Modal
@@ -149,6 +143,11 @@ export function DiscoverScreen({ onSelectMedia }: DiscoverScreenProps) {
           keywordNames={keywordNames}
           onPersonNamed={(id, name) => setPersonNames((current) => ({ ...current, [id]: name }))}
           onKeywordNamed={(id, name) => setKeywordNames((current) => ({ ...current, [id]: name }))}
+          savedFilters={savedFilters}
+          onApplySavedFilter={handleApplySavedFilter}
+          onDeleteSavedFilter={deleteSavedFilter}
+          onSaveCurrent={handleSaveCurrent}
+          saveError={saveError}
         />
       </Modal>
       <MediaGrid

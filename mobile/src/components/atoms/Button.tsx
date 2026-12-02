@@ -4,12 +4,22 @@ import { Icon } from "./Icon";
 import { colors } from "../../theme/colors";
 
 type ButtonProps = PressableProps & {
-  label: string;
+  /** Opzionale: senza label il bottone mostra solo l'icona (serve `accessibilityLabel`). */
+  label?: string;
   variant?: "primary" | "ghost" | "danger";
   icon?: keyof typeof Ionicons.glyphMap;
+  /** In una riga di più bottoni, occupa lo spazio in parti uguali invece di restare largo quanto il testo. */
+  expand?: boolean;
 };
 
-export function Button({ label, variant = "primary", icon, disabled, ...pressableProps }: ButtonProps) {
+export function Button({
+  label,
+  variant = "primary",
+  icon,
+  disabled,
+  expand = false,
+  ...pressableProps
+}: ButtonProps) {
   // La prop disabled veniva passata ma non cambiava nulla: durante il login
   // il bottone sembrava ancora premibile.
   const background = disabled
@@ -27,10 +37,11 @@ export function Button({ label, variant = "primary", icon, disabled, ...pressabl
     <Pressable
       {...pressableProps}
       disabled={disabled}
-      className={`flex-row items-center justify-center gap-2 rounded-xl px-4 py-3 ${background}`}
+      accessibilityLabel={pressableProps.accessibilityLabel ?? label}
+      className={`flex-row items-center justify-center gap-2 rounded-xl px-4 py-3 ${expand ? "flex-1" : ""} ${background}`}
     >
       {icon && <Icon name={icon} color={iconColor} />}
-      <Text className={`text-card font-semibold ${labelColor}`}>{label}</Text>
+      {label && <Text className={`text-card font-semibold ${labelColor}`}>{label}</Text>}
     </Pressable>
   );
 }

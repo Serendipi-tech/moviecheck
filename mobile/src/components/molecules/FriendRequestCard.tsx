@@ -19,8 +19,8 @@ export function FriendRequestCard({ request, onAccept, onReject }: FriendRequest
       user={request.requester}
       action={
         <View className="flex-row gap-2">
-          <Button label={t("friends.accept")} onPress={onAccept} />
-          <Button label={t("friends.reject")} variant="ghost" onPress={onReject} />
+          <Button label={t("friends.accept")} icon="checkmark" expand onPress={onAccept} />
+          <Button label={t("friends.reject")} icon="close" variant="ghost" expand onPress={onReject} />
         </View>
       }
     />

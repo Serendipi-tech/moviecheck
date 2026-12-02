@@ -1,12 +1,17 @@
+import { useState } from "react";
 import { Image, Pressable, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 import { PosterImage } from "../atoms/PosterImage";
 import { RatingBadge } from "../atoms/RatingBadge";
 import { WatchedMark } from "../atoms/WatchedMark";
 import { Icon } from "../atoms/Icon";
+import { AddToListSheet } from "./AddToListSheet";
 import { colors } from "../../theme/colors";
 import { tmdbImageUrl } from "../../utils/generic_function";
 import type { MediaSummary } from "../../types/domain";
+
+// Oltre questa soglia i loghi piattaforma uscirebbero dal bordo della card: il resto va in un "+N".
+const MAX_PROVIDER_LOGOS = 4;
 
 type MediaCardProps = {
   media: MediaSummary;
@@ -21,6 +26,7 @@ type MediaCardProps = {
 export function MediaCard({ media, onPress, onToggleFavorite }: MediaCardProps) {
   const { t } = useTranslation();
   const mediaTypeLabel = media.mediaType === "MOVIE" ? t("common.movie") : t("common.tv");
+  const [isAddToListOpen, setIsAddToListOpen] = useState(false);
 
   return (
     <Pressable onPress={onPress} className="flex-1 gap-2 rounded-xl bg-surface p-2">
@@ -35,6 +41,9 @@ export function MediaCard({ media, onPress, onToggleFavorite }: MediaCardProps) 
         <Text className="flex-1 text-card font-semibold text-text" numberOfLines={1}>
           {media.title}
         </Text>
+        <Pressable onPress={() => setIsAddToListOpen(true)} hitSlop={8}>
+          <Icon name="add-circle-outline" color={colors.muted} />
+        </Pressable>
         <Pressable onPress={onToggleFavorite} hitSlop={8}>
           <Icon name={media.isFavorite ? "heart" : "heart-outline"} color={colors.primary} />
         </Pressable>
@@ -53,14 +62,17 @@ export function MediaCard({ media, onPress, onToggleFavorite }: MediaCardProps) 
       </View>
 
       {media.watchProviders.length > 0 ? (
-        <View className="flex-row gap-1">
-          {media.watchProviders.map((provider) => (
+        <View className="flex-row flex-wrap items-center gap-1">
+          {media.watchProviders.slice(0, MAX_PROVIDER_LOGOS).map((provider) => (
             <Image
               key={provider.name}
               source={{ uri: tmdbImageUrl(provider.logoPath, "w45") ?? undefined }}
               className="h-5 w-5 rounded"
             />
           ))}
+          {media.watchProviders.length > MAX_PROVIDER_LOGOS ? (
+            <Text className="text-caption text-muted">+{media.watchProviders.length - MAX_PROVIDER_LOGOS}</Text>
+          ) : null}
         </View>
       ) : null}
 
@@ -69,6 +81,13 @@ export function MediaCard({ media, onPress, onToggleFavorite }: MediaCardProps) 
           {media.overview}
         </Text>
       ) : null}
+
+      <AddToListSheet
+        visible={isAddToListOpen}
+        onClose={() => setIsAddToListOpen(false)}
+        tmdbId={media.tmdbId}
+        mediaType={media.mediaType}
+      />
     </Pressable>
   );
 }

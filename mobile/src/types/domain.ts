@@ -86,6 +86,14 @@ export type ListSummary = {
   members: PublicUser[];
 };
 
+/** Riga della sheet "aggiungi a una lista": basta sapere se il titolo c'è già. */
+export type ListMembershipSummary = {
+  id: string;
+  name: string;
+  itemCount: number;
+  containsItem: boolean;
+};
+
 export type SavedFilter = {
   id: string;
   name: string;

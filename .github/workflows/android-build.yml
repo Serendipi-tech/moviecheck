@@ -1,0 +1,55 @@
+name: Build Android APK (locale)
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: mobile/package-lock.json
+
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Install dependencies
+        working-directory: mobile
+        run: npm ci
+
+      - name: Genera il progetto nativo Android (expo prebuild)
+        working-directory: mobile
+        env:
+          EXPO_PUBLIC_GRAPHQL_URL: https://moviecheck-1et9.onrender.com/graphql
+        run: npx expo prebuild --platform android --no-install
+
+      - name: Build APK di debug
+        working-directory: mobile/android
+        env:
+          EXPO_PUBLIC_GRAPHQL_URL: https://moviecheck-1et9.onrender.com/graphql
+        run: ./gradlew assembleDebug
+
+      - name: Carica l'APK come artefatto della run
+        uses: actions/upload-artifact@v4
+        with:
+          name: moviecheck-debug-apk
+          path: mobile/android/app/build/outputs/apk/debug/app-debug.apk

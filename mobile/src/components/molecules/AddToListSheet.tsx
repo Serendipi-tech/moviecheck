@@ -1,0 +1,78 @@
+import { useState } from "react";
+import { Modal, Pressable, ScrollView, Text, View } from "react-native";
+import { useTranslation } from "react-i18next";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { Icon } from "../atoms/Icon";
+import { Button } from "../atoms/Button";
+import { TextField } from "../atoms/TextField";
+import { colors } from "../../theme/colors";
+import { useAddToList } from "../../utils/hooks/useAddToList";
+import type { MediaType } from "../../types/domain";
+
+type AddToListSheetProps = {
+  visible: boolean;
+  onClose: () => void;
+  tmdbId: number;
+  mediaType: MediaType;
+};
+
+/** Sheet riusabile: seleziona il titolo in una o più liste esistenti, o ne crea una al volo. */
+export function AddToListSheet({ visible, onClose, tmdbId, mediaType }: AddToListSheetProps) {
+  const { t } = useTranslation();
+  const insets = useSafeAreaInsets();
+  const { lists, loading, toggleList, createListAndAdd } = useAddToList(tmdbId, mediaType);
+  const [newListName, setNewListName] = useState("");
+
+  const handleCreate = async () => {
+    if (!newListName.trim()) return;
+    await createListAndAdd(newListName.trim());
+    setNewListName("");
+  };
+
+  return (
+    <Modal visible={visible} animationType="slide" onRequestClose={onClose}>
+      <View className="flex-1 gap-4 bg-background px-screen py-4" style={{ paddingTop: insets.top + 16 }}>
+        <View className="flex-row items-center justify-between">
+          <Text className="text-screen font-bold text-text">{t("lists.addToList.title")}</Text>
+          <Button label={t("common.close")} variant="ghost" onPress={onClose} />
+        </View>
+
+        <View className="flex-row items-center gap-2">
+          <View className="flex-1">
+            <TextField
+              placeholder={t("lists.newListPlaceholder")}
+              value={newListName}
+              onChangeText={setNewListName}
+            />
+          </View>
+          <Button label={t("lists.create")} onPress={handleCreate} />
+        </View>
+
+        {!loading && lists.length === 0 ? (
+          <Text className="text-body text-muted">{t("lists.addToList.empty")}</Text>
+        ) : (
+          <ScrollView className="flex-1">
+            {lists.map((list) => (
+              <Pressable
+                key={list.id}
+                onPress={() => toggleList(list.id, list.containsItem)}
+                className="flex-row items-center gap-3 rounded-xl px-2 py-3"
+              >
+                <Text className="flex-1 text-card text-text" numberOfLines={1}>
+                  {list.name}
+                </Text>
+                <Text className="text-caption text-muted">
+                  {t("lists.itemCount", { count: list.itemCount })}
+                </Text>
+                <Icon
+                  name={list.containsItem ? "checkmark-circle" : "ellipse-outline"}
+                  color={list.containsItem ? colors.primary : colors.muted}
+                />
+              </Pressable>
+            ))}
+          </ScrollView>
+        )}
+      </View>
+    </Modal>
+  );
+}

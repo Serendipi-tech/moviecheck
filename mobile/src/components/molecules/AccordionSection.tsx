@@ -9,10 +9,7 @@ type AccordionSectionProps = {
   initiallyOpen?: boolean;
 };
 
-/**
- * Sezione a scomparsa generica: nessuna logica specifica ai film, la riusano
- * cast, trama e titoli simili nel dettaglio.
- */
+/** Sezione a scomparsa generica: serve a tenere compatta la sheet "aggiungi film" (più fonti, poco spazio). */
 export function AccordionSection({ title, children, initiallyOpen = false }: AccordionSectionProps) {
   const [open, setOpen] = useState(initiallyOpen);
 

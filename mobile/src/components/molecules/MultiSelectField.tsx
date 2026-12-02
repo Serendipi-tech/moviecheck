@@ -15,6 +15,8 @@ type MultiSelectFieldProps = {
   options: MultiSelectOption[];
   selected: (string | number)[];
   onChange: (selected: (string | number)[]) => void;
+  /** Se presenti, questi id appaiono per primi sotto un'intestazione "più comuni". */
+  commonIds?: (string | number)[];
 };
 
 /**
@@ -22,7 +24,7 @@ type MultiSelectFieldProps = {
  * sostituisce il filtro-a-pillole inline (troppe opzioni, es. 251 paesi, non ci stanno
  * in una riga). Stesso pattern del Modal già usato da FilterPanel.
  */
-export function MultiSelectField({ label, placeholder, options, selected, onChange }: MultiSelectFieldProps) {
+export function MultiSelectField({ label, placeholder, options, selected, onChange, commonIds }: MultiSelectFieldProps) {
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
   const [isOpen, setIsOpen] = useState(false);
@@ -45,6 +47,28 @@ export function MultiSelectField({ label, placeholder, options, selected, onChan
       : selected.length === 1
         ? options.find((option) => option.id === selected[0])?.label ?? placeholder
         : t("filters.selectedCount", { count: selected.length });
+
+  // "Più comuni" per prime, nell'ordine dato da commonIds; il resto sotto, ordine invariato.
+  const commonOptions = (commonIds ?? [])
+    .map((id) => filteredOptions.find((option) => option.id === id))
+    .filter((option): option is MultiSelectOption => Boolean(option));
+  const commonIdSet = new Set(commonOptions.map((option) => option.id));
+  const restOptions = commonIds ? filteredOptions.filter((option) => !commonIdSet.has(option.id)) : filteredOptions;
+
+  const renderOption = (option: MultiSelectOption) => {
+    const isSelected = selected.includes(option.id);
+    return (
+      <Pressable
+        key={option.id}
+        onPress={() => toggleOption(option.id)}
+        className="flex-row items-center gap-3 rounded-xl px-2 py-3"
+      >
+        {option.leading}
+        <Text className="flex-1 text-card text-text">{option.label}</Text>
+        {isSelected ? <Icon name="checkmark-circle" color={colors.primary} /> : null}
+      </Pressable>
+    );
+  };
 
   return (
     <View className="gap-2">
@@ -74,20 +98,16 @@ export function MultiSelectField({ label, placeholder, options, selected, onChan
           </View>
 
           <ScrollView className="flex-1">
-            {filteredOptions.map((option) => {
-              const isSelected = selected.includes(option.id);
-              return (
-                <Pressable
-                  key={option.id}
-                  onPress={() => toggleOption(option.id)}
-                  className="flex-row items-center gap-3 rounded-xl px-2 py-3"
-                >
-                  {option.leading}
-                  <Text className="flex-1 text-card text-text">{option.label}</Text>
-                  {isSelected ? <Icon name="checkmark-circle" color={colors.primary} /> : null}
-                </Pressable>
-              );
-            })}
+            {commonOptions.length > 0 && (
+              <>
+                <Text className="px-2 pb-1 pt-2 text-caption font-semibold text-muted">
+                  {t("filters.commonOptions")}
+                </Text>
+                {commonOptions.map(renderOption)}
+                <View className="my-2 h-px bg-border" />
+              </>
+            )}
+            {restOptions.map(renderOption)}
           </ScrollView>
 
           {selected.length > 0 ? (

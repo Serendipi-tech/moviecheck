@@ -20,6 +20,10 @@ const SORT_OPTIONS = [
 const RUNTIME_BOUNDS = { min: 0, max: 300 };
 const VOTE_MIN_BOUNDS = { min: 0, max: 10 };
 
+// Lingue/paesi più cercati: mostrati per primi nella sheet, il resto sotto (richiesta utente).
+const COMMON_LANGUAGE_CODES = ["en", "it", "fr", "es", "de"];
+const COMMON_COUNTRY_CODES = ["US", "IT", "FR", "ES", "GB", "DE"];
+
 type FilterPanelAdvancedSectionProps = {
   runtimeMin: number | null;
   runtimeMax: number | null;
@@ -91,6 +95,7 @@ export function FilterPanelAdvancedSection({
         options={languages.map((language) => ({ id: language.code, label: language.name }))}
         selected={originalLanguage === null ? [] : [originalLanguage]}
         onChange={singleSelectChange(onChangeOriginalLanguage)}
+        commonIds={COMMON_LANGUAGE_CODES}
       />
 
       <MultiSelectField
@@ -102,6 +107,7 @@ export function FilterPanelAdvancedSection({
         }))}
         selected={originCountry === null ? [] : [originCountry]}
         onChange={singleSelectChange(onChangeOriginCountry)}
+        commonIds={COMMON_COUNTRY_CODES}
       />
 
       <View className="gap-2">

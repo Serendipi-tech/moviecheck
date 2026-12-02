@@ -1,7 +1,14 @@
 import { useTranslation } from "react-i18next";
 import type { Country, DiscoverFilters, Genre, WatchProvider } from "../../types/domain";
+import { countryFlagEmoji, tmdbImageUrl } from "../generic_function";
 
-type FilterChip = { key: string; label: string };
+export type FilterChip = {
+  key: string;
+  label: string;
+  flagEmoji?: string;
+  /** Loghi piattaforma da mostrare come mini-card sovrapposte, al posto del testo. */
+  logoUrls?: string[];
+};
 
 type FilterLookups = {
   genres: Genre[];
@@ -12,34 +19,51 @@ type FilterLookups = {
   keywordNames?: Record<number, string>;
 };
 
+// Primo valore noto + quanti altri: una sola chip per dimensione invece di una per id
+// ("Horror +2" invece di tre chip genere separate).
+function labelWithCount(names: string[]): string {
+  if (names.length <= 1) return names[0] ?? "";
+  return `${names[0]} +${names.length - 1}`;
+}
+
 /**
  * Trasforma DiscoverFilters in chip leggibili: unire un id col catalogo è una
  * trasformazione dati, non un dettaglio di presentazione (CLAUDE.md §3).
  *
- * Formato della `key`, usato da chi implementa `onRemove` per sapere cosa azzerare:
- * dimensioni singole → il nome del campo (`"yearFrom"`); dimensioni a lista →
- * `"<campo>-<id>"` (`"genre-28"`), `"person-<id>-<role>"` per personIds.
+ * Ogni dimensione a lista (generi, piattaforme, persone, parole chiave) produce
+ * **una sola** chip accorpata: chi rimuove una chip del genere azzera l'intera
+ * dimensione (vedi `clearFilterByChipKey` in DiscoverScreen), non un singolo id.
  *
  * `personIds`/`keywordIds` non hanno un catalogo scaricabile (sono ricerca libera):
  * il nome arriva da `lookups.personNames`/`keywordNames`, popolati da chi ha fatto la
  * ricerca (`FilterPanelPeopleSection`, tramite il cache persistente di `DiscoverScreen`
- * — non locale al pannello, altrimenti si perderebbe chiudendolo). Se il nome non è
- * ancora noto (caso raro: preset salvato mai aperto in questa sessione), ricade
- * sull'etichetta di ruolo/categoria.
+ * — non locale al pannello, altrimenti si perderebbe chiudendolo).
  * `sortBy` non produce una chip: ha sempre un valore, non è un filtro rimovibile.
  */
 export function useActiveFilterChips(filters: DiscoverFilters, lookups: FilterLookups): FilterChip[] {
   const { t } = useTranslation();
   const chips: FilterChip[] = [];
 
-  for (const id of filters.genreIds) {
-    const genre = lookups.genres.find((g) => g.id === id);
-    if (genre) chips.push({ key: `genre-${id}`, label: genre.name });
+  if (filters.genreIds.length > 0) {
+    const names = filters.genreIds
+      .map((id) => lookups.genres.find((genre) => genre.id === id)?.name)
+      .filter((name): name is string => Boolean(name));
+    if (names.length > 0) chips.push({ key: "genreIds", label: labelWithCount(names) });
   }
 
-  for (const id of filters.watchProviderIds) {
-    const provider = lookups.watchProviders.find((p) => p.id === id);
-    if (provider) chips.push({ key: `watchProvider-${id}`, label: provider.name });
+  if (filters.watchProviderIds.length > 0) {
+    const matched = filters.watchProviderIds
+      .map((id) => lookups.watchProviders.find((provider) => provider.id === id))
+      .filter((provider): provider is WatchProvider => Boolean(provider));
+    if (matched.length > 0) {
+      const shown = matched.slice(0, 3);
+      const logoUrls = shown
+        .map((provider) => tmdbImageUrl(provider.logoPath, "w45"))
+        .filter((url): url is string => Boolean(url));
+      // Con i loghi visibili il nome serve solo per il caso singolo o per il resto non mostrato.
+      const label = matched.length > 3 ? `+${matched.length - 3}` : matched.length === 1 ? matched[0].name : "";
+      chips.push({ key: "watchProviderIds", label, logoUrls });
+    }
   }
 
   if (filters.yearFrom !== null) {
@@ -49,14 +73,16 @@ export function useActiveFilterChips(filters: DiscoverFilters, lookups: FilterLo
     chips.push({ key: "yearTo", label: `${t("filters.yearTo")}: ${filters.yearTo}` });
   }
 
-  for (const person of filters.personIds) {
-    const roleLabel = person.role === "CAST" ? t("filters.cast") : t("filters.crew");
-    const name = lookups.personNames?.[person.id];
-    chips.push({ key: `person-${person.id}-${person.role}`, label: name ? `${name} (${roleLabel})` : roleLabel });
+  if (filters.personIds.length > 0) {
+    const names = filters.personIds.map(
+      (person) => lookups.personNames?.[person.id] ?? (person.role === "CAST" ? t("filters.cast") : t("filters.crew")),
+    );
+    chips.push({ key: "personIds", label: labelWithCount(names) });
   }
 
-  for (const id of filters.keywordIds) {
-    chips.push({ key: `keyword-${id}`, label: lookups.keywordNames?.[id] ?? t("filters.keywords") });
+  if (filters.keywordIds.length > 0) {
+    const names = filters.keywordIds.map((id) => lookups.keywordNames?.[id] ?? t("filters.keywords"));
+    chips.push({ key: "keywordIds", label: labelWithCount(names) });
   }
 
   if (filters.runtimeMin !== null) {
@@ -73,7 +99,11 @@ export function useActiveFilterChips(filters: DiscoverFilters, lookups: FilterLo
   }
   if (filters.originCountry !== null) {
     const country = lookups.countries.find((c) => c.code === filters.originCountry);
-    chips.push({ key: "originCountry", label: country?.name ?? filters.originCountry });
+    chips.push({
+      key: "originCountry",
+      label: country?.name ?? filters.originCountry,
+      flagEmoji: countryFlagEmoji(filters.originCountry),
+    });
   }
 
   return chips;

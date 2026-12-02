@@ -1,0 +1,277 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Moviecheck Logo Concepts</title>
+<style>
+  :root {
+    --bg: #0B0B10;
+    --surface: #16161D;
+    --surface-alt: #1F1F29;
+    --border: #2A2A35;
+    --text: #F5F5F7;
+    --muted: #8A8A93;
+    --accent: #E63946;
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, "Segoe UI", "Inter", system-ui, sans-serif;
+    padding: 56px 24px 80px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .wrap { width: 100%; max-width: 980px; }
+
+  header {
+    margin-bottom: 48px;
+  }
+
+  .eyebrow {
+    text-transform: uppercase;
+    letter-spacing: 0.14em;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--accent);
+    margin: 0 0 10px;
+  }
+
+  h1 {
+    font-size: clamp(28px, 4vw, 38px);
+    font-weight: 800;
+    letter-spacing: -0.01em;
+    margin: 0 0 12px;
+    text-wrap: balance;
+  }
+
+  header p {
+    color: var(--muted);
+    font-size: 15px;
+    line-height: 1.6;
+    max-width: 62ch;
+    margin: 0;
+  }
+
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 20px;
+  }
+
+  @media (max-width: 760px) {
+    .grid { grid-template-columns: 1fr; }
+  }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    padding: 28px 22px 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    position: relative;
+    transition: border-color 0.15s ease, transform 0.15s ease;
+  }
+
+  .card:hover {
+    border-color: #3a3a48;
+    transform: translateY(-2px);
+  }
+
+  .card.recommended {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 1px rgba(230, 57, 70, 0.25);
+  }
+
+  .badge {
+    position: absolute;
+    top: -11px;
+    left: 22px;
+    background: var(--accent);
+    color: var(--text);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    padding: 4px 10px;
+    border-radius: 999px;
+  }
+
+  .icon-row {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 22px;
+    padding: 14px 0 4px;
+  }
+
+  .icon-lg {
+    width: 112px;
+    height: 112px;
+    border-radius: 24px;
+    overflow: hidden;
+    flex-shrink: 0;
+  }
+  .icon-lg svg { width: 100%; height: 100%; display: block; }
+
+  .icon-sm {
+    width: 40px;
+    height: 40px;
+    border-radius: 9px;
+    overflow: hidden;
+    flex-shrink: 0;
+  }
+  .icon-sm svg { width: 100%; height: 100%; display: block; }
+
+  .size-caption {
+    font-size: 11px;
+    color: var(--muted);
+    text-align: center;
+    margin-top: 6px;
+  }
+
+  .icon-col { display: flex; flex-direction: column; align-items: center; }
+
+  .card h2 {
+    font-size: 17px;
+    font-weight: 700;
+    margin: 0;
+    letter-spacing: -0.005em;
+  }
+
+  .card .tag {
+    font-size: 12px;
+    color: var(--muted);
+    margin: -12px 0 0;
+  }
+
+  .card p {
+    font-size: 13.5px;
+    line-height: 1.55;
+    color: var(--muted);
+    margin: 0;
+  }
+
+  .verdict {
+    margin-top: 56px;
+    background: var(--surface-alt);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 26px 28px;
+  }
+
+  .verdict h3 {
+    font-size: 13px;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--accent);
+    margin: 0 0 14px;
+  }
+
+  .verdict ol {
+    margin: 0;
+    padding-left: 20px;
+    color: var(--text);
+    font-size: 14px;
+    line-height: 1.7;
+  }
+
+  .verdict li { margin-bottom: 6px; }
+  .verdict li:last-child { margin-bottom: 0; }
+
+  .verdict li b { color: var(--text); }
+
+  footer {
+    margin-top: 28px;
+    font-size: 12px;
+    color: var(--muted);
+    text-align: center;
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <p class="eyebrow">Design review · v2</p>
+    <h1>Cinepresa con lente di ingrandimento</h1>
+    <p>
+      Le tre proposte precedenti sono state scartate. Nuova direzione: una
+      cinepresa stilizzata — corpo, obiettivo e le due bobine in cima — dove
+      una delle due bobine diventa una lente di ricerca. Stessa palette
+      dell'app, nessun colore nuovo.
+    </p>
+  </header>
+
+  <section class="grid" style="grid-template-columns: 1fr;">
+    <article class="card recommended" style="flex-direction: row; align-items: center; gap: 36px;">
+      <div class="icon-row" style="flex-direction: column; gap: 10px;">
+        <div class="icon-col">
+          <div class="icon-lg" style="width: 180px; height: 180px; border-radius: 36px;">
+            <svg viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg">
+              <rect x="0" y="0" width="512" height="512" rx="100" fill="#0B0B10"/>
+              <rect x="4" y="4" width="504" height="504" rx="96" fill="none" stroke="#2A2A35" stroke-width="4"/>
+              <rect x="140" y="230" width="300" height="130" rx="22" fill="#1F1F29" stroke="#F5F5F7" stroke-width="14"/>
+              <circle cx="140" cy="295" r="66" fill="#1F1F29" stroke="#F5F5F7" stroke-width="14"/>
+              <circle cx="140" cy="295" r="28" fill="#0B0B10" stroke="#F5F5F7" stroke-width="6"/>
+              <circle cx="218" cy="220" r="62" fill="#1F1F29" stroke="#F5F5F7" stroke-width="14"/>
+              <circle cx="218" cy="220" r="16" fill="#F5F5F7"/>
+              <line x1="386" y1="284" x2="434" y2="332" stroke="#E63946" stroke-width="26" stroke-linecap="round"/>
+              <circle cx="350" cy="220" r="62" fill="#0B0B10" stroke="#E63946" stroke-width="20"/>
+            </svg>
+          </div>
+          <span class="size-caption">512px</span>
+        </div>
+      </div>
+      <div class="icon-row" style="gap: 16px;">
+        <div class="icon-col">
+          <div class="icon-sm" style="width: 64px; height: 64px; border-radius: 14px;">
+            <svg viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg">
+              <rect x="0" y="0" width="512" height="512" rx="100" fill="#0B0B10"/>
+              <rect x="140" y="230" width="300" height="130" rx="22" fill="#1F1F29" stroke="#F5F5F7" stroke-width="14"/>
+              <circle cx="140" cy="295" r="66" fill="#1F1F29" stroke="#F5F5F7" stroke-width="14"/>
+              <circle cx="140" cy="295" r="28" fill="#0B0B10" stroke="#F5F5F7" stroke-width="6"/>
+              <circle cx="218" cy="220" r="62" fill="#1F1F29" stroke="#F5F5F7" stroke-width="14"/>
+              <circle cx="218" cy="220" r="16" fill="#F5F5F7"/>
+              <line x1="386" y1="284" x2="434" y2="332" stroke="#E63946" stroke-width="26" stroke-linecap="round"/>
+              <circle cx="350" cy="220" r="62" fill="#0B0B10" stroke="#E63946" stroke-width="20"/>
+            </svg>
+          </div>
+          <span class="size-caption">64px</span>
+        </div>
+        <div class="icon-col">
+          <div class="icon-sm">
+            <svg viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg">
+              <rect x="0" y="0" width="512" height="512" rx="100" fill="#0B0B10"/>
+              <rect x="140" y="230" width="300" height="130" rx="22" fill="#1F1F29" stroke="#F5F5F7" stroke-width="14"/>
+              <circle cx="140" cy="295" r="66" fill="#1F1F29" stroke="#F5F5F7" stroke-width="14"/>
+              <circle cx="140" cy="295" r="28" fill="#0B0B10" stroke="#F5F5F7" stroke-width="6"/>
+              <circle cx="218" cy="220" r="62" fill="#1F1F29" stroke="#F5F5F7" stroke-width="14"/>
+              <circle cx="218" cy="220" r="16" fill="#F5F5F7"/>
+              <line x1="386" y1="284" x2="434" y2="332" stroke="#E63946" stroke-width="26" stroke-linecap="round"/>
+              <circle cx="350" cy="220" r="62" fill="#0B0B10" stroke="#E63946" stroke-width="20"/>
+            </svg>
+          </div>
+          <span class="size-caption">40px</span>
+        </div>
+      </div>
+      <p style="flex: 1; min-width: 220px;">
+        Corpo e obiettivo della cinepresa in tratto bianco pieno (si staglia
+        sul nero anche piccola); la bobina sinistra resta una bobina
+        classica (mozzo pieno); la destra diventa lente di ricerca — unico
+        elemento rosso, per restare l'accento che l'occhio trova per primo.
+      </p>
+    </article>
+  </section>
+
+  <footer>Palette: #0B0B10 · #1F1F29 · #2A2A35 · #F5F5F7 · #8A8A93 · #E63946 — nessun colore fuori da mobile/src/theme/palette.js</footer>
+</div>
+</body>
+</html>

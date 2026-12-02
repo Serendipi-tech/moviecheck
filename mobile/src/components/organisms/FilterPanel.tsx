@@ -5,7 +5,8 @@ import { Button } from "../atoms/Button";
 import { FilterPanelMediaSection } from "../molecules/FilterPanelMediaSection";
 import { FilterPanelAdvancedSection } from "../molecules/FilterPanelAdvancedSection";
 import { FilterPanelPeopleSection } from "../molecules/FilterPanelPeopleSection";
-import type { DiscoverFilters, MediaType } from "../../types/domain";
+import { SavedFilterBar } from "./SavedFilterBar";
+import type { DiscoverFilters, MediaType, SavedFilter } from "../../types/domain";
 
 type FilterPanelProps = {
   mediaType: MediaType;
@@ -17,6 +18,12 @@ type FilterPanelProps = {
   keywordNames: Record<number, string>;
   onPersonNamed: (id: number, name: string) => void;
   onKeywordNamed: (id: number, name: string) => void;
+  /** Filtri salvati: gestiti qui dentro, non più come barra sempre visibile in Scopri. */
+  savedFilters: SavedFilter[];
+  onApplySavedFilter: (filter: SavedFilter) => void;
+  onDeleteSavedFilter: (filterId: string) => void;
+  onSaveCurrent: (name: string) => void;
+  saveError: string | null;
 };
 
 // Valore neutro: nessun filtro attivo, stesso ordinamento di default di useDiscover.
@@ -51,6 +58,11 @@ export function FilterPanel({
   keywordNames,
   onPersonNamed,
   onKeywordNamed,
+  savedFilters,
+  onApplySavedFilter,
+  onDeleteSavedFilter,
+  onSaveCurrent,
+  saveError,
 }: FilterPanelProps) {
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
@@ -63,6 +75,14 @@ export function FilterPanel({
       </View>
 
       <ScrollView className="flex-1 px-screen" contentContainerStyle={{ gap: 20, paddingBottom: 20 }}>
+        <SavedFilterBar
+          filters={savedFilters}
+          onApply={onApplySavedFilter}
+          onDelete={onDeleteSavedFilter}
+          onSaveCurrent={onSaveCurrent}
+          saveError={saveError}
+        />
+
         <FilterPanelMediaSection
           mediaType={mediaType}
           genreIds={value.genreIds}
@@ -103,8 +123,8 @@ export function FilterPanel({
       </ScrollView>
 
       <View className="flex-row gap-2 px-screen py-3">
-        <Button label={t("filters.reset")} variant="ghost" onPress={() => onChange(NEUTRAL_FILTERS)} />
-        <Button label={t("filters.apply")} onPress={onClose} />
+        <Button label={t("filters.reset")} variant="ghost" expand onPress={() => onChange(NEUTRAL_FILTERS)} />
+        <Button label={t("filters.apply")} expand onPress={onClose} />
       </View>
     </View>
   );

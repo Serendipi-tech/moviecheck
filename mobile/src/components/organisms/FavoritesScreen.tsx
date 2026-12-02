@@ -13,7 +13,7 @@ export function FavoritesScreen({ onSelectMedia }: FavoritesScreenProps) {
   const { favorites, loading, toggleFavorite } = useFavorites();
 
   return (
-    <Screen title={t("favorites.title")} flush>
+    <Screen title={t("favorites.title")}>
       <MediaGrid
         items={favorites}
         loading={loading}

@@ -7,6 +7,7 @@ import { Button } from "../atoms/Button";
 import { TextField } from "../atoms/TextField";
 import { UserRow } from "../molecules/UserRow";
 import { MediaGrid } from "./MediaGrid";
+import { AddMediaToListSheet } from "./AddMediaToListSheet";
 import { useListMedia } from "../../utils/hooks/useListMedia";
 import { useLists } from "../../utils/hooks/useLists";
 import { useListMembers } from "../../utils/hooks/useListMembers";
@@ -26,6 +27,7 @@ export function ListDetailScreen({ listId, onSelectMedia }: ListDetailScreenProp
   const { toggleFavorite } = useFavorites();
   const [removeMode, setRemoveMode] = useState(false);
   const [newMemberUsername, setNewMemberUsername] = useState("");
+  const [isAddMediaOpen, setIsAddMediaOpen] = useState(false);
 
   // In modalità rimozione il tocco su una card togliere il titolo dalla lista
   // invece di navigare al dettaglio: evita di aggiungere un pulsante per card
@@ -47,14 +49,23 @@ export function ListDetailScreen({ listId, onSelectMedia }: ListDetailScreenProp
   };
 
   return (
-    <Screen flush>
-      <View className="flex-row items-center justify-between px-screen pb-2">
-        <Button label={t("common.back")} variant="ghost" onPress={() => router.back()} />
-        <Button
-          label={t("listDetail.remove")}
-          variant={removeMode ? "danger" : "ghost"}
-          onPress={() => setRemoveMode((prev) => !prev)}
-        />
+    <Screen>
+      <View className="flex-row items-center justify-between px-screen pb-2 pt-2">
+        <Button icon="chevron-back" variant="ghost" accessibilityLabel={t("common.back")} onPress={() => router.back()} />
+        <View className="flex-row gap-2">
+          <Button
+            icon="add-circle-outline"
+            variant="ghost"
+            accessibilityLabel={t("listDetail.addMedia.action")}
+            onPress={() => setIsAddMediaOpen(true)}
+          />
+          <Button
+            label={t("listDetail.remove")}
+            icon="trash-outline"
+            variant={removeMode ? "danger" : "ghost"}
+            onPress={() => setRemoveMode((prev) => !prev)}
+          />
+        </View>
       </View>
       {isOwner && (
         <View className="gap-2 px-screen pb-4">
@@ -78,8 +89,9 @@ export function ListDetailScreen({ listId, onSelectMedia }: ListDetailScreenProp
                 user={member}
                 action={
                   <Button
-                    label={t("listMembers.remove")}
+                    icon="person-remove-outline"
                     variant="ghost"
+                    accessibilityLabel={t("listMembers.remove")}
                     onPress={() => removeMember(member.id)}
                   />
                 }
@@ -95,6 +107,8 @@ export function ListDetailScreen({ listId, onSelectMedia }: ListDetailScreenProp
         onSelectMedia={handleSelectMedia}
         onToggleFavorite={toggleFavorite}
       />
+
+      <AddMediaToListSheet visible={isAddMediaOpen} onClose={() => setIsAddMediaOpen(false)} listId={listId} />
     </Screen>
   );
 }

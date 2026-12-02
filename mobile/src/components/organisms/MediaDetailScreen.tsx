@@ -1,4 +1,5 @@
-import { ActivityIndicator, Linking, Pressable, ScrollView, Text, View, type ViewStyle } from "react-native";
+import { useState } from "react";
+import { ActivityIndicator, Image, Linking, Pressable, ScrollView, Text, View, type ViewStyle } from "react-native";
 import { useTranslation } from "react-i18next";
 import { router } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -10,11 +11,11 @@ import { Icon } from "../atoms/Icon";
 import { Screen } from "../atoms/Screen";
 import { GenreList } from "../molecules/GenreList";
 import { SeasonStepper } from "../molecules/SeasonStepper";
-import { AccordionSection } from "../molecules/AccordionSection";
 import { CastMemberCard } from "../molecules/CastMemberCard";
 import { MediaPosterThumb } from "../molecules/MediaPosterThumb";
+import { AddToListSheet } from "../molecules/AddToListSheet";
 import type { MediaSummary, MediaType } from "../../types/domain";
-import { formatRuntime } from "../../utils/generic_function";
+import { countryFlagEmoji, formatRuntime, tmdbImageUrl } from "../../utils/generic_function";
 import { colors } from "../../theme/colors";
 import { useMediaDetails } from "../../utils/hooks/useMediaDetails";
 import { useFavorites } from "../../utils/hooks/useFavorites";
@@ -41,7 +42,7 @@ function FloatingIconButton({ name, onPress, style }: { name: "chevron-back" | "
   );
 }
 
-/** Dettaglio completo di un film o di una serie: header, trama, azioni, voto e accordion. */
+/** Dettaglio completo di un film o di una serie: header, trama, azioni, voto, cast, trailer e simili. */
 export function MediaDetailScreen({ tmdbId, mediaType }: MediaDetailScreenProps) {
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
@@ -49,6 +50,9 @@ export function MediaDetailScreen({ tmdbId, mediaType }: MediaDetailScreenProps)
   const { toggleFavorite } = useFavorites();
   const { setWatched, setSeasonsWatched } = useWatched();
   const { rate } = useRatings();
+  // La trama lunga parte chiusa a 4 righe: un tocco la espande, come richiesto dall'utente.
+  const [overviewExpanded, setOverviewExpanded] = useState(false);
+  const [isAddToListOpen, setIsAddToListOpen] = useState(false);
 
   // Il back flottante serve anche negli stati di caricamento/errore: senza, lo schermo è un vicolo cieco.
   const backButtonStyle = { top: insets.top + 12, left: 16 };
@@ -126,6 +130,28 @@ export function MediaDetailScreen({ tmdbId, mediaType }: MediaDetailScreenProps)
 
           <GenreList genres={media.genres} />
 
+          {media.watchProviders.length > 0 || media.productionCountries.length > 0 ? (
+            <View className="flex-row flex-wrap items-center gap-3">
+              {media.watchProviders.length > 0 ? (
+                <View className="flex-row flex-wrap items-center gap-1">
+                  {media.watchProviders.map((provider) => (
+                    <Image
+                      key={provider.name}
+                      source={{ uri: tmdbImageUrl(provider.logoPath, "w45") ?? undefined }}
+                      className="h-7 w-7 rounded-md"
+                    />
+                  ))}
+                </View>
+              ) : null}
+              {media.productionCountries.length > 0 ? (
+                <Text className="text-body text-muted">
+                  {media.productionCountries.map((code) => countryFlagEmoji(code)).join(" ")}{" "}
+                  {media.productionCountries.join(", ")}
+                </Text>
+              ) : null}
+            </View>
+          ) : null}
+
           <View className="flex-row items-center gap-4">
             <View className="items-center gap-1">
               <Text className="text-caption text-muted">{t("mediaDetail.tmdbRating")}</Text>
@@ -139,12 +165,12 @@ export function MediaDetailScreen({ tmdbId, mediaType }: MediaDetailScreenProps)
             ) : null}
           </View>
 
-          <View className="gap-2">
+          <Pressable onPress={() => setOverviewExpanded((current) => !current)} className="gap-2">
             <Text className="text-section font-semibold text-text">{t("mediaDetail.overview")}</Text>
-            <Text className="text-body text-text">
+            <Text className="text-body text-text" numberOfLines={overviewExpanded ? undefined : 4}>
               {media.overview ? media.overview : t("mediaDetail.noOverview")}
             </Text>
-          </View>
+          </Pressable>
 
           {isMovie ? (
             <Button
@@ -161,18 +187,25 @@ export function MediaDetailScreen({ tmdbId, mediaType }: MediaDetailScreenProps)
             />
           )}
 
+          <Button
+            label={t("lists.addToList.action")}
+            icon="add-circle-outline"
+            variant="ghost"
+            onPress={() => setIsAddToListOpen(true)}
+          />
+
           <View className="gap-2">
             <Text className="text-caption font-medium text-muted">{t("mediaDetail.yourRating")}</Text>
-            <View className="flex-row flex-wrap gap-2">
+            <View className="flex-row gap-1">
               {RATING_SCORES.map((score) => {
                 const selected = media.myRating === score;
                 return (
                   <Pressable
                     key={score}
                     onPress={() => rate(tmdbId, mediaType, score)}
-                    className={`h-9 w-9 items-center justify-center rounded-full ${selected ? "bg-primary" : "bg-surfaceAlt"}`}
+                    className={`h-7 w-7 items-center justify-center rounded-full ${selected ? "bg-primary" : "bg-surfaceAlt"}`}
                   >
-                    <Text className={`text-body font-medium ${selected ? "text-text" : "text-muted"}`}>
+                    <Text className={`text-caption font-medium ${selected ? "text-text" : "text-muted"}`}>
                       {score}
                     </Text>
                   </Pressable>
@@ -181,7 +214,8 @@ export function MediaDetailScreen({ tmdbId, mediaType }: MediaDetailScreenProps)
             </View>
           </View>
 
-          <AccordionSection title={t("mediaDetail.cast")}>
+          <View className="gap-2">
+            <Text className="text-section font-semibold text-text">{t("mediaDetail.cast")}</Text>
             {media.cast.length === 0 ? (
               <Text className="text-body text-muted">{t("mediaDetail.noCast")}</Text>
             ) : (
@@ -191,17 +225,19 @@ export function MediaDetailScreen({ tmdbId, mediaType }: MediaDetailScreenProps)
                 ))}
               </ScrollView>
             )}
-          </AccordionSection>
+          </View>
 
-          <AccordionSection title={t("mediaDetail.trailer")}>
+          <View className="gap-2">
+            <Text className="text-section font-semibold text-text">{t("mediaDetail.trailer")}</Text>
             {media.trailerYoutubeKey ? (
               <Button label={t("mediaDetail.openTrailer")} icon="play-circle-outline" onPress={handleOpenTrailer} />
             ) : (
               <Text className="text-body text-muted">{t("mediaDetail.noTrailer")}</Text>
             )}
-          </AccordionSection>
+          </View>
 
-          <AccordionSection title={t("mediaDetail.similar")}>
+          <View className="gap-2">
+            <Text className="text-section font-semibold text-text">{t("mediaDetail.similar")}</Text>
             {media.similar.length === 0 ? (
               <Text className="text-body text-muted">{t("mediaDetail.noSimilar")}</Text>
             ) : (
@@ -215,9 +251,16 @@ export function MediaDetailScreen({ tmdbId, mediaType }: MediaDetailScreenProps)
                 ))}
               </ScrollView>
             )}
-          </AccordionSection>
+          </View>
         </View>
       </ScrollView>
+
+      <AddToListSheet
+        visible={isAddToListOpen}
+        onClose={() => setIsAddToListOpen(false)}
+        tmdbId={tmdbId}
+        mediaType={mediaType}
+      />
     </Screen>
   );
 }

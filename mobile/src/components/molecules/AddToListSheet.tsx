@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Pressable, Text, View } from "react-native";
 import { BottomSheetScrollView } from "@gorhom/bottom-sheet";
 import { useTranslation } from "react-i18next";
@@ -18,8 +18,25 @@ type AddToListSheetProps = {
   mediaType: MediaType;
 };
 
-/** Sheet riusabile: seleziona il titolo in una o più liste esistenti, o ne crea una al volo. */
+/**
+ * Sheet riusabile, montata dentro ogni card della griglia: senza il montaggio
+ * ritardato, ogni card in vista terrebbe sempre attiva una propria sheet e una
+ * propria query, decine insieme nella stessa griglia. Prima del primo tocco
+ * non c'è né l'uno né l'altra.
+ */
 export function AddToListSheet({ visible, onClose, tmdbId, mediaType }: AddToListSheetProps) {
+  const [hasOpened, setHasOpened] = useState(false);
+
+  useEffect(() => {
+    if (visible) setHasOpened(true);
+  }, [visible]);
+
+  if (!hasOpened) return null;
+
+  return <AddToListSheetContent visible={visible} onClose={onClose} tmdbId={tmdbId} mediaType={mediaType} />;
+}
+
+function AddToListSheetContent({ visible, onClose, tmdbId, mediaType }: AddToListSheetProps) {
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
   const { lists, loading, toggleList, createListAndAdd } = useAddToList(tmdbId, mediaType);

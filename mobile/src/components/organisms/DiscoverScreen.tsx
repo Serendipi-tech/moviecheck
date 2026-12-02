@@ -10,6 +10,7 @@ import { MediaGrid } from "./MediaGrid";
 import { useDiscover } from "../../utils/hooks/useDiscover";
 import { useSearchMulti } from "../../utils/hooks/useSearchMulti";
 import { useFavorites } from "../../utils/hooks/useFavorites";
+import { useWatched } from "../../utils/hooks/useWatched";
 import { useSavedFilters } from "../../utils/hooks/useSavedFilters";
 import { useActiveFilterChips } from "../../utils/hooks/useActiveFilterChips";
 import { useGenres } from "../../utils/hooks/useGenres";
@@ -20,7 +21,7 @@ import type { DiscoverFilters, MediaType, SavedFilter } from "../../types/domain
 // Chiave di una chip rimossa (contratto-filtri-icone.md §7, formato definito da useActiveFilterChips)
 // → come azzerare quel singolo campo in DiscoverFilters, senza toccare gli altri.
 function clearFilterByChipKey(filters: DiscoverFilters, key: string): DiscoverFilters {
-  if (key === "yearFrom" || key === "yearTo" || key === "runtimeMin" || key === "runtimeMax" || key === "voteMin" || key === "originalLanguage" || key === "originCountry") {
+  if (key === "yearFrom" || key === "yearTo" || key === "runtimeMin" || key === "runtimeMax" || key === "voteMin" || key === "originalLanguage") {
     return { ...filters, [key]: null };
   }
   // Le dimensioni a lista hanno una sola chip accorpata (useActiveFilterChips): la
@@ -29,6 +30,7 @@ function clearFilterByChipKey(filters: DiscoverFilters, key: string): DiscoverFi
   if (key === "watchProviderIds") return { ...filters, watchProviderIds: [] };
   if (key === "personIds") return { ...filters, personIds: [] };
   if (key === "keywordIds") return { ...filters, keywordIds: [] };
+  if (key === "originCountries") return { ...filters, originCountries: [] };
   if (key === "onlyUnwatched") return { ...filters, onlyUnwatched: false };
   return filters;
 }
@@ -49,7 +51,7 @@ const EMPTY_FILTERS: DiscoverFilters = {
   runtimeMax: null,
   voteMin: null,
   originalLanguage: null,
-  originCountry: null,
+  originCountries: [],
   sortBy: "popularity.desc",
   onlyUnwatched: false,
 };
@@ -71,6 +73,7 @@ export function DiscoverScreen({ onSelectMedia }: DiscoverScreenProps) {
   const discover = useDiscover({ mediaType: selectedType, ...filters });
   const search = useSearchMulti(searchQuery);
   const { toggleFavorite } = useFavorites();
+  const { setWatched } = useWatched();
   const { savedFilters, saveFilter, deleteSavedFilter } = useSavedFilters();
   const { genres } = useGenres(selectedType);
   const { watchProviders } = useWatchProviders(selectedType);
@@ -161,8 +164,9 @@ export function DiscoverScreen({ onSelectMedia }: DiscoverScreenProps) {
         emptyLabel={isSearching ? t("search.empty") : t("discover.empty")}
         onSelectMedia={onSelectMedia}
         onToggleFavorite={toggleFavorite}
-        onEndReached={isSearching ? undefined : discover.loadMore}
-        loadingMore={!isSearching && discover.loadingMore}
+        onToggleWatched={(tmdbId, mediaType, currentlyWatched) => setWatched(tmdbId, mediaType, !currentlyWatched)}
+        onEndReached={isSearching ? search.loadMore : discover.loadMore}
+        loadingMore={isSearching ? search.loadingMore : discover.loadingMore}
       />
     </Screen>
   );

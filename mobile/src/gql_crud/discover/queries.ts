@@ -15,7 +15,7 @@ export const DISCOVER_MEDIA = gql`
     $runtimeMax: Int
     $voteMin: Float
     $originalLanguage: String
-    $originCountry: String
+    $originCountries: [String!]
     $sortBy: String
     $page: Int
   ) {
@@ -31,7 +31,7 @@ export const DISCOVER_MEDIA = gql`
       runtimeMax: $runtimeMax
       voteMin: $voteMin
       originalLanguage: $originalLanguage
-      originCountry: $originCountry
+      originCountries: $originCountries
       sortBy: $sortBy
       page: $page
     ) {
@@ -42,8 +42,8 @@ export const DISCOVER_MEDIA = gql`
 
 export const SEARCH_MULTI = gql`
   ${MEDIA_SUMMARY_FIELDS}
-  query SearchMulti($query: String!) {
-    searchMulti(query: $query) {
+  query SearchMulti($query: String!, $page: Int) {
+    searchMulti(query: $query, page: $page) {
       ...MediaSummaryFields
     }
   }

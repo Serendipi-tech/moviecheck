@@ -183,6 +183,6 @@ export type DiscoverFiltersShape = {
   runtimeMax: number | null;
   voteMin: number | null;
   originalLanguage: string | null;
-  originCountry: string | null;
+  originCountries: string[];
   sortBy: string;
 };

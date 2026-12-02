@@ -6,6 +6,10 @@ function isNumberArray(value: unknown): value is number[] {
   return Array.isArray(value) && value.every((item) => typeof item === "number");
 }
 
+function isStringArray(value: unknown): value is string[] {
+  return Array.isArray(value) && value.every((item) => typeof item === "string");
+}
+
 function isNullableNumber(value: unknown): value is number | null {
   return value === null || typeof value === "number";
 }
@@ -32,7 +36,7 @@ const DISCOVER_FILTERS_KEYS = [
   "runtimeMax",
   "voteMin",
   "originalLanguage",
-  "originCountry",
+  "originCountries",
   "sortBy",
 ];
 
@@ -50,7 +54,7 @@ function isValidDiscoverFilters(params: unknown): params is DiscoverFiltersShape
   if (!isNumberArray(p.genreIds) || !isNumberArray(p.watchProviderIds) || !isNumberArray(p.keywordIds)) return false;
   if (!isNullableNumber(p.yearFrom) || !isNullableNumber(p.yearTo)) return false;
   if (!isNullableNumber(p.runtimeMin) || !isNullableNumber(p.runtimeMax) || !isNullableNumber(p.voteMin)) return false;
-  if (!isNullableString(p.originalLanguage) || !isNullableString(p.originCountry)) return false;
+  if (!isNullableString(p.originalLanguage) || !isStringArray(p.originCountries)) return false;
   if (typeof p.sortBy !== "string") return false;
   if (!Array.isArray(p.personIds) || !p.personIds.every(isValidPersonFilter)) return false;
 

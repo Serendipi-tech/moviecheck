@@ -9,6 +9,8 @@ type MediaGridProps = {
   emptyLabel: string;
   onSelectMedia: (tmdbId: number, mediaType: MediaType) => void;
   onToggleFavorite: (tmdbId: number, mediaType: MediaType) => void;
+  /** Non un toggle server-side come i preferiti: serve lo stato attuale per decidere il nuovo valore. */
+  onToggleWatched: (tmdbId: number, mediaType: MediaType, currentlyWatched: boolean) => void;
   /** Solo Scopri pagina (i dati TMDB sono molti di più dei 20 di una pagina): Preferiti e Liste no. */
   onEndReached?: () => void;
   loadingMore?: boolean;
@@ -24,6 +26,7 @@ export function MediaGrid({
   emptyLabel,
   onSelectMedia,
   onToggleFavorite,
+  onToggleWatched,
   onEndReached,
   loadingMore = false,
 }: MediaGridProps) {
@@ -58,6 +61,7 @@ export function MediaGrid({
               media={item}
               onPress={() => onSelectMedia(item.tmdbId, item.mediaType)}
               onToggleFavorite={() => onToggleFavorite(item.tmdbId, item.mediaType)}
+              onToggleWatched={() => onToggleWatched(item.tmdbId, item.mediaType, item.isWatched)}
             />
           </View>
         );

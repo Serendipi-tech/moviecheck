@@ -46,7 +46,7 @@ builder.queryField("discoverMedia", (t) =>
       runtimeMax: t.arg.int({ required: false }),
       voteMin: t.arg.float({ required: false }),
       originalLanguage: t.arg.string({ required: false }),
-      originCountry: t.arg.string({ required: false }),
+      originCountries: t.arg.stringList({ required: false }),
       sortBy: t.arg.string({ required: false }),
       page: t.arg.int({ required: false }),
     },
@@ -120,8 +120,15 @@ builder.queryField("searchKeywords", (t) =>
 builder.queryField("searchMulti", (t) =>
   t.field({
     type: [MediaSummaryType],
-    args: { query: t.arg.string({ required: true }) },
-    resolve: (_root, args, ctx) => searchMultiMedia(args.query, ctx.user?.id ?? null),
+    args: {
+      query: t.arg.string({ required: true }),
+      page: t.arg.int({ required: false }),
+    },
+    resolve: (_root, args, ctx) => {
+      // Stesso tetto TMDB di discoverMedia (§6): risposta vuota senza pagare la chiamata.
+      if (args.page && args.page > 500) return [];
+      return searchMultiMedia(args.query, ctx.user?.id ?? null, args.page ?? 1);
+    },
   }),
 );
 

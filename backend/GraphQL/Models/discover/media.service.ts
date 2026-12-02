@@ -413,10 +413,14 @@ export async function searchKeywords(query: string): Promise<KeywordShape[]> {
  * MediaSummary) e arricchisce i rimanenti con lo stesso Percorso B di §4 — sono
  * risultati-lista, non dettaglio.
  */
-export async function searchMultiMedia(query: string, userId: string | null): Promise<MediaSummaryShape[]> {
+export async function searchMultiMedia(
+  query: string,
+  userId: string | null,
+  page: number = 1,
+): Promise<MediaSummaryShape[]> {
   if (!query.trim()) return [];
 
-  const data = await tmdbGet<TmdbSearchMultiResponse>("/search/multi", { query });
+  const data = await tmdbGet<TmdbSearchMultiResponse>("/search/multi", { query, page });
   const [movieGenreMap, tvGenreMap] = await Promise.all([getGenreMap("MOVIE"), getGenreMap("TV")]);
 
   const bases: MediaSummaryBase[] = [];
@@ -445,7 +449,7 @@ export type DiscoverMediaArgs = {
   runtimeMax?: number | null;
   voteMin?: number | null;
   originalLanguage?: string | null;
-  originCountry?: string | null;
+  originCountries?: readonly string[] | null;
   sortBy?: string | null;
   page?: number | null;
 };
@@ -484,7 +488,8 @@ export function buildDiscoverParams(args: DiscoverMediaArgs): Record<string, str
     "with_runtime.lte": args.runtimeMax ?? undefined,
     "vote_average.gte": args.voteMin ?? undefined,
     with_original_language: args.originalLanguage ?? undefined,
-    with_origin_country: args.originCountry ?? undefined,
+    with_origin_country:
+      args.originCountries && args.originCountries.length > 0 ? args.originCountries.join("|") : undefined,
     sort_by: args.sortBy ?? "popularity.desc",
     page: args.page ?? 1,
     ...buildYearRangeParams(args.mediaType, args.yearFrom, args.yearTo),

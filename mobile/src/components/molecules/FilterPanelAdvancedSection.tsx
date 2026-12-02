@@ -30,13 +30,13 @@ type FilterPanelAdvancedSectionProps = {
   runtimeMax: number | null;
   voteMin: number | null;
   originalLanguage: string | null;
-  originCountry: string | null;
+  originCountries: string[];
   sortBy: string;
   onlyUnwatched: boolean;
   onChangeRuntime: (runtimeMin: number | null, runtimeMax: number | null) => void;
   onChangeVoteMin: (voteMin: number | null) => void;
   onChangeOriginalLanguage: (originalLanguage: string | null) => void;
-  onChangeOriginCountry: (originCountry: string | null) => void;
+  onChangeOriginCountries: (originCountries: string[]) => void;
   onChangeSortBy: (sortBy: string) => void;
   onChangeOnlyUnwatched: (onlyUnwatched: boolean) => void;
 };
@@ -47,13 +47,13 @@ export function FilterPanelAdvancedSection({
   runtimeMax,
   voteMin,
   originalLanguage,
-  originCountry,
+  originCountries,
   sortBy,
   onlyUnwatched,
   onChangeRuntime,
   onChangeVoteMin,
   onChangeOriginalLanguage,
-  onChangeOriginCountry,
+  onChangeOriginCountries,
   onChangeSortBy,
   onChangeOnlyUnwatched,
 }: FilterPanelAdvancedSectionProps) {
@@ -61,8 +61,8 @@ export function FilterPanelAdvancedSection({
   const { countries } = useCountries();
   const { languages } = useLanguages();
 
-  // L'ultimo id selezionato diventa il valore unico: MultiSelectField resta
-  // generico, ma originalLanguage/originCountry in DiscoverFilters sono singoli.
+  // La lingua resta un valore singolo: l'ultimo scelto diventa l'unico (TMDB con_original_language
+  // accetta un solo codice, a differenza di with_origin_country che ne accetta più d'uno in OR).
   const singleSelectChange = (onChangeValue: (value: string | null) => void) => (selected: (string | number)[]) =>
     onChangeValue(selected.length === 0 ? null : String(selected[selected.length - 1]));
 
@@ -118,8 +118,8 @@ export function FilterPanelAdvancedSection({
           id: country.code,
           label: `${countryFlagEmoji(country.code)}  ${country.name}`,
         }))}
-        selected={originCountry === null ? [] : [originCountry]}
-        onChange={singleSelectChange(onChangeOriginCountry)}
+        selected={originCountries}
+        onChange={(selected) => onChangeOriginCountries(selected as string[])}
         commonIds={COMMON_COUNTRY_CODES}
       />
 

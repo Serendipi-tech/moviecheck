@@ -13,17 +13,22 @@ import type { MediaSummary } from "../../types/domain";
 // Oltre questa soglia i loghi piattaforma uscirebbero dal bordo della card: il resto va in un "+N".
 const MAX_PROVIDER_LOGOS = 4;
 
+// Più grandi di una Icon normale (20): qui sono gli unici tre tocchi diretti della
+// card, meritano un bersaglio più comodo del testo o del badge voto accanto.
+const ACTION_ICON_SIZE = 24;
+
 type MediaCardProps = {
   media: MediaSummary;
   onPress: () => void;
   onToggleFavorite: () => void;
+  onToggleWatched: () => void;
 };
 
 /**
  * Card per la griglia a 2 colonne. Un solo badge voto: "mine" se l'utente ha
  * già votato, altrimenti "tmdb" — mai insieme, lo spazio è conteso.
  */
-export function MediaCard({ media, onPress, onToggleFavorite }: MediaCardProps) {
+export function MediaCard({ media, onPress, onToggleFavorite, onToggleWatched }: MediaCardProps) {
   const { t } = useTranslation();
   const mediaTypeLabel = media.mediaType === "MOVIE" ? t("common.movie") : t("common.tv");
   const [isAddToListOpen, setIsAddToListOpen] = useState(false);
@@ -37,15 +42,23 @@ export function MediaCard({ media, onPress, onToggleFavorite }: MediaCardProps) 
         </View>
       </View>
 
-      <View className="flex-row items-start justify-between gap-2">
-        <Text className="flex-1 text-card font-semibold text-text" numberOfLines={1}>
-          {media.title}
-        </Text>
+      <Text className="text-card font-semibold text-text" numberOfLines={1}>
+        {media.title}
+      </Text>
+
+      <View className="flex-row items-center gap-3">
         <Pressable onPress={() => setIsAddToListOpen(true)} hitSlop={8} className="active:opacity-60">
-          <Icon name="add-circle-outline" color={colors.muted} />
+          <Icon name="add-circle-outline" size={ACTION_ICON_SIZE} color={colors.muted} />
         </Pressable>
         <Pressable onPress={onToggleFavorite} hitSlop={8} className="active:opacity-60">
-          <Icon name={media.isFavorite ? "heart" : "heart-outline"} color={colors.primary} />
+          <Icon
+            name={media.isFavorite ? "heart" : "heart-outline"}
+            size={ACTION_ICON_SIZE}
+            color={colors.primary}
+          />
+        </Pressable>
+        <Pressable onPress={onToggleWatched} hitSlop={8} className="active:opacity-60">
+          <Icon name={media.isWatched ? "eye" : "eye-outline"} size={ACTION_ICON_SIZE} color={colors.muted} />
         </Pressable>
       </View>
 

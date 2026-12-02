@@ -11,6 +11,13 @@ export function useDiscover(params: DiscoverVariables) {
   const [page, setPage] = useState(1);
   const [results, setResults] = useState<MediaSummary[]>([]);
   const [loadingMore, setLoadingMore] = useState(false);
+  // Niente più da caricare: lo sappiamo solo quando una pagina torna vuota, non
+  // contando quante ne sono arrivate (una pagina da 20 non è detto sia l'ultima,
+  // e una da meno di 20 non è detto non lo sia).
+  const [exhausted, setExhausted] = useState(false);
+  // Guardia sincrona: loadingMore (stato React) si aggiorna solo al prossimo
+  // render, troppo tardi per bloccare un secondo onEndReached nello stesso tick.
+  const loadingMoreRef = useRef(false);
 
   // Cambiare mediaType o un qualsiasi filtro è una ricerca nuova: si riparte da pagina 1,
   // non si continua ad accodare risultati della ricerca precedente.
@@ -25,6 +32,7 @@ export function useDiscover(params: DiscoverVariables) {
     if (previousKeyRef.current !== variablesKey) {
       previousKeyRef.current = variablesKey;
       setPage(1);
+      setExhausted(false);
     }
   }, [variablesKey]);
 
@@ -32,13 +40,12 @@ export function useDiscover(params: DiscoverVariables) {
     if (page === 1 && data) setResults(data.discoverMedia);
   }, [data, page]);
 
-  // 20 risultati esatti è anche l'unico segnale che esiste una pagina successiva:
-  // TMDB non restituisce qui il totale, meno di 20 vuol dire che era l'ultima.
-  const hasMore = results.length > 0 && results.length % 20 === 0;
+  const hasMore = results.length > 0 && !exhausted;
 
   const loadMore = async () => {
-    if (loading || loadingMore || !hasMore) return;
+    if (loading || loadingMoreRef.current || !hasMore) return;
     const nextPage = page + 1;
+    loadingMoreRef.current = true;
     setLoadingMore(true);
     try {
       const more = await fetchMore({ variables: { ...params, page: nextPage } });
@@ -46,8 +53,11 @@ export function useDiscover(params: DiscoverVariables) {
       if (newItems.length > 0) {
         setResults((current) => [...current, ...newItems]);
         setPage(nextPage);
+      } else {
+        setExhausted(true);
       }
     } finally {
+      loadingMoreRef.current = false;
       setLoadingMore(false);
     }
   };

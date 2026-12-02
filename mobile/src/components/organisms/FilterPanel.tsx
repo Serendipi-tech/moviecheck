@@ -41,7 +41,7 @@ const NEUTRAL_FILTERS: DiscoverFilters = {
   runtimeMax: null,
   voteMin: null,
   originalLanguage: null,
-  originCountry: null,
+  originCountries: [],
   sortBy: "popularity.desc",
   onlyUnwatched: false,
 };
@@ -133,13 +133,13 @@ export function FilterPanel({
               runtimeMax={value.runtimeMax}
               voteMin={value.voteMin}
               originalLanguage={value.originalLanguage}
-              originCountry={value.originCountry}
+              originCountries={value.originCountries}
               sortBy={value.sortBy}
               onlyUnwatched={value.onlyUnwatched}
               onChangeRuntime={(runtimeMin, runtimeMax) => onChange({ ...value, runtimeMin, runtimeMax })}
               onChangeVoteMin={(voteMin) => onChange({ ...value, voteMin })}
               onChangeOriginalLanguage={(originalLanguage) => onChange({ ...value, originalLanguage })}
-              onChangeOriginCountry={(originCountry) => onChange({ ...value, originCountry })}
+              onChangeOriginCountries={(originCountries) => onChange({ ...value, originCountries })}
               onChangeSortBy={(sortBy) => onChange({ ...value, sortBy })}
               onChangeOnlyUnwatched={(onlyUnwatched) => onChange({ ...value, onlyUnwatched })}
             />

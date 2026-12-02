@@ -97,13 +97,17 @@ export function useActiveFilterChips(filters: DiscoverFilters, lookups: FilterLo
   if (filters.originalLanguage !== null) {
     chips.push({ key: "originalLanguage", label: `${t("filters.originalLanguage")}: ${filters.originalLanguage}` });
   }
-  if (filters.originCountry !== null) {
-    const country = lookups.countries.find((c) => c.code === filters.originCountry);
-    chips.push({
-      key: "originCountry",
-      label: country?.name ?? filters.originCountry,
-      flagEmoji: countryFlagEmoji(filters.originCountry),
-    });
+  if (filters.originCountries.length > 0) {
+    const matched = filters.originCountries
+      .map((code) => lookups.countries.find((c) => c.code === code))
+      .filter((country): country is Country => Boolean(country));
+    if (matched.length > 0) {
+      chips.push({
+        key: "originCountries",
+        label: labelWithCount(matched.map((country) => country.name)),
+        flagEmoji: countryFlagEmoji(matched[0].code),
+      });
+    }
   }
   if (filters.onlyUnwatched) {
     chips.push({ key: "onlyUnwatched", label: t("filters.onlyUnwatched") });

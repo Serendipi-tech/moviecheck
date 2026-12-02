@@ -2,6 +2,7 @@ import { useTranslation } from "react-i18next";
 import { Screen } from "../atoms/Screen";
 import { MediaGrid } from "./MediaGrid";
 import { useFavorites } from "../../utils/hooks/useFavorites";
+import { useWatched } from "../../utils/hooks/useWatched";
 import type { MediaType } from "../../types/domain";
 
 type FavoritesScreenProps = {
@@ -11,6 +12,7 @@ type FavoritesScreenProps = {
 export function FavoritesScreen({ onSelectMedia }: FavoritesScreenProps) {
   const { t } = useTranslation();
   const { favorites, loading, toggleFavorite } = useFavorites();
+  const { setWatched } = useWatched();
 
   return (
     <Screen title={t("favorites.title")}>
@@ -20,6 +22,7 @@ export function FavoritesScreen({ onSelectMedia }: FavoritesScreenProps) {
         emptyLabel={t("favorites.empty")}
         onSelectMedia={onSelectMedia}
         onToggleFavorite={toggleFavorite}
+        onToggleWatched={(tmdbId, mediaType, currentlyWatched) => setWatched(tmdbId, mediaType, !currentlyWatched)}
       />
     </Screen>
   );

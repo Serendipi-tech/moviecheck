@@ -12,6 +12,7 @@ import { useListMedia } from "../../utils/hooks/useListMedia";
 import { useLists } from "../../utils/hooks/useLists";
 import { useListMembers } from "../../utils/hooks/useListMembers";
 import { useFavorites } from "../../utils/hooks/useFavorites";
+import { useWatched } from "../../utils/hooks/useWatched";
 import type { MediaType } from "../../types/domain";
 
 type ListDetailScreenProps = {
@@ -25,6 +26,7 @@ export function ListDetailScreen({ listId, onSelectMedia }: ListDetailScreenProp
   const { removeItemFromList } = useLists();
   const { isOwner, members, addMember, removeMember } = useListMembers(listId);
   const { toggleFavorite } = useFavorites();
+  const { setWatched } = useWatched();
   const [removeMode, setRemoveMode] = useState(false);
   const [newMemberUsername, setNewMemberUsername] = useState("");
   const [isAddMediaOpen, setIsAddMediaOpen] = useState(false);
@@ -106,6 +108,7 @@ export function ListDetailScreen({ listId, onSelectMedia }: ListDetailScreenProp
         emptyLabel={emptyLabel}
         onSelectMedia={handleSelectMedia}
         onToggleFavorite={toggleFavorite}
+        onToggleWatched={(tmdbId, mediaType, currentlyWatched) => setWatched(tmdbId, mediaType, !currentlyWatched)}
       />
 
       <AddMediaToListSheet visible={isAddMediaOpen} onClose={() => setIsAddMediaOpen(false)} listId={listId} />

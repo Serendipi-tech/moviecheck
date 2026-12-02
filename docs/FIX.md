@@ -1,0 +1,16 @@
+- la sheet non tiene conto della riga in fondo del telefono (con i tasti pe fraccia sx, cerchio, quadrato), anche se non è più spesso usata, lasciamo un margin bottom
+- la sheet deve comportarsi come sheet > una scheda che può chiudersi strascinando verso il basso (considerando uno spostamento minimo), se lo scroll è già al max
+- ho due liste ma se provo ad aggiungere un film da card o da scheda film, la sheet dice: "non hai ancora nessuna lista:..."
+- la card se è sola in riga si espande > teniamola a dimensione fissa
+- in filtri > "Ordina per" > i button hanno dimensioni diverse e risulta uno solo nella seconda riga > facciamoli espandere 2 per riga
+- in filtri > durata min-max e voto minimo > usiamo un componente slider per indicare il range (durata con doppio grip, voto con singolo)
+- in scheda film/serie:
+  - piattaforma e paese devono essere container in flex between con intestazione, possiamo mettere nella stessa riga "votoTMDB" (se le piattaforme sono troppe vanno in flex wrap)
+  - se il film non è presente in nessuna piattaforma lo dobbiamo indicare, possiamo usare un icona con cerchio barrato
+  - "il tuo voto" può usare il componendte slider
+  - in serie il numero delle stagioni è solo un numero (non si capisce subito che sono le stagioni)
+  - manca il numero di episodi
+  - segna come visto (es. 0 di 7 stagioni) non fa nulla, nemmeno per i film
+- i filtri non fanno distinzione visibile fra film e serie (basta nel titolo)
+- i filtri salvati dovrebbero apparire contestulmente in base alla ricercache sto facendo (se filtro le serie, non mi interessano i filtri salvati per i film)
+- nei filtri manca "solo non visti", può essere un toggle

@@ -1,7 +1,9 @@
 import { useMemo, useState } from "react";
-import { Modal, ScrollView, Text, View } from "react-native";
+import { Text, View } from "react-native";
+import { BottomSheetScrollView } from "@gorhom/bottom-sheet";
 import { useTranslation } from "react-i18next";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { BottomSheet } from "../atoms/BottomSheet";
 import { Icon } from "../atoms/Icon";
 import { Button } from "../atoms/Button";
 import { TextField } from "../atoms/TextField";
@@ -51,8 +53,8 @@ export function AddMediaToListSheet({ visible, onClose, listId }: AddMediaToList
   const otherLists = lists.filter((list) => list.id !== listId);
 
   return (
-    <Modal visible={visible} animationType="slide" onRequestClose={onClose}>
-      <View className="flex-1 gap-4 bg-background px-screen py-4" style={{ paddingTop: insets.top + 16 }}>
+    <BottomSheet visible={visible} onClose={onClose}>
+      <View className="flex-1 gap-4 bg-background px-screen pt-2" style={{ paddingBottom: insets.bottom + 16 }}>
         <View className="flex-row items-center justify-between">
           <Text className="text-screen font-bold text-text">{t("listDetail.addMedia.title")}</Text>
           <Button label={t("common.close")} variant="ghost" onPress={onClose} />
@@ -65,7 +67,7 @@ export function AddMediaToListSheet({ visible, onClose, listId }: AddMediaToList
           </View>
         </View>
 
-        <ScrollView className="flex-1">
+        <BottomSheetScrollView style={{ flex: 1 }}>
           {query.trim().length > 0 ? (
             <View className="gap-1 pb-2">
               {searching ? (
@@ -114,8 +116,8 @@ export function AddMediaToListSheet({ visible, onClose, listId }: AddMediaToList
               ))
             )}
           </AccordionSection>
-        </ScrollView>
+        </BottomSheetScrollView>
       </View>
-    </Modal>
+    </BottomSheet>
   );
 }

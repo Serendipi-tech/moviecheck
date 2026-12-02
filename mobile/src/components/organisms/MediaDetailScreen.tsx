@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { ActivityIndicator, Image, Linking, Pressable, ScrollView, Text, View, type ViewStyle } from "react-native";
+import Slider from "@react-native-community/slider";
 import { useTranslation } from "react-i18next";
 import { router } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -27,15 +28,13 @@ type MediaDetailScreenProps = {
   mediaType: MediaType;
 };
 
-const RATING_SCORES = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
-
 /** Bottone circolare translucido sopra il backdrop: indietro e preferito usano lo stesso stile. */
 function FloatingIconButton({ name, onPress, style }: { name: "chevron-back" | "heart" | "heart-outline"; onPress: () => void; style?: ViewStyle }) {
   return (
     <Pressable
       onPress={onPress}
       style={style}
-      className="absolute h-10 w-10 items-center justify-center rounded-full bg-overlay"
+      className="absolute h-10 w-10 items-center justify-center rounded-full bg-overlay active:opacity-70"
     >
       <Icon name={name} color={colors.text} />
     </Pressable>
@@ -81,10 +80,13 @@ export function MediaDetailScreen({ tmdbId, mediaType }: MediaDetailScreenProps)
 
   const isMovie = mediaType === "MOVIE";
 
-  // Durata: minuti per i film, numero di stagioni totali per le serie.
+  // Durata per i film; per le serie un numero nudo non si capisce cosa conta,
+  // quindi stagioni ed episodi passano dalle chiavi pluralizzate.
   const metaParts = [
     media.releaseYear ? String(media.releaseYear) : null,
-    isMovie ? formatRuntime(media.runtimeMinutes) : (media.totalSeasons !== null ? String(media.totalSeasons) : null),
+    isMovie ? formatRuntime(media.runtimeMinutes) : null,
+    !isMovie && media.totalSeasons !== null ? t("mediaDetail.totalSeasons", { count: media.totalSeasons }) : null,
+    !isMovie && media.totalEpisodes !== null ? t("mediaDetail.totalEpisodes", { count: media.totalEpisodes }) : null,
   ].filter((part): part is string => part !== null);
   const metaLabel = metaParts.join(" · ");
 
@@ -130,8 +132,9 @@ export function MediaDetailScreen({ tmdbId, mediaType }: MediaDetailScreenProps)
 
           <GenreList genres={media.genres} />
 
-          {media.watchProviders.length > 0 || media.productionCountries.length > 0 ? (
-            <View className="flex-row flex-wrap items-center gap-3">
+          <View className="flex-row items-start justify-between gap-3">
+            <View className="flex-1 gap-1">
+              <Text className="text-caption text-muted">{t("filters.watchProviders")}</Text>
               {media.watchProviders.length > 0 ? (
                 <View className="flex-row flex-wrap items-center gap-1">
                   {media.watchProviders.map((provider) => (
@@ -142,30 +145,27 @@ export function MediaDetailScreen({ tmdbId, mediaType }: MediaDetailScreenProps)
                     />
                   ))}
                 </View>
-              ) : null}
-              {media.productionCountries.length > 0 ? (
-                <Text className="text-body text-muted">
-                  {media.productionCountries.map((code) => countryFlagEmoji(code)).join(" ")}{" "}
-                  {media.productionCountries.join(", ")}
-                </Text>
-              ) : null}
+              ) : (
+                <Icon name="ban-outline" size={20} color={colors.muted} />
+              )}
             </View>
-          ) : null}
 
-          <View className="flex-row items-center gap-4">
+            {media.productionCountries.length > 0 ? (
+              <View className="gap-1">
+                <Text className="text-caption text-muted">{t("filters.originCountry")}</Text>
+                <Text className="text-body text-text">
+                  {media.productionCountries.map((code) => countryFlagEmoji(code)).join(" ")}
+                </Text>
+              </View>
+            ) : null}
+
             <View className="items-center gap-1">
               <Text className="text-caption text-muted">{t("mediaDetail.tmdbRating")}</Text>
               <RatingBadge variant="tmdb" score={media.voteAverage} />
             </View>
-            {media.myRating !== null ? (
-              <View className="items-center gap-1">
-                <Text className="text-caption text-muted">{t("mediaDetail.yourRating")}</Text>
-                <RatingBadge variant="mine" score={media.myRating} />
-              </View>
-            ) : null}
           </View>
 
-          <Pressable onPress={() => setOverviewExpanded((current) => !current)} className="gap-2">
+          <Pressable onPress={() => setOverviewExpanded((current) => !current)} className="gap-2 active:opacity-70">
             <Text className="text-section font-semibold text-text">{t("mediaDetail.overview")}</Text>
             <Text className="text-body text-text" numberOfLines={overviewExpanded ? undefined : 4}>
               {media.overview ? media.overview : t("mediaDetail.noOverview")}
@@ -194,24 +194,21 @@ export function MediaDetailScreen({ tmdbId, mediaType }: MediaDetailScreenProps)
             onPress={() => setIsAddToListOpen(true)}
           />
 
-          <View className="gap-2">
-            <Text className="text-caption font-medium text-muted">{t("mediaDetail.yourRating")}</Text>
-            <View className="flex-row gap-1">
-              {RATING_SCORES.map((score) => {
-                const selected = media.myRating === score;
-                return (
-                  <Pressable
-                    key={score}
-                    onPress={() => rate(tmdbId, mediaType, score)}
-                    className={`h-7 w-7 items-center justify-center rounded-full ${selected ? "bg-primary" : "bg-surfaceAlt"}`}
-                  >
-                    <Text className={`text-caption font-medium ${selected ? "text-text" : "text-muted"}`}>
-                      {score}
-                    </Text>
-                  </Pressable>
-                );
-              })}
+          <View className="gap-1">
+            <View className="flex-row items-center justify-between">
+              <Text className="text-caption font-medium text-muted">{t("mediaDetail.yourRating")}</Text>
+              <Text className="text-body text-text">{media.myRating ?? "–"}</Text>
             </View>
+            <Slider
+              minimumValue={1}
+              maximumValue={10}
+              step={1}
+              value={media.myRating ?? 1}
+              onSlidingComplete={(score) => rate(tmdbId, mediaType, score)}
+              minimumTrackTintColor={colors.primary}
+              maximumTrackTintColor={colors.surfaceAlt}
+              thumbTintColor={colors.primary}
+            />
           </View>
 
           <View className="gap-2">

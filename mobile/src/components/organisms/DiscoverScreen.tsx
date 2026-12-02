@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Modal, View } from "react-native";
+import { View } from "react-native";
 import { useTranslation } from "react-i18next";
 import { Screen } from "../atoms/Screen";
 import { Button } from "../atoms/Button";
@@ -29,6 +29,7 @@ function clearFilterByChipKey(filters: DiscoverFilters, key: string): DiscoverFi
   if (key === "watchProviderIds") return { ...filters, watchProviderIds: [] };
   if (key === "personIds") return { ...filters, personIds: [] };
   if (key === "keywordIds") return { ...filters, keywordIds: [] };
+  if (key === "onlyUnwatched") return { ...filters, onlyUnwatched: false };
   return filters;
 }
 
@@ -50,6 +51,7 @@ const EMPTY_FILTERS: DiscoverFilters = {
   originalLanguage: null,
   originCountry: null,
   sortBy: "popularity.desc",
+  onlyUnwatched: false,
 };
 
 export function DiscoverScreen({ onSelectMedia }: DiscoverScreenProps) {
@@ -75,8 +77,15 @@ export function DiscoverScreen({ onSelectMedia }: DiscoverScreenProps) {
   const { countries } = useCountries();
   const activeChips = useActiveFilterChips(filters, { genres, watchProviders, countries, personNames, keywordNames });
 
+  // Un filtro salvato per le serie non interessa mentre si sfogliano i film, e viceversa.
+  const savedFiltersForType = savedFilters.filter(
+    (filter) => (filter.params as { mediaType?: MediaType }).mediaType === selectedType,
+  );
+
   // Un solo MediaGrid, due fonti dati, mai mostrate insieme (contratto §8).
-  const results = isSearching ? search.results : discover.results;
+  // "Solo non visti" filtra lato client: discoverMedia non pagina, niente da perdere.
+  const discoverResults = filters.onlyUnwatched ? discover.results.filter((item) => !item.isWatched) : discover.results;
+  const results = isSearching ? search.results : discoverResults;
   const loading = isSearching ? search.loading : discover.loading;
 
   const handleSaveCurrent = async (name: string) => {
@@ -129,27 +138,22 @@ export function DiscoverScreen({ onSelectMedia }: DiscoverScreenProps) {
           onRemove={(key) => setFilters((current) => clearFilterByChipKey(current, key))}
         />
       </View>
-      <Modal
+      <FilterPanel
         visible={isFilterPanelOpen}
-        animationType="slide"
-        onRequestClose={() => setIsFilterPanelOpen(false)}
-      >
-        <FilterPanel
-          mediaType={selectedType}
-          value={filters}
-          onChange={setFilters}
-          onClose={() => setIsFilterPanelOpen(false)}
-          personNames={personNames}
-          keywordNames={keywordNames}
-          onPersonNamed={(id, name) => setPersonNames((current) => ({ ...current, [id]: name }))}
-          onKeywordNamed={(id, name) => setKeywordNames((current) => ({ ...current, [id]: name }))}
-          savedFilters={savedFilters}
-          onApplySavedFilter={handleApplySavedFilter}
-          onDeleteSavedFilter={deleteSavedFilter}
-          onSaveCurrent={handleSaveCurrent}
-          saveError={saveError}
-        />
-      </Modal>
+        mediaType={selectedType}
+        value={filters}
+        onChange={setFilters}
+        onClose={() => setIsFilterPanelOpen(false)}
+        personNames={personNames}
+        keywordNames={keywordNames}
+        onPersonNamed={(id, name) => setPersonNames((current) => ({ ...current, [id]: name }))}
+        onKeywordNamed={(id, name) => setKeywordNames((current) => ({ ...current, [id]: name }))}
+        savedFilters={savedFiltersForType}
+        onApplySavedFilter={handleApplySavedFilter}
+        onDeleteSavedFilter={deleteSavedFilter}
+        onSaveCurrent={handleSaveCurrent}
+        saveError={saveError}
+      />
       <MediaGrid
         items={results}
         loading={loading}

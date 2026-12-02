@@ -95,7 +95,11 @@
     "tmdbRating": "Voto TMDB",
     "seasonsProgress": "{{watched}} di {{total}} stagioni",
     "seasonsWatched_one": "{{count}} stagione vista",
-    "seasonsWatched_other": "{{count}} stagioni viste"
+    "seasonsWatched_other": "{{count}} stagioni viste",
+    "totalSeasons_one": "{{count}} stagione",
+    "totalSeasons_other": "{{count}} stagioni",
+    "totalEpisodes_one": "{{count}} episodio",
+    "totalEpisodes_other": "{{count}} episodi"
   },
   "profile": {
     "title": "Profilo",
@@ -113,6 +117,7 @@
     "crew": "Regista",
     "notAvailableForSeries": "Non disponibile per le serie",
     "keywords": "Parole chiave",
+    "onlyUnwatched": "Solo non visti",
     "runtimeMin": "Durata minima (min)",
     "runtimeMax": "Durata massima (min)",
     "voteMin": "Voto minimo",

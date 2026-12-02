@@ -25,7 +25,7 @@ export function OtherListAccordionRow({ list, isInCurrentList, onToggleItem }: O
 
   return (
     <View className="gap-1">
-      <Pressable onPress={() => setOpen((current) => !current)} className="flex-row items-center justify-between py-2">
+      <Pressable onPress={() => setOpen((current) => !current)} className="flex-row items-center justify-between py-2 active:opacity-70">
         <Text className="flex-1 text-card text-text" numberOfLines={1}>
           {list.name} · {t("lists.itemCount", { count: list.itemCount })}
         </Text>

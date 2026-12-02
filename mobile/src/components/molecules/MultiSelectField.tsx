@@ -1,7 +1,9 @@
 import { useState, type ReactNode } from "react";
-import { Modal, Pressable, ScrollView, Text, View } from "react-native";
+import { Pressable, Text, View } from "react-native";
+import { BottomSheetScrollView } from "@gorhom/bottom-sheet";
 import { useTranslation } from "react-i18next";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { BottomSheet } from "../atoms/BottomSheet";
 import { Icon } from "../atoms/Icon";
 import { Button } from "../atoms/Button";
 import { TextField } from "../atoms/TextField";
@@ -61,7 +63,7 @@ export function MultiSelectField({ label, placeholder, options, selected, onChan
       <Pressable
         key={option.id}
         onPress={() => toggleOption(option.id)}
-        className="flex-row items-center gap-3 rounded-xl px-2 py-3"
+        className="flex-row items-center gap-3 rounded-xl px-2 py-3 active:opacity-70"
       >
         {option.leading}
         <Text className="flex-1 text-card text-text">{option.label}</Text>
@@ -83,8 +85,8 @@ export function MultiSelectField({ label, placeholder, options, selected, onChan
         <Icon name="chevron-down" size={18} color={colors.muted} />
       </Pressable>
 
-      <Modal visible={isOpen} animationType="slide" onRequestClose={() => setIsOpen(false)}>
-        <View className="flex-1 gap-4 bg-background px-screen py-4" style={{ paddingTop: insets.top + 16 }}>
+      <BottomSheet visible={isOpen} onClose={() => setIsOpen(false)}>
+        <View className="flex-1 gap-4 bg-background px-screen pt-2" style={{ paddingBottom: insets.bottom + 16 }}>
           <View className="flex-row items-center justify-between">
             <Text className="text-screen font-bold text-text">{label}</Text>
             <Button label={t("common.close")} variant="ghost" onPress={() => setIsOpen(false)} />
@@ -97,7 +99,7 @@ export function MultiSelectField({ label, placeholder, options, selected, onChan
             </View>
           </View>
 
-          <ScrollView className="flex-1">
+          <BottomSheetScrollView style={{ flex: 1 }}>
             {commonOptions.length > 0 && (
               <>
                 <Text className="px-2 pb-1 pt-2 text-caption font-semibold text-muted">
@@ -108,13 +110,13 @@ export function MultiSelectField({ label, placeholder, options, selected, onChan
               </>
             )}
             {restOptions.map(renderOption)}
-          </ScrollView>
+          </BottomSheetScrollView>
 
           {selected.length > 0 ? (
             <Button label={t("filters.reset")} variant="ghost" onPress={() => onChange([])} />
           ) : null}
         </View>
-      </Modal>
+      </BottomSheet>
     </View>
   );
 }

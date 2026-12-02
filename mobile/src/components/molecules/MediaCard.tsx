@@ -29,7 +29,7 @@ export function MediaCard({ media, onPress, onToggleFavorite }: MediaCardProps) 
   const [isAddToListOpen, setIsAddToListOpen] = useState(false);
 
   return (
-    <Pressable onPress={onPress} className="flex-1 gap-2 rounded-xl bg-surface p-2">
+    <Pressable onPress={onPress} className="flex-1 gap-2 rounded-xl bg-surface p-2 active:opacity-80">
       <View className="relative">
         <PosterImage path={media.posterPath} size="w185" className="w-full rounded-lg" />
         <View className="absolute right-1 top-1">
@@ -41,10 +41,10 @@ export function MediaCard({ media, onPress, onToggleFavorite }: MediaCardProps) 
         <Text className="flex-1 text-card font-semibold text-text" numberOfLines={1}>
           {media.title}
         </Text>
-        <Pressable onPress={() => setIsAddToListOpen(true)} hitSlop={8}>
+        <Pressable onPress={() => setIsAddToListOpen(true)} hitSlop={8} className="active:opacity-60">
           <Icon name="add-circle-outline" color={colors.muted} />
         </Pressable>
-        <Pressable onPress={onToggleFavorite} hitSlop={8}>
+        <Pressable onPress={onToggleFavorite} hitSlop={8} className="active:opacity-60">
           <Icon name={media.isFavorite ? "heart" : "heart-outline"} color={colors.primary} />
         </Pressable>
       </View>

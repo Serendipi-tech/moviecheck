@@ -78,6 +78,7 @@ export const MEDIA_DETAILS = gql`
       backdropPath
       runtimeMinutes
       totalSeasons
+      totalEpisodes
       tagline
       trailerYoutubeKey
       cast {

@@ -37,7 +37,7 @@ export function ListsScreen({ onSelectList }: ListsScreenProps) {
           renderItem={({ item }) => (
             <Pressable
               onPress={() => onSelectList(item.id)}
-              className="flex-row items-center justify-between rounded-xl bg-surface p-3"
+              className="flex-row items-center justify-between rounded-xl bg-surface p-3 active:opacity-80"
             >
               <Text className="text-text">
                 {item.name} · {item.itemCount}

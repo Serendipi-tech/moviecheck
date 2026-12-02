@@ -20,7 +20,7 @@ export function SeasonStepper({ watched, total, onChange }: SeasonStepperProps) 
       <Pressable
         onPress={() => onChange(Math.max(0, current - 1))}
         disabled={atMin}
-        className={`h-8 w-8 items-center justify-center rounded-full ${atMin ? "bg-disabled" : "bg-surfaceAlt"}`}
+        className={`h-8 w-8 items-center justify-center rounded-full ${atMin ? "bg-disabled" : "bg-surfaceAlt active:opacity-70"}`}
       >
         <Text className={`text-card ${atMin ? "text-textDisabled" : "text-text"}`}>−</Text>
       </Pressable>
@@ -32,7 +32,7 @@ export function SeasonStepper({ watched, total, onChange }: SeasonStepperProps) 
       <Pressable
         onPress={() => onChange(Math.min(total, current + 1))}
         disabled={atMax}
-        className={`h-8 w-8 items-center justify-center rounded-full ${atMax ? "bg-disabled" : "bg-surfaceAlt"}`}
+        className={`h-8 w-8 items-center justify-center rounded-full ${atMax ? "bg-disabled" : "bg-surfaceAlt active:opacity-70"}`}
       >
         <Text className={`text-card ${atMax ? "text-textDisabled" : "text-text"}`}>+</Text>
       </Pressable>

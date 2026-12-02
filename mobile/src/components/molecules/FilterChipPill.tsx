@@ -13,7 +13,7 @@ export function FilterChipPill({ chip, onRemove }: FilterChipPillProps) {
   return (
     <Pressable
       onPress={() => onRemove(chip.key)}
-      className="flex-row items-center gap-1 rounded-full bg-surfaceAlt px-3 py-1"
+      className="flex-row items-center gap-1 rounded-full bg-surfaceAlt px-3 py-1 active:opacity-70"
     >
       {chip.logoUrls && chip.logoUrls.length > 0 && (
         <View className="flex-row">

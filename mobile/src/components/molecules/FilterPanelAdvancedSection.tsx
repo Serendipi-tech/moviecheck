@@ -1,12 +1,13 @@
 import { Text, View } from "react-native";
+import Slider from "@react-native-community/slider";
 import { useTranslation } from "react-i18next";
 import { RangeField } from "./RangeField";
 import { MultiSelectField } from "./MultiSelectField";
 import { Button } from "../atoms/Button";
-import { TextField } from "../atoms/TextField";
 import { useCountries } from "../../utils/hooks/useCountries";
 import { useLanguages } from "../../utils/hooks/useLanguages";
 import { countryFlagEmoji } from "../../utils/generic_function";
+import { colors } from "../../theme/colors";
 
 // Opzioni comuni a /discover/movie e /discover/tv: niente ordinamento per data,
 // perché il nome del parametro cambia fra i due endpoint (non tradotto nel resolver, §6).
@@ -31,11 +32,13 @@ type FilterPanelAdvancedSectionProps = {
   originalLanguage: string | null;
   originCountry: string | null;
   sortBy: string;
+  onlyUnwatched: boolean;
   onChangeRuntime: (runtimeMin: number | null, runtimeMax: number | null) => void;
   onChangeVoteMin: (voteMin: number | null) => void;
   onChangeOriginalLanguage: (originalLanguage: string | null) => void;
   onChangeOriginCountry: (originCountry: string | null) => void;
   onChangeSortBy: (sortBy: string) => void;
+  onChangeOnlyUnwatched: (onlyUnwatched: boolean) => void;
 };
 
 /** Durata, voto minimo, lingua/paese d'origine e ordinamento: la parte "avanzata" del pannello. */
@@ -46,11 +49,13 @@ export function FilterPanelAdvancedSection({
   originalLanguage,
   originCountry,
   sortBy,
+  onlyUnwatched,
   onChangeRuntime,
   onChangeVoteMin,
   onChangeOriginalLanguage,
   onChangeOriginCountry,
   onChangeSortBy,
+  onChangeOnlyUnwatched,
 }: FilterPanelAdvancedSectionProps) {
   const { t } = useTranslation();
   const { countries } = useCountries();
@@ -61,15 +66,15 @@ export function FilterPanelAdvancedSection({
   const singleSelectChange = (onChangeValue: (value: string | null) => void) => (selected: (string | number)[]) =>
     onChangeValue(selected.length === 0 ? null : String(selected[selected.length - 1]));
 
-  const handleVoteMinChange = (text: string) => {
-    if (text.trim().length === 0) return onChangeVoteMin(null);
-    const parsed = Number(text);
-    if (Number.isNaN(parsed)) return;
-    onChangeVoteMin(Math.min(VOTE_MIN_BOUNDS.max, Math.max(VOTE_MIN_BOUNDS.min, parsed)));
-  };
-
   return (
     <View className="gap-4">
+      <Button
+        label={t("filters.onlyUnwatched")}
+        icon={onlyUnwatched ? "checkmark-circle" : "checkmark-circle-outline"}
+        variant={onlyUnwatched ? "primary" : "ghost"}
+        onPress={() => onChangeOnlyUnwatched(!onlyUnwatched)}
+      />
+
       <RangeField
         label={`${t("filters.runtimeMin")} / ${t("filters.runtimeMax")}`}
         min={RUNTIME_BOUNDS.min}
@@ -79,13 +84,21 @@ export function FilterPanelAdvancedSection({
       />
 
       {/* Valore singolo, non un intervallo: DiscoverFilters non ha un voteMax (un secondo
-          campo "fino a 10" sarebbe sempre uguale, inerte). */}
+          grip "fino a 10" sarebbe sempre uguale, inerte). 0 equivale a nessun filtro. */}
       <View className="gap-1">
-        <Text className="text-body font-medium text-muted">{t("filters.voteMin")}</Text>
-        <TextField
-          keyboardType="numeric"
-          value={voteMin === null ? "" : String(voteMin)}
-          onChangeText={handleVoteMinChange}
+        <View className="flex-row items-center justify-between">
+          <Text className="text-body font-medium text-muted">{t("filters.voteMin")}</Text>
+          <Text className="text-body text-text">{voteMin ?? VOTE_MIN_BOUNDS.min}</Text>
+        </View>
+        <Slider
+          minimumValue={VOTE_MIN_BOUNDS.min}
+          maximumValue={VOTE_MIN_BOUNDS.max}
+          step={1}
+          value={voteMin ?? VOTE_MIN_BOUNDS.min}
+          onSlidingComplete={(score) => onChangeVoteMin(score === VOTE_MIN_BOUNDS.min ? null : score)}
+          minimumTrackTintColor={colors.primary}
+          maximumTrackTintColor={colors.border}
+          thumbTintColor={colors.primary}
         />
       </View>
 
@@ -112,15 +125,31 @@ export function FilterPanelAdvancedSection({
 
       <View className="gap-2">
         <Text className="text-section font-semibold text-text">{t("filters.sortBy")}</Text>
-        <View className="flex-row flex-wrap gap-2">
-          {SORT_OPTIONS.map((option) => (
-            <Button
-              key={option.value}
-              label={t(option.labelKey)}
-              variant={sortBy === option.value ? "primary" : "ghost"}
-              onPress={() => onChangeSortBy(option.value)}
-            />
-          ))}
+        {/* Due per riga, larghezza uguale: con flex-wrap libero l'ultimo bottone
+            restava solo sulla seconda riga, dimensioni diverse da tutti gli altri. */}
+        <View className="gap-2">
+          <View className="flex-row gap-2">
+            {SORT_OPTIONS.slice(0, 2).map((option) => (
+              <Button
+                key={option.value}
+                label={t(option.labelKey)}
+                variant={sortBy === option.value ? "primary" : "ghost"}
+                expand
+                onPress={() => onChangeSortBy(option.value)}
+              />
+            ))}
+          </View>
+          <View className="flex-row gap-2">
+            {SORT_OPTIONS.slice(2, 4).map((option) => (
+              <Button
+                key={option.value}
+                label={t(option.labelKey)}
+                variant={sortBy === option.value ? "primary" : "ghost"}
+                expand
+                onPress={() => onChangeSortBy(option.value)}
+              />
+            ))}
+          </View>
         </View>
       </View>
     </View>

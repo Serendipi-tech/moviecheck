@@ -38,15 +38,20 @@ export function MediaGrid({
       contentContainerStyle={{ gap: 12, paddingHorizontal: 16, paddingBottom: 16 }}
       columnWrapperStyle={{ gap: 12 }}
       ListEmptyComponent={<Text className="text-body text-muted">{emptyLabel}</Text>}
-      renderItem={({ item }) => (
-        <View className="flex-1">
-          <MediaCard
-            media={item}
-            onPress={() => onSelectMedia(item.tmdbId, item.mediaType)}
-            onToggleFavorite={() => onToggleFavorite(item.tmdbId, item.mediaType)}
-          />
-        </View>
-      )}
+      renderItem={({ item, index }) => {
+        // Riga finale con una sola card: senza questo si allarga a tutta larghezza
+        // invece di restare della stessa misura delle altre.
+        const isLastOdd = items.length % 2 !== 0 && index === items.length - 1;
+        return (
+          <View style={isLastOdd ? { width: "48%" } : { flex: 1 }}>
+            <MediaCard
+              media={item}
+              onPress={() => onSelectMedia(item.tmdbId, item.mediaType)}
+              onToggleFavorite={() => onToggleFavorite(item.tmdbId, item.mediaType)}
+            />
+          </View>
+        );
+      }}
     />
   );
 }

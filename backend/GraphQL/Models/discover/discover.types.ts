@@ -38,6 +38,7 @@ export type MediaDetailShape = MediaSummaryShape & {
   backdropPath: string | null;
   runtimeMinutes: number | null;
   totalSeasons: number | null;
+  totalEpisodes: number | null;
   tagline: string | null;
   trailerYoutubeKey: string | null;
   cast: CastMemberShape[];
@@ -113,6 +114,7 @@ export type TmdbTvDetail = {
   first_air_date: string | null;
   vote_average: number | null;
   number_of_seasons: number | null;
+  number_of_episodes: number | null;
   tagline: string | null;
   genres: TmdbGenre[];
   origin_country?: string[];

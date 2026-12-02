@@ -36,10 +36,10 @@ export function SavedFilterBar({ filters, onApply, onDelete, onSaveCurrent, save
           <View className="flex-row gap-2">
             {filters.map((filter) => (
               <View key={filter.id} className="flex-row items-center gap-1 rounded-full bg-surfaceAlt px-3 py-1">
-                <Pressable onPress={() => onApply(filter)}>
+                <Pressable onPress={() => onApply(filter)} className="active:opacity-60">
                   <Text className="text-caption font-medium text-text">{filter.name}</Text>
                 </Pressable>
-                <Pressable onPress={() => onDelete(filter.id)}>
+                <Pressable onPress={() => onDelete(filter.id)} className="active:opacity-60">
                   <Icon name="trash-outline" size={16} color={colors.muted} />
                 </Pressable>
               </View>

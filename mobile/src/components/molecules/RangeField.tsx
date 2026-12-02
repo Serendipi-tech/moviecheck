@@ -1,5 +1,7 @@
-import { Text, View } from "react-native";
-import { TextField } from "../atoms/TextField";
+import { useState } from "react";
+import { Text, View, type LayoutChangeEvent } from "react-native";
+import MultiSlider from "@ptomasroos/react-native-multi-slider";
+import { colors } from "../../theme/colors";
 
 type RangeFieldProps = {
   label: string;
@@ -9,35 +11,37 @@ type RangeFieldProps = {
   onChange: (value: [number, number]) => void;
 };
 
-/** Coppia di campi numerici min/max entro un intervallo: usata per durata e voto minimo. */
+/** Slider a doppio grip: l'intervallo si vede e si trascina, non due caselle numeriche da digitare. */
 export function RangeField({ label, min, max, value, onChange }: RangeFieldProps) {
-  const [from, to] = value;
+  const [trackWidth, setTrackWidth] = useState(0);
 
-  const clamp = (raw: string, fallback: number) => {
-    const parsed = Number(raw);
-    if (Number.isNaN(parsed)) return fallback;
-    return Math.min(max, Math.max(min, parsed));
+  const handleLayout = (event: LayoutChangeEvent) => {
+    setTrackWidth(event.nativeEvent.layout.width);
   };
 
   return (
     <View className="gap-1">
-      <Text className="text-body font-medium text-muted">{label}</Text>
-      <View className="flex-row items-center gap-2">
-        <View className="flex-1">
-          <TextField
-            keyboardType="numeric"
-            value={String(from)}
-            onChangeText={(text) => onChange([clamp(text, from), to])}
+      <View className="flex-row items-center justify-between">
+        <Text className="text-body font-medium text-muted">{label}</Text>
+        <Text className="text-body text-text">
+          {value[0]} – {value[1]}
+        </Text>
+      </View>
+      <View onLayout={handleLayout} className="items-center">
+        {trackWidth > 0 && (
+          <MultiSlider
+            values={value}
+            min={min}
+            max={max}
+            step={1}
+            sliderLength={trackWidth - 20}
+            onValuesChangeFinish={([from, to]: number[]) => onChange([from, to])}
+            selectedStyle={{ backgroundColor: colors.primary }}
+            unselectedStyle={{ backgroundColor: colors.border }}
+            markerStyle={{ backgroundColor: colors.text, height: 20, width: 20 }}
+            trackStyle={{ height: 4, borderRadius: 2 }}
           />
-        </View>
-        <Text className="text-body text-muted">–</Text>
-        <View className="flex-1">
-          <TextField
-            keyboardType="numeric"
-            value={String(to)}
-            onChangeText={(text) => onChange([from, clamp(text, to)])}
-          />
-        </View>
+        )}
       </View>
     </View>
   );

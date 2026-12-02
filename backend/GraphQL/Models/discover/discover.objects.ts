@@ -68,6 +68,7 @@ export const MediaDetailType = builder.objectRef<MediaDetailShape>("MediaDetail"
     backdropPath: t.exposeString("backdropPath", { nullable: true }),
     runtimeMinutes: t.exposeInt("runtimeMinutes", { nullable: true }),
     totalSeasons: t.exposeInt("totalSeasons", { nullable: true }),
+    totalEpisodes: t.exposeInt("totalEpisodes", { nullable: true }),
     tagline: t.exposeString("tagline", { nullable: true }),
     trailerYoutubeKey: t.exposeString("trailerYoutubeKey", { nullable: true }),
     cast: t.field({ type: [CastMemberType], resolve: (detail) => detail.cast }),

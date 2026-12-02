@@ -105,6 +105,9 @@ export function useActiveFilterChips(filters: DiscoverFilters, lookups: FilterLo
       flagEmoji: countryFlagEmoji(filters.originCountry),
     });
   }
+  if (filters.onlyUnwatched) {
+    chips.push({ key: "onlyUnwatched", label: t("filters.onlyUnwatched") });
+  }
 
   return chips;
 }

@@ -62,6 +62,7 @@ export type MediaDetail = MediaSummary & {
   backdropPath: string | null;
   runtimeMinutes: number | null;
   totalSeasons: number | null;
+  totalEpisodes: number | null;
   tagline: string | null;
   trailerYoutubeKey: string | null;
   cast: CastMember[];
@@ -121,6 +122,7 @@ export type DiscoverFilters = {
   originalLanguage: string | null;
   originCountry: string | null;
   sortBy: string;
+  onlyUnwatched: boolean;
 };
 
 /** `DiscoverFilters` + `mediaType`: la forma di `SavedFilter.params` (contratto-filtri-icone.md §6). */

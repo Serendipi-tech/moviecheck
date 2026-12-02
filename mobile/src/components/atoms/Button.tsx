@@ -38,7 +38,7 @@ export function Button({
       {...pressableProps}
       disabled={disabled}
       accessibilityLabel={pressableProps.accessibilityLabel ?? label}
-      className={`flex-row items-center justify-center gap-2 rounded-xl px-4 py-3 ${expand ? "flex-1" : ""} ${background}`}
+      className={`flex-row items-center justify-center gap-2 rounded-xl px-4 py-3 active:opacity-70 ${expand ? "flex-1" : ""} ${background}`}
     >
       {icon && <Icon name={icon} color={iconColor} />}
       {label && <Text className={`text-card font-semibold ${labelColor}`}>{label}</Text>}

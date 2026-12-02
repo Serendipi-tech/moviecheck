@@ -17,7 +17,7 @@ export function AccordionSection({ title, children, initiallyOpen = false }: Acc
     <View className="gap-2">
       <Pressable
         onPress={() => setOpen((current) => !current)}
-        className="flex-row items-center justify-between py-2"
+        className="flex-row items-center justify-between py-2 active:opacity-70"
       >
         <Text className="text-section font-semibold text-text">{title}</Text>
         <Icon name={open ? "chevron-down" : "chevron-forward"} color={colors.muted} />

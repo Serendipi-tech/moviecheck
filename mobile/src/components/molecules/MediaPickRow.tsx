@@ -12,7 +12,7 @@ type MediaPickRowProps = {
 /** Riga compatta (solo testo, niente poster): titolo + anno, spuntato se già nella lista corrente. */
 export function MediaPickRow({ media, inList, onToggle }: MediaPickRowProps) {
   return (
-    <Pressable onPress={onToggle} className="flex-row items-center gap-3 rounded-xl px-2 py-3">
+    <Pressable onPress={onToggle} className="flex-row items-center gap-3 rounded-xl px-2 py-3 active:opacity-70">
       <Text className="flex-1 text-card text-text" numberOfLines={1}>
         {media.title}
         {media.releaseYear ? ` (${media.releaseYear})` : ""}

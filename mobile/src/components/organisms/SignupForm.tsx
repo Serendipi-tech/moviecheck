@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 import { Button } from "../atoms/Button";
+import { Logo } from "../atoms/Logo";
 import { FormField } from "../molecules/FormField";
 
 type SignupFormProps = {
@@ -34,7 +35,10 @@ export function SignupForm({ onSubmit, onNavigateToLogin }: SignupFormProps) {
 
   return (
     <View className="flex-1 gap-4 bg-background p-6">
-      <Text className="text-screen font-bold text-text">{t("auth.signup.title")}</Text>
+      <View className="items-center gap-2 pb-1">
+        <Logo size={56} />
+        <Text className="text-screen font-bold text-text">{t("auth.signup.title")}</Text>
+      </View>
       <FormField label={t("auth.signup.nameLabel")} value={displayName} onChangeText={setDisplayName} />
       <FormField
         label={t("auth.signup.emailLabel")}

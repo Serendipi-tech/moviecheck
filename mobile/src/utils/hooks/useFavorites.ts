@@ -9,7 +9,7 @@ export function useFavorites() {
   // Il campo isFavorite si aggiorna da solo ovunque grazie alla normalizzazione
   // Apollo; va invece rifatta la query dell'elenco, perché cambia chi ne fa parte.
   const [toggleFavoriteMutation] = useMutation(TOGGLE_FAVORITE, {
-    refetchQueries: ["FavoriteMedia"],
+    refetchQueries: ["FavoriteMedia", "MediaDetails"],
   });
 
   const toggleFavorite = (tmdbId: number, mediaType: MediaType) =>

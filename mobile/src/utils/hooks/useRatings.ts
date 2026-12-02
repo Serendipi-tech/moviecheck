@@ -5,8 +5,10 @@ import type { MediaType, Rating } from "../../types/domain";
 
 export function useRatings() {
   const { data, loading, error } = useQuery<{ myRatings: Rating[] }>(MY_RATINGS);
+  // MediaSummary non ha un campo id: senza questo, il voto non si vede
+  // aggiornato nel dettaglio finché non si riapre la schermata.
   const [upsertRatingMutation] = useMutation(UPSERT_RATING, {
-    refetchQueries: ["MyRatings"],
+    refetchQueries: ["MyRatings", "MediaDetails"],
   });
 
   const rate = (tmdbId: number, mediaType: MediaType, score: number, note?: string) =>

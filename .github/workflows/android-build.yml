@@ -39,14 +39,14 @@ jobs:
           EXPO_PUBLIC_GRAPHQL_URL: https://moviecheck-1et9.onrender.com/graphql
         run: npx expo prebuild --platform android --no-install
 
-      - name: Build APK di debug
+      - name: Build APK (release, firmato con la chiave di debug)
         working-directory: mobile/android
         env:
           EXPO_PUBLIC_GRAPHQL_URL: https://moviecheck-1et9.onrender.com/graphql
-        run: ./gradlew assembleDebug
+        run: ./gradlew assembleRelease
 
       - name: Carica l'APK come artefatto della run
         uses: actions/upload-artifact@v4
         with:
-          name: moviecheck-debug-apk
-          path: mobile/android/app/build/outputs/apk/debug/app-debug.apk
+          name: moviecheck-apk
+          path: mobile/android/app/build/outputs/apk/release/app-release.apk

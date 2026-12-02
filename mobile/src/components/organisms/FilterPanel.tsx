@@ -82,57 +82,56 @@ export function FilterPanel({
           <Button label={t("common.close")} variant="ghost" onPress={onClose} />
         </View>
 
-        <BottomSheetScrollView
-          className="flex-1 px-screen"
-          contentContainerStyle={{ gap: 20, paddingBottom: 20 }}
-        >
-          <SavedFilterBar
-            filters={savedFilters}
-            onApply={onApplySavedFilter}
-            onDelete={onDeleteSavedFilter}
-            onSaveCurrent={onSaveCurrent}
-            saveError={saveError}
-          />
+        <BottomSheetScrollView style={{ flex: 1 }} contentContainerStyle={{ paddingBottom: 20 }}>
+          <View className="gap-5 px-screen">
+            <SavedFilterBar
+              filters={savedFilters}
+              onApply={onApplySavedFilter}
+              onDelete={onDeleteSavedFilter}
+              onSaveCurrent={onSaveCurrent}
+              saveError={saveError}
+            />
 
-          <FilterPanelMediaSection
-            mediaType={mediaType}
-            genreIds={value.genreIds}
-            watchProviderIds={value.watchProviderIds}
-            yearFrom={value.yearFrom}
-            yearTo={value.yearTo}
-            onChangeGenreIds={(genreIds) => onChange({ ...value, genreIds })}
-            onChangeWatchProviderIds={(watchProviderIds) => onChange({ ...value, watchProviderIds })}
-            onChangeYearFrom={(yearFrom) => onChange({ ...value, yearFrom })}
-            onChangeYearTo={(yearTo) => onChange({ ...value, yearTo })}
-          />
+            <FilterPanelMediaSection
+              mediaType={mediaType}
+              genreIds={value.genreIds}
+              watchProviderIds={value.watchProviderIds}
+              yearFrom={value.yearFrom}
+              yearTo={value.yearTo}
+              onChangeGenreIds={(genreIds) => onChange({ ...value, genreIds })}
+              onChangeWatchProviderIds={(watchProviderIds) => onChange({ ...value, watchProviderIds })}
+              onChangeYearFrom={(yearFrom) => onChange({ ...value, yearFrom })}
+              onChangeYearTo={(yearTo) => onChange({ ...value, yearTo })}
+            />
 
-          <FilterPanelPeopleSection
-            mediaType={mediaType}
-            personIds={value.personIds}
-            keywordIds={value.keywordIds}
-            personNames={personNames}
-            keywordNames={keywordNames}
-            onChangePersonIds={(personIds) => onChange({ ...value, personIds })}
-            onChangeKeywordIds={(keywordIds) => onChange({ ...value, keywordIds })}
-            onPersonNamed={onPersonNamed}
-            onKeywordNamed={onKeywordNamed}
-          />
+            <FilterPanelPeopleSection
+              mediaType={mediaType}
+              personIds={value.personIds}
+              keywordIds={value.keywordIds}
+              personNames={personNames}
+              keywordNames={keywordNames}
+              onChangePersonIds={(personIds) => onChange({ ...value, personIds })}
+              onChangeKeywordIds={(keywordIds) => onChange({ ...value, keywordIds })}
+              onPersonNamed={onPersonNamed}
+              onKeywordNamed={onKeywordNamed}
+            />
 
-          <FilterPanelAdvancedSection
-            runtimeMin={value.runtimeMin}
-            runtimeMax={value.runtimeMax}
-            voteMin={value.voteMin}
-            originalLanguage={value.originalLanguage}
-            originCountry={value.originCountry}
-            sortBy={value.sortBy}
-            onlyUnwatched={value.onlyUnwatched}
-            onChangeRuntime={(runtimeMin, runtimeMax) => onChange({ ...value, runtimeMin, runtimeMax })}
-            onChangeVoteMin={(voteMin) => onChange({ ...value, voteMin })}
-            onChangeOriginalLanguage={(originalLanguage) => onChange({ ...value, originalLanguage })}
-            onChangeOriginCountry={(originCountry) => onChange({ ...value, originCountry })}
-            onChangeSortBy={(sortBy) => onChange({ ...value, sortBy })}
-            onChangeOnlyUnwatched={(onlyUnwatched) => onChange({ ...value, onlyUnwatched })}
-          />
+            <FilterPanelAdvancedSection
+              runtimeMin={value.runtimeMin}
+              runtimeMax={value.runtimeMax}
+              voteMin={value.voteMin}
+              originalLanguage={value.originalLanguage}
+              originCountry={value.originCountry}
+              sortBy={value.sortBy}
+              onlyUnwatched={value.onlyUnwatched}
+              onChangeRuntime={(runtimeMin, runtimeMax) => onChange({ ...value, runtimeMin, runtimeMax })}
+              onChangeVoteMin={(voteMin) => onChange({ ...value, voteMin })}
+              onChangeOriginalLanguage={(originalLanguage) => onChange({ ...value, originalLanguage })}
+              onChangeOriginCountry={(originCountry) => onChange({ ...value, originCountry })}
+              onChangeSortBy={(sortBy) => onChange({ ...value, sortBy })}
+              onChangeOnlyUnwatched={(onlyUnwatched) => onChange({ ...value, onlyUnwatched })}
+            />
+          </View>
         </BottomSheetScrollView>
 
         <View className="flex-row gap-2 px-screen pt-3" style={{ paddingBottom: insets.bottom + 12 }}>

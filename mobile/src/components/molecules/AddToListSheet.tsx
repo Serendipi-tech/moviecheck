@@ -19,10 +19,10 @@ type AddToListSheetProps = {
 };
 
 /**
- * Sheet riusabile, montata dentro ogni card della griglia: senza il montaggio
- * ritardato, ogni card in vista terrebbe sempre attiva una propria sheet e una
- * propria query, decine insieme nella stessa griglia. Prima del primo tocco
- * non c'è né l'uno né l'altra.
+ * Sheet montata dentro ogni card della griglia: senza il montaggio ritardato
+ * della query (non del montaggio della sheet, già risolto dentro BottomSheet.tsx),
+ * ogni card in vista terrebbe comunque attiva una query useAddToList, decine
+ * insieme nella stessa griglia. Prima del primo tocco non parte nessuna query.
  */
 export function AddToListSheet({ visible, onClose, tmdbId, mediaType }: AddToListSheetProps) {
   const [hasOpened, setHasOpened] = useState(false);

@@ -30,6 +30,17 @@ builder.queryField("pendingFriendRequests", (t) =>
   }),
 );
 
+/** Richieste che ho mandato io, ancora in attesa — senza, chi invia non ha modo di sapere che è andata a buon fine. */
+builder.queryField("sentFriendRequests", (t) =>
+  t.prismaField({
+    type: ["Friendship"],
+    resolve: async (query, _root, _args, ctx) => {
+      if (!ctx.user) return [];
+      return prisma.friendship.findMany({ ...query, where: { requesterId: ctx.user.id, status: "PENDING" } });
+    },
+  }),
+);
+
 /** Ricerca per username pubblico (§2): mai per email, altrimenti chiunque potrebbe scoprire chi ha un account qui. */
 builder.queryField("searchUsers", (t) =>
   t.field({

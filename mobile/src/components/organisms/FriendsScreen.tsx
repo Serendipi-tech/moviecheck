@@ -12,8 +12,17 @@ import type { PublicUser } from "../../types/domain";
 export function FriendsScreen() {
   const { t } = useTranslation();
   const [query, setQuery] = useState("");
-  const { friends, pendingRequests, loading, sendFriendRequest, respondToFriendRequest } = useFriends();
+  const { friends, pendingRequests, sentRequests, loading, sendFriendRequest, respondToFriendRequest } =
+    useFriends();
   const { results } = useUserSearch(query);
+
+  // Chi è già amico o ha già una richiesta in sospeso (in un senso o nell'altro): "Aggiungi"
+  // nella ricerca deve disabilitarsi, non restare lì identico come se il tocco non fosse servito a nulla.
+  const pendingUserIds = new Set([
+    ...friends.map((friend) => friend.id),
+    ...sentRequests.map((request) => request.addressee.id),
+    ...pendingRequests.map((request) => request.requester.id),
+  ]);
 
   const handleAdd = (user: PublicUser) => {
     sendFriendRequest(user.username);
@@ -22,7 +31,13 @@ export function FriendsScreen() {
   return (
     <Screen title={t("friends.title")}>
       <ScrollView className="flex-1 px-screen" contentContainerStyle={{ gap: 16 }}>
-        <UserSearchField query={query} onQueryChange={setQuery} results={results} onAdd={handleAdd} />
+        <UserSearchField
+          query={query}
+          onQueryChange={setQuery}
+          results={results}
+          onAdd={handleAdd}
+          pendingUserIds={pendingUserIds}
+        />
 
         <View className="gap-2">
           <Text className="text-body font-semibold text-text">{t("friends.requestsTitle")}</Text>
@@ -37,6 +52,15 @@ export function FriendsScreen() {
             ))
           ) : (
             <Text className="text-muted">{t("friends.requestsEmpty")}</Text>
+          )}
+        </View>
+
+        <View className="gap-2">
+          <Text className="text-body font-semibold text-text">{t("friends.sentTitle")}</Text>
+          {sentRequests.length > 0 ? (
+            sentRequests.map((request) => <UserRow key={request.id} user={request.addressee} />)
+          ) : (
+            <Text className="text-muted">{t("friends.sentEmpty")}</Text>
           )}
         </View>
 

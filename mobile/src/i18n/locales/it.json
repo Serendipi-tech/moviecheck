@@ -148,9 +148,12 @@
     "searchEmpty": "Nessun utente trovato.",
     "requestsTitle": "Richieste ricevute",
     "requestsEmpty": "Nessuna richiesta in sospeso.",
+    "sentTitle": "Richieste inviate",
+    "sentEmpty": "Nessuna richiesta inviata in sospeso.",
     "friendsTitle": "I tuoi amici",
     "friendsEmpty": "Non hai ancora amici. Cercali per nome utente qui sopra.",
     "add": "Aggiungi",
+    "requestSent": "Richiesta inviata",
     "accept": "Accetta",
     "reject": "Rifiuta"
   },

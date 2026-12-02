@@ -12,10 +12,12 @@ type UserSearchFieldProps = {
   onQueryChange: (query: string) => void;
   results: PublicUser[];
   onAdd: (user: PublicUser) => void;
+  /** Id di chi è già amico o ha già una richiesta inviata in sospeso: "Aggiungi" diventa disabilitato. */
+  pendingUserIds: Set<string>;
 };
 
 /** Ricerca utenti per username: ogni risultato è un UserRow con azione "Aggiungi" (§3 del contratto). */
-export function UserSearchField({ query, onQueryChange, results, onAdd }: UserSearchFieldProps) {
+export function UserSearchField({ query, onQueryChange, results, onAdd, pendingUserIds }: UserSearchFieldProps) {
   const { t } = useTranslation();
 
   return (
@@ -32,13 +34,23 @@ export function UserSearchField({ query, onQueryChange, results, onAdd }: UserSe
       </View>
       {results.length > 0 ? (
         <ScrollView className="max-h-60" keyboardShouldPersistTaps="handled">
-          {results.map((user) => (
-            <UserRow
-              key={user.id}
-              user={user}
-              action={<Button label={t("friends.add")} onPress={() => onAdd(user)} />}
-            />
-          ))}
+          {results.map((user) => {
+            const isPending = pendingUserIds.has(user.id);
+            return (
+              <UserRow
+                key={user.id}
+                user={user}
+                action={
+                  <Button
+                    label={isPending ? t("friends.requestSent") : t("friends.add")}
+                    variant={isPending ? "ghost" : "primary"}
+                    disabled={isPending}
+                    onPress={() => onAdd(user)}
+                  />
+                }
+              />
+            );
+          })}
         </ScrollView>
       ) : null}
     </View>

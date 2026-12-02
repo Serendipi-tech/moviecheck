@@ -24,6 +24,20 @@ export const PENDING_FRIEND_REQUESTS = gql`
   }
 `;
 
+export const SENT_FRIEND_REQUESTS = gql`
+  query SentFriendRequests {
+    sentFriendRequests {
+      id
+      status
+      addressee {
+        id
+        username
+        displayName
+      }
+    }
+  }
+`;
+
 export const SEARCH_USERS = gql`
   query SearchUsers($query: String!) {
     searchUsers(query: $query) {

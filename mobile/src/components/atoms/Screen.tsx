@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { Text } from "react-native";
+import { Image, Text, View } from "react-native";
 import { SafeAreaView, type Edge } from "react-native-safe-area-context";
 
 type ScreenProps = {
@@ -20,7 +20,11 @@ export function Screen({ children, title, edges = ["top"] }: ScreenProps) {
   return (
     <SafeAreaView edges={edges} className="flex-1 bg-background">
       {title ? (
-        <Text className="px-screen pb-4 pt-2 text-screen font-bold text-text">{title}</Text>
+        <View className="flex-row items-center gap-2 px-screen pb-4 pt-2">
+          {/* icon.png ha lo sfondo #0B0B10 pieno, identico a bg-background: niente bordo visibile */}
+          <Image source={require("../../../assets/icon.png")} style={{ width: 28, height: 28, borderRadius: 7 }} />
+          <Text className="text-screen font-bold text-text">{title}</Text>
+        </View>
       ) : null}
       {children}
     </SafeAreaView>

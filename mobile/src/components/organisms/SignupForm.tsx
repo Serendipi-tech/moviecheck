@@ -36,7 +36,7 @@ export function SignupForm({ onSubmit, onNavigateToLogin }: SignupFormProps) {
   return (
     <View className="flex-1 gap-4 bg-background p-6">
       <View className="items-center gap-2 pb-1">
-        <Logo size={56} />
+        <Logo width={140} />
         <Text className="text-screen font-bold text-text">{t("auth.signup.title")}</Text>
       </View>
       <FormField label={t("auth.signup.nameLabel")} value={displayName} onChangeText={setDisplayName} />

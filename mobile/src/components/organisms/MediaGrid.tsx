@@ -51,6 +51,12 @@ export function MediaGrid({
   return (
     <FlatList
       data={items}
+      // renderItem calcola isLastOdd da items.length, un valore esterno al
+      // singolo elemento: senza extraData, FlatList non ri-renderizza le celle
+      // già viste quando cambia solo la lunghezza totale (es. dopo "Carica
+      // altri") — la card prima "ultima dispari" resta larga la metà anche
+      // quando non lo è più, da lì le celle sovrapposte scorrendo indietro.
+      extraData={items.length}
       keyExtractor={(item) => `${item.mediaType}-${item.tmdbId}`}
       numColumns={2}
       contentContainerStyle={{ gap: 12, paddingHorizontal: 16, paddingBottom: 16 }}

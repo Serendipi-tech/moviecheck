@@ -164,6 +164,8 @@
     "addPlaceholder": "Nome utente da invitare",
     "add": "Invita",
     "remove": "Rimuovi",
-    "sharedBy": "Condivisa da @{{username}}"
+    "sharedBy": "Condivisa da @{{username}}",
+    "addFromFriends": "Invita dagli amici",
+    "addFromFriendsEmpty": "Non hai ancora amici da invitare: cercali nella scheda Amici."
   }
 }

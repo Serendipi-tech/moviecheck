@@ -8,6 +8,7 @@ import { TextField } from "../atoms/TextField";
 import { UserRow } from "../molecules/UserRow";
 import { MediaGrid } from "./MediaGrid";
 import { AddMediaToListSheet } from "./AddMediaToListSheet";
+import { AddListMemberSheet } from "../molecules/AddListMemberSheet";
 import { useListMedia } from "../../utils/hooks/useListMedia";
 import { useLists } from "../../utils/hooks/useLists";
 import { useListMembers } from "../../utils/hooks/useListMembers";
@@ -30,6 +31,7 @@ export function ListDetailScreen({ listId, onSelectMedia }: ListDetailScreenProp
   const [removeMode, setRemoveMode] = useState(false);
   const [newMemberUsername, setNewMemberUsername] = useState("");
   const [isAddMediaOpen, setIsAddMediaOpen] = useState(false);
+  const [isAddFriendOpen, setIsAddFriendOpen] = useState(false);
 
   // In modalità rimozione il tocco su una card togliere il titolo dalla lista
   // invece di navigare al dettaglio: evita di aggiungere un pulsante per card
@@ -71,7 +73,15 @@ export function ListDetailScreen({ listId, onSelectMedia }: ListDetailScreenProp
       </View>
       {isOwner && (
         <View className="gap-2 px-screen pb-4">
-          <Text className="text-card font-semibold text-text">{t("listMembers.title")}</Text>
+          <View className="flex-row items-center justify-between">
+            <Text className="text-card font-semibold text-text">{t("listMembers.title")}</Text>
+            <Button
+              icon="person-add-outline"
+              variant="ghost"
+              accessibilityLabel={t("listMembers.addFromFriends")}
+              onPress={() => setIsAddFriendOpen(true)}
+            />
+          </View>
           <View className="flex-row gap-2">
             <View className="flex-1">
               <TextField
@@ -112,6 +122,7 @@ export function ListDetailScreen({ listId, onSelectMedia }: ListDetailScreenProp
       />
 
       <AddMediaToListSheet visible={isAddMediaOpen} onClose={() => setIsAddMediaOpen(false)} listId={listId} />
+      <AddListMemberSheet visible={isAddFriendOpen} onClose={() => setIsAddFriendOpen(false)} listId={listId} />
     </Screen>
   );
 }

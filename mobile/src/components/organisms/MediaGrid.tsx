@@ -1,7 +1,8 @@
-import { ActivityIndicator, FlatList, Text, View } from "react-native";
+import { FlatList, Text, View } from "react-native";
+import { useTranslation } from "react-i18next";
 import { MediaCard } from "../molecules/MediaCard";
 import { LoadingIndicator } from "../atoms/LoadingIndicator";
-import { colors } from "../../theme/colors";
+import { Button } from "../atoms/Button";
 import type { MediaSummary, MediaType } from "../../types/domain";
 
 type MediaGridProps = {
@@ -13,13 +14,18 @@ type MediaGridProps = {
   /** Il valore attuale lo decide MediaCard (legge la cache live, non `item`, che è una fotografia). */
   onToggleWatched: (tmdbId: number, mediaType: MediaType, nextWatched: boolean) => void;
   /** Solo Scopri pagina (i dati TMDB sono molti di più dei 20 di una pagina): Preferiti e Liste no. */
-  onEndReached?: () => void;
+  onLoadMore?: () => void;
+  hasMore?: boolean;
   loadingMore?: boolean;
 };
 
 /**
  * Griglia a 2 colonne condivisa da Scopri, Preferiti e Lista: evita di
  * riscrivere la stessa FlatList tre volte.
+ *
+ * Caricamento successivo dietro un bottone esplicito, non onEndReached: dentro
+ * una FlatList virtualizzata lo scroll automatico non scattava sempre in modo
+ * affidabile. Un tocco esplicito funziona sempre, a costo di un gesto in più.
  */
 export function MediaGrid({
   items,
@@ -28,9 +34,12 @@ export function MediaGrid({
   onSelectMedia,
   onToggleFavorite,
   onToggleWatched,
-  onEndReached,
+  onLoadMore,
+  hasMore = false,
   loadingMore = false,
 }: MediaGridProps) {
+  const { t } = useTranslation();
+
   if (loading) {
     return (
       <View className="flex-1 items-center justify-center">
@@ -47,10 +56,16 @@ export function MediaGrid({
       contentContainerStyle={{ gap: 12, paddingHorizontal: 16, paddingBottom: 16 }}
       columnWrapperStyle={{ gap: 12 }}
       ListEmptyComponent={<Text className="text-body text-muted">{emptyLabel}</Text>}
-      onEndReached={onEndReached}
-      onEndReachedThreshold={0.5}
       ListFooterComponent={
-        loadingMore ? <ActivityIndicator style={{ paddingVertical: 16 }} color={colors.primary} /> : undefined
+        loadingMore ? (
+          <View style={{ paddingVertical: 16 }}>
+            <LoadingIndicator />
+          </View>
+        ) : hasMore && onLoadMore ? (
+          <View style={{ paddingTop: 4 }}>
+            <Button label={t("discover.loadMore")} variant="ghost" onPress={onLoadMore} />
+          </View>
+        ) : undefined
       }
       renderItem={({ item, index }) => {
         // Riga finale con una sola card: senza questo si allarga a tutta larghezza

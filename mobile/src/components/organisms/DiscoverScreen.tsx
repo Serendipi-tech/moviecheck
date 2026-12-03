@@ -104,11 +104,20 @@ export function DiscoverScreen({ onSelectMedia }: DiscoverScreenProps) {
   };
 
   const handleApplySavedFilter = (savedFilter: SavedFilter) => {
+    // originCountry (singolo) → originCountries (lista): un filtro salvato prima di
+    // questo cambio ha ancora la forma vecchia. Senza normalizzare qui, originCountries
+    // resterebbe undefined e useActiveFilterChips va in crash al primo .length.
     const { mediaType, ...restFilters } = savedFilter.params as unknown as DiscoverFilters & {
       mediaType: MediaType;
+      originCountry?: string | null;
     };
+    const originCountries = Array.isArray(restFilters.originCountries)
+      ? restFilters.originCountries
+      : restFilters.originCountry
+        ? [restFilters.originCountry]
+        : [];
     setSelectedType(mediaType);
-    setFilters(restFilters);
+    setFilters({ ...restFilters, originCountries });
   };
 
   return (
@@ -165,7 +174,8 @@ export function DiscoverScreen({ onSelectMedia }: DiscoverScreenProps) {
         onSelectMedia={onSelectMedia}
         onToggleFavorite={toggleFavorite}
         onToggleWatched={(tmdbId, mediaType, nextWatched) => setWatched(tmdbId, mediaType, nextWatched)}
-        onEndReached={isSearching ? search.loadMore : discover.loadMore}
+        onLoadMore={isSearching ? search.loadMore : discover.loadMore}
+        hasMore={isSearching ? search.hasMore : discover.hasMore}
         loadingMore={isSearching ? search.loadingMore : discover.loadingMore}
       />
     </Screen>

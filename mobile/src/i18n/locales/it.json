@@ -44,7 +44,8 @@
     "title": "Scopri",
     "empty": "Nessun risultato.",
     "typeMovies": "Film",
-    "typeSeries": "Serie"
+    "typeSeries": "Serie",
+    "loadMore": "Carica altri"
   },
   "favorites": {
     "title": "Preferiti",

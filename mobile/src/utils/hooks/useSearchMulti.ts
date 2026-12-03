@@ -1,10 +1,11 @@
 import { useEffect, useRef, useState } from "react";
-import { useQuery } from "@apollo/client/react";
+import { useApolloClient, useQuery } from "@apollo/client/react";
 import { SEARCH_MULTI } from "../../gql_crud/discover/queries";
 import type { MediaSummary } from "../../types/domain";
 
 // Stesso limite di useDiscover: TMDB restituisce 20 risultati a pagina su /search/multi.
 export function useSearchMulti(query: string) {
+  const client = useApolloClient();
   const trimmedQuery = query.trim();
   const [page, setPage] = useState(1);
   const [results, setResults] = useState<MediaSummary[]>([]);
@@ -16,7 +17,7 @@ export function useSearchMulti(query: string) {
   const loadingMoreRef = useRef(false);
   const previousQueryRef = useRef(trimmedQuery);
 
-  const { data, loading, error, fetchMore } = useQuery<{ searchMulti: MediaSummary[] }>(SEARCH_MULTI, {
+  const { data, loading, error } = useQuery<{ searchMulti: MediaSummary[] }>(SEARCH_MULTI, {
     variables: { query: trimmedQuery, page: 1 },
     skip: trimmedQuery.length === 0,
   });
@@ -35,17 +36,22 @@ export function useSearchMulti(query: string) {
 
   const hasMore = results.length > 0 && !exhausted;
 
+  // Query diretta via client.query, non fetchMore: vedi useDiscover per il motivo
+  // (fetchMore scrive il risultato nella cache secondo regole di merge difficili
+  // da verificare dal di fuori; qui il dato torna e basta, lo accodiamo noi).
   const loadMore = async () => {
     if (loading || loadingMoreRef.current || !hasMore) return;
     const nextPage = page + 1;
     loadingMoreRef.current = true;
     setLoadingMore(true);
     try {
-      const more = await fetchMore({ variables: { query: trimmedQuery, page: nextPage } });
-      const newItems = more.data?.searchMulti ?? [];
+      const response = await client.query<{ searchMulti: MediaSummary[] }>({
+        query: SEARCH_MULTI,
+        variables: { query: trimmedQuery, page: nextPage },
+        fetchPolicy: "network-only",
+      });
+      const newItems = response.data?.searchMulti ?? [];
       if (newItems.length > 0) {
-        // Stesso motivo di useDiscover: TMDB può ripetere un titolo su pagine adiacenti,
-        // e una chiave duplicata nella FlatList dà card sovrapposte e scroll bloccato.
         setResults((current) => {
           const seen = new Set(current.map((item) => `${item.mediaType}-${item.tmdbId}`));
           const deduped = newItems.filter((item) => !seen.has(`${item.mediaType}-${item.tmdbId}`));

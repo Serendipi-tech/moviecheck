@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { Text, View } from "react-native";
 import Slider from "@react-native-community/slider";
 import { useTranslation } from "react-i18next";
@@ -60,6 +61,9 @@ export function FilterPanelAdvancedSection({
   const { t } = useTranslation();
   const { countries } = useCountries();
   const { languages } = useLanguages();
+  // Come in RangeField: senza questo l'etichetta restava ferma al valore già
+  // applicato finché non si rilasciava il dito, non durante lo scorrimento.
+  const [liveVoteMin, setLiveVoteMin] = useState<number | null>(null);
 
   // La lingua resta un valore singolo: l'ultimo scelto diventa l'unico (TMDB con_original_language
   // accetta un solo codice, a differenza di with_origin_country che ne accetta più d'uno in OR).
@@ -88,14 +92,18 @@ export function FilterPanelAdvancedSection({
       <View className="gap-1">
         <View className="flex-row items-center justify-between">
           <Text className="text-body font-medium text-muted">{t("filters.voteMin")}</Text>
-          <Text className="text-body text-text">{voteMin ?? VOTE_MIN_BOUNDS.min}</Text>
+          <Text className="text-body text-text">{liveVoteMin ?? voteMin ?? VOTE_MIN_BOUNDS.min}</Text>
         </View>
         <Slider
           minimumValue={VOTE_MIN_BOUNDS.min}
           maximumValue={VOTE_MIN_BOUNDS.max}
           step={1}
           value={voteMin ?? VOTE_MIN_BOUNDS.min}
-          onSlidingComplete={(score) => onChangeVoteMin(score === VOTE_MIN_BOUNDS.min ? null : score)}
+          onValueChange={setLiveVoteMin}
+          onSlidingComplete={(score) => {
+            setLiveVoteMin(null);
+            onChangeVoteMin(score === VOTE_MIN_BOUNDS.min ? null : score);
+          }}
           minimumTrackTintColor={colors.primary}
           maximumTrackTintColor={colors.border}
           thumbTintColor={colors.primary}

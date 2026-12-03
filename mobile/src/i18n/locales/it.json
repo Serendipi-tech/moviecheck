@@ -92,6 +92,7 @@
     "markNotWatched": "Segna come non visto",
     "watched": "Visto",
     "yourRating": "Il tuo voto",
+    "clearRating": "Annulla voto",
     "tmdbRating": "Voto TMDB",
     "seasonsProgress": "{{watched}} di {{total}} stagioni",
     "seasonsWatched_one": "{{count}} stagione vista",

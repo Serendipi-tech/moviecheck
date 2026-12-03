@@ -41,3 +41,23 @@ builder.mutationField("upsertRating", (t) =>
     },
   }),
 );
+
+/** Annulla un voto dato per errore: non tocca "visto" (resta una scelta separata, l'occhio in card). */
+builder.mutationField("deleteRating", (t) =>
+  t.field({
+    type: MediaSummaryType,
+    args: {
+      tmdbId: t.arg.int({ required: true }),
+      mediaType: t.arg({ type: MediaTypeEnum, required: true }),
+    },
+    resolve: async (_root, args, ctx) => {
+      if (!ctx.user) throw new Error("Autenticazione richiesta");
+
+      await prisma.rating.deleteMany({
+        where: { userId: ctx.user.id, tmdbId: args.tmdbId, mediaType: args.mediaType },
+      });
+
+      return buildMediaSummary(args.tmdbId, args.mediaType, ctx.user.id);
+    },
+  }),
+);

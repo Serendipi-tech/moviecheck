@@ -48,10 +48,13 @@ export function MediaDetailScreen({ tmdbId, mediaType }: MediaDetailScreenProps)
   const { media, loading } = useMediaDetails(tmdbId, mediaType);
   const { toggleFavorite } = useFavorites();
   const { setWatched, setSeasonsWatched } = useWatched();
-  const { rate } = useRatings();
+  const { rate, removeRating } = useRatings();
   // La trama lunga parte chiusa a 4 righe: un tocco la espande, come richiesto dall'utente.
   const [overviewExpanded, setOverviewExpanded] = useState(false);
   const [isAddToListOpen, setIsAddToListOpen] = useState(false);
+  // Come in RangeField/voteMin: senza questo l'etichetta restava ferma al voto già
+  // dato finché non si rilasciava il dito, non durante lo scorrimento.
+  const [liveRating, setLiveRating] = useState<number | null>(null);
 
   // Il back flottante serve anche negli stati di caricamento/errore: senza, lo schermo è un vicolo cieco.
   const backButtonStyle = { top: insets.top + 12, left: 16 };
@@ -197,14 +200,27 @@ export function MediaDetailScreen({ tmdbId, mediaType }: MediaDetailScreenProps)
           <View className="gap-1">
             <View className="flex-row items-center justify-between">
               <Text className="text-caption font-medium text-muted">{t("mediaDetail.yourRating")}</Text>
-              <Text className="text-body text-text">{media.myRating ?? "–"}</Text>
+              <View className="flex-row items-center gap-2">
+                <Text className="text-body text-text">{liveRating ?? media.myRating ?? "–"}</Text>
+                {media.myRating !== null ? (
+                  <Button
+                    label={t("mediaDetail.clearRating")}
+                    variant="ghost"
+                    onPress={() => removeRating(tmdbId, mediaType)}
+                  />
+                ) : null}
+              </View>
             </View>
             <Slider
               minimumValue={1}
               maximumValue={10}
               step={1}
               value={media.myRating ?? 1}
-              onSlidingComplete={(score) => rate(tmdbId, mediaType, score)}
+              onValueChange={setLiveRating}
+              onSlidingComplete={(score) => {
+                setLiveRating(null);
+                rate(tmdbId, mediaType, score);
+              }}
               minimumTrackTintColor={colors.primary}
               maximumTrackTintColor={colors.surfaceAlt}
               thumbTintColor={colors.primary}

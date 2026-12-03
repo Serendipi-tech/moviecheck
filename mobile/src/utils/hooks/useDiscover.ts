@@ -51,7 +51,15 @@ export function useDiscover(params: DiscoverVariables) {
       const more = await fetchMore({ variables: { ...params, page: nextPage } });
       const newItems = more.data?.discoverMedia ?? [];
       if (newItems.length > 0) {
-        setResults((current) => [...current, ...newItems]);
+        // TMDB può restituire lo stesso titolo su pagine adiacenti (il ranking per
+        // popolarità si sposta fra una richiesta e l'altra): senza togliere i doppioni,
+        // keyExtractor nella FlatList si ritrova due item con la stessa chiave — sintomo
+        // esatto di card sovrapposte e scroll bloccato, non dati davvero persi.
+        setResults((current) => {
+          const seen = new Set(current.map((item) => `${item.mediaType}-${item.tmdbId}`));
+          const deduped = newItems.filter((item) => !seen.has(`${item.mediaType}-${item.tmdbId}`));
+          return [...current, ...deduped];
+        });
         setPage(nextPage);
       } else {
         setExhausted(true);

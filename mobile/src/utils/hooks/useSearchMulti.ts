@@ -44,7 +44,13 @@ export function useSearchMulti(query: string) {
       const more = await fetchMore({ variables: { query: trimmedQuery, page: nextPage } });
       const newItems = more.data?.searchMulti ?? [];
       if (newItems.length > 0) {
-        setResults((current) => [...current, ...newItems]);
+        // Stesso motivo di useDiscover: TMDB può ripetere un titolo su pagine adiacenti,
+        // e una chiave duplicata nella FlatList dà card sovrapposte e scroll bloccato.
+        setResults((current) => {
+          const seen = new Set(current.map((item) => `${item.mediaType}-${item.tmdbId}`));
+          const deduped = newItems.filter((item) => !seen.has(`${item.mediaType}-${item.tmdbId}`));
+          return [...current, ...deduped];
+        });
         setPage(nextPage);
       } else {
         setExhausted(true);

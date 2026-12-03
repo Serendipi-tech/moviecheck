@@ -1,5 +1,6 @@
 import { ActivityIndicator, FlatList, Text, View } from "react-native";
 import { MediaCard } from "../molecules/MediaCard";
+import { LoadingIndicator } from "../atoms/LoadingIndicator";
 import { colors } from "../../theme/colors";
 import type { MediaSummary, MediaType } from "../../types/domain";
 
@@ -33,7 +34,7 @@ export function MediaGrid({
   if (loading) {
     return (
       <View className="flex-1 items-center justify-center">
-        <ActivityIndicator color={colors.primary} />
+        <LoadingIndicator />
       </View>
     );
   }

@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { ActivityIndicator, Image, Linking, Pressable, ScrollView, Text, View, type ViewStyle } from "react-native";
+import { Image, Linking, Pressable, ScrollView, Text, View, type ViewStyle } from "react-native";
 import Slider from "@react-native-community/slider";
 import { useTranslation } from "react-i18next";
 import { router } from "expo-router";
@@ -10,6 +10,7 @@ import { PosterImage } from "../atoms/PosterImage";
 import { RatingBadge } from "../atoms/RatingBadge";
 import { Icon } from "../atoms/Icon";
 import { Screen } from "../atoms/Screen";
+import { LoadingIndicator } from "../atoms/LoadingIndicator";
 import { GenreList } from "../molecules/GenreList";
 import { SeasonStepper } from "../molecules/SeasonStepper";
 import { CastMemberCard } from "../molecules/CastMemberCard";
@@ -64,7 +65,7 @@ export function MediaDetailScreen({ tmdbId, mediaType }: MediaDetailScreenProps)
       <Screen edges={["bottom"]}>
         <FloatingIconButton name="chevron-back" onPress={() => router.back()} style={backButtonStyle} />
         <View className="flex-1 items-center justify-center">
-          <ActivityIndicator color={colors.primary} />
+          <LoadingIndicator />
         </View>
       </Screen>
     );

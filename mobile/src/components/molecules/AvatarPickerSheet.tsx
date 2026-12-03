@@ -1,8 +1,7 @@
-import { Pressable, Text, View } from "react-native";
-import { BottomSheetScrollView } from "@gorhom/bottom-sheet";
+import { Pressable, ScrollView, Text, View } from "react-native";
+import Animated, { SlideInDown, SlideOutDown } from "react-native-reanimated";
 import { useTranslation } from "react-i18next";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { BottomSheet } from "../atoms/BottomSheet";
 import { Avatar } from "../atoms/Avatar";
 import { Button } from "../atoms/Button";
 import { Icon } from "../atoms/Icon";
@@ -30,26 +29,32 @@ type AvatarPickerSheetProps = {
 };
 
 /**
- * Sheet con i 9 avatar: un tocco sceglie, resta aperta (come le altre sheet a
- * scelta — MultiSelectField, AddListMemberSheet — chiusa solo da "Chiudi" o
- * swipe). Chiudere da dentro il tocco su una riga di contenuto, mentre gorhom
- * sta ancora gestendo quel gesto, lasciava la sheet nello stato da cui non si
- * riapriva più al tocco successivo.
+ * Pagina a tutto schermo, non una BottomSheet: con la sheet (BottomSheetModal di
+ * gorhom) non si riapriva più dopo la prima chiusura, su questo schermo e in
+ * nessun altro modo trovato per risolverlo. Stesso pattern già usato per Filtri
+ * per lo stesso identico motivo — qui niente gesture handler, niente lifecycle
+ * di libreria da cui dipendere, solo un rendering condizionale.
  */
 export function AvatarPickerSheet({ visible, onClose, currentAvatarId, onSelect }: AvatarPickerSheetProps) {
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
 
+  if (!visible) return null;
+
   return (
-    <BottomSheet visible={visible} onClose={onClose}>
-      <View className="flex-1 gap-4 bg-background px-screen pt-2" style={{ paddingBottom: insets.bottom + 16 }}>
-        <View className="flex-row items-center justify-between">
+    <Animated.View
+      entering={SlideInDown.duration(220)}
+      exiting={SlideOutDown.duration(180)}
+      style={{ position: "absolute", top: 0, left: 0, right: 0, bottom: 0, zIndex: 50, backgroundColor: colors.background }}
+    >
+      <View className="flex-1 bg-background" style={{ paddingTop: insets.top }}>
+        <View className="flex-row items-center justify-between px-screen pb-3 pt-2">
           <Text className="text-screen font-bold text-text">{t("profile.chooseAvatar")}</Text>
           <Button label={t("common.close")} variant="ghost" onPress={onClose} />
         </View>
 
-        <BottomSheetScrollView style={{ flex: 1 }}>
-          <View className="flex-row flex-wrap gap-4 pb-2">
+        <ScrollView style={{ flex: 1 }} contentContainerStyle={{ paddingBottom: insets.bottom + 16 }}>
+          <View className="flex-row flex-wrap gap-4 px-screen">
             {AVATAR_IDS.map((avatarId) => {
               const isSelected = currentAvatarId === avatarId;
               return (
@@ -69,8 +74,8 @@ export function AvatarPickerSheet({ visible, onClose, currentAvatarId, onSelect 
               );
             })}
           </View>
-        </BottomSheetScrollView>
+        </ScrollView>
       </View>
-    </BottomSheet>
+    </Animated.View>
   );
 }

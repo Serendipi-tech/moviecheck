@@ -3,6 +3,7 @@
     "movie": "Film",
     "tv": "Serie",
     "loading": "Caricamento…",
+    "slowLoadingHint": "Il server si sta riattivando, può richiedere fino a un minuto… ({{seconds}}s)",
     "retry": "Riprova",
     "error": "Qualcosa è andato storto.",
     "cancel": "Annulla",
@@ -104,7 +105,8 @@
   },
   "profile": {
     "title": "Profilo",
-    "logout": "Esci"
+    "logout": "Esci",
+    "chooseAvatar": "Scegli un avatar"
   },
   "filters": {
     "title": "Filtri",

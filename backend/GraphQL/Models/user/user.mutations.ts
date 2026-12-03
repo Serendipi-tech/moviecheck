@@ -3,7 +3,8 @@ import { Prisma } from "../../../generated/prisma/client";
 import { builder } from "../../Builder";
 import { prisma } from "../../../src/lib/prisma";
 import { signToken } from "../../../src/lib/auth";
-import { AuthPayloadType } from "./user.objects";
+import { AvatarIdEnum } from "../../enum";
+import { AuthPayloadType, UserType } from "./user.objects";
 
 const PASSWORD_SALT_ROUNDS = 10;
 // Pubblico (amici-liste-condivise.md §2): solo minuscole/cifre/underscore, 3-20 caratteri.
@@ -57,6 +58,17 @@ builder.mutationField("login", (t) =>
       const valid = user ? await bcrypt.compare(args.password, user.passwordHash) : false;
       if (!user || !valid) throw new Error("Credenziali non valide");
       return { token: signToken({ id: user.id, email: user.email }), user };
+    },
+  }),
+);
+
+builder.mutationField("setAvatar", (t) =>
+  t.field({
+    type: UserType,
+    args: { avatarId: t.arg({ type: AvatarIdEnum, required: true }) },
+    resolve: async (_root, args, ctx) => {
+      if (!ctx.user) throw new Error("Autenticazione richiesta");
+      return prisma.user.update({ where: { id: ctx.user.id }, data: { avatarId: args.avatarId } });
     },
   }),
 );

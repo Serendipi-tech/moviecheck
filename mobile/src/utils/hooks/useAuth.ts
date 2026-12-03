@@ -1,16 +1,17 @@
 import { useCallback, useEffect, useState } from "react";
 import { useMutation, useQuery } from "@apollo/client/react";
-import { LOGIN, SIGNUP } from "../../gql_crud/user/mutations";
+import { LOGIN, SET_AVATAR, SIGNUP } from "../../gql_crud/user/mutations";
 import { ME } from "../../gql_crud/user/queries";
 import { AUTH_TOKEN_KEY } from "../apolloClient";
 import { deleteToken, getToken, setToken } from "../tokenStorage";
-import type { AuthPayload, User } from "../../types/domain";
+import type { AuthPayload, AvatarId, User } from "../../types/domain";
 
 export function useAuth() {
   const [checkingToken, setCheckingToken] = useState(true);
   const [hasToken, setHasToken] = useState(false);
   const [loginMutation] = useMutation<{ login: AuthPayload }>(LOGIN);
   const [signupMutation] = useMutation<{ signup: AuthPayload }>(SIGNUP);
+  const [setAvatarMutation] = useMutation(SET_AVATAR);
   const { data, refetch } = useQuery<{ me: User }>(ME, { skip: !hasToken });
 
   useEffect(() => {
@@ -43,6 +44,13 @@ export function useAuth() {
     setHasToken(false);
   }, []);
 
+  // User ha un id: la normalizzazione di Apollo aggiorna da sola la cache di "me"
+  // dopo la mutation, senza bisogno di un refetch esplicito.
+  const setAvatar = useCallback(
+    (avatarId: AvatarId) => setAvatarMutation({ variables: { avatarId } }),
+    [setAvatarMutation],
+  );
+
   return {
     isAuthenticated: hasToken,
     isLoading: checkingToken,
@@ -50,5 +58,6 @@ export function useAuth() {
     login,
     signup,
     logout,
+    setAvatar,
   };
 }

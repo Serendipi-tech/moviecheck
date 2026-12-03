@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { Text, View } from "react-native";
+import { Avatar } from "../atoms/Avatar";
 import type { PublicUser } from "../../types/domain";
 
 type UserRowProps = {
@@ -8,15 +9,13 @@ type UserRowProps = {
   action?: ReactNode;
 };
 
-/** Riga persona riusabile: avatar a iniziale (nessuna foto profilo nel modello), username + nome. */
+/** Riga persona riusabile: avatar (uno dei 9 precaricati, o iniziale se non scelto), username + nome. */
 export function UserRow({ user, action }: UserRowProps) {
   const initial = (user.displayName ?? user.username).charAt(0).toUpperCase();
 
   return (
     <View className="flex-row items-center gap-3 py-2">
-      <View className="h-10 w-10 items-center justify-center rounded-full bg-surfaceAlt">
-        <Text className="text-card font-semibold text-text">{initial}</Text>
-      </View>
+      <Avatar avatarId={user.avatarId} fallbackInitial={initial} size={40} />
       <View className="flex-1 gap-0.5">
         <Text className="text-card font-medium text-text" numberOfLines={1}>
           {user.displayName ?? user.username}

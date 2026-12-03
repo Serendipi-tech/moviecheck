@@ -12,11 +12,13 @@ export const MY_LISTS = gql`
         id
         username
         displayName
+        avatarId
       }
       members {
         id
         username
         displayName
+        avatarId
       }
     }
   }

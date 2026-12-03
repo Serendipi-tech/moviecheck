@@ -1,10 +1,23 @@
 export type MediaType = "MOVIE" | "TV";
 
+/** Uno dei 9 avatar precaricati nell'app: mai un upload, solo questi id fissi. */
+export type AvatarId =
+  | "CIAK"
+  | "POPCORN"
+  | "CINEPRESA"
+  | "TESCHIO"
+  | "CORONA"
+  | "ASTRONAUTA"
+  | "ROBOT"
+  | "GATTO_NERO"
+  | "GUFO";
+
 export type User = {
   id: string;
   email: string;
   username: string;
   displayName: string | null;
+  avatarId: AvatarId | null;
 };
 
 /** Un'altra persona (ricerca, amici, membri di una lista): mai l'email (amici-liste-condivise.md §5). */
@@ -12,6 +25,7 @@ export type PublicUser = {
   id: string;
   username: string;
   displayName: string | null;
+  avatarId: AvatarId | null;
 };
 
 export type AuthPayload = {

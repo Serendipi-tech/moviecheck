@@ -11,11 +11,13 @@ export const ADD_LIST_MEMBER = gql`
         id
         username
         displayName
+        avatarId
       }
       members {
         id
         username
         displayName
+        avatarId
       }
     }
   }
@@ -32,11 +34,13 @@ export const REMOVE_LIST_MEMBER = gql`
         id
         username
         displayName
+        avatarId
       }
       members {
         id
         username
         displayName
+        avatarId
       }
     }
   }

@@ -9,6 +9,7 @@ export const SIGNUP = gql`
         email
         username
         displayName
+        avatarId
       }
     }
   }
@@ -22,7 +23,17 @@ export const LOGIN = gql`
         id
         email
         displayName
+        avatarId
       }
+    }
+  }
+`;
+
+export const SET_AVATAR = gql`
+  mutation SetAvatar($avatarId: AvatarId!) {
+    setAvatar(avatarId: $avatarId) {
+      id
+      avatarId
     }
   }
 `;

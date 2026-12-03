@@ -6,6 +6,7 @@ export const MY_FRIENDS = gql`
       id
       username
       displayName
+      avatarId
     }
   }
 `;
@@ -19,6 +20,7 @@ export const PENDING_FRIEND_REQUESTS = gql`
         id
         username
         displayName
+        avatarId
       }
     }
   }
@@ -33,6 +35,7 @@ export const SENT_FRIEND_REQUESTS = gql`
         id
         username
         displayName
+        avatarId
       }
     }
   }
@@ -44,6 +47,7 @@ export const SEARCH_USERS = gql`
       id
       username
       displayName
+      avatarId
     }
   }
 `;

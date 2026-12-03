@@ -1,4 +1,5 @@
 import { builder } from "../../Builder";
+import { AvatarIdEnum } from "../../enum";
 import type { User } from "../../../generated/prisma/client";
 
 export const UserType = builder.prismaObject("User", {
@@ -7,6 +8,7 @@ export const UserType = builder.prismaObject("User", {
     email: t.exposeString("email"),
     username: t.exposeString("username"),
     displayName: t.exposeString("displayName", { nullable: true }),
+    avatarId: t.expose("avatarId", { type: AvatarIdEnum, nullable: true }),
   }),
 });
 
@@ -15,6 +17,7 @@ export const UserType = builder.prismaObject("User", {
  * `me` (ha l'email); PublicUser rappresenta un'altra persona (ricerca, amici,
  * membri di una lista, `addedBy`). Nessun campo privato sul tipo pubblico, così
  * l'errore non è possibile invece che sconsigliato (amici-liste-condivise.md §5).
+ * avatarId invece è pubblico apposta: deve vedersi anche sugli altri (amici, membri).
  */
 export const PublicUserType = builder.prismaObject("User", {
   variant: "PublicUser",
@@ -22,6 +25,7 @@ export const PublicUserType = builder.prismaObject("User", {
     id: t.exposeID("id"),
     username: t.exposeString("username"),
     displayName: t.exposeString("displayName", { nullable: true }),
+    avatarId: t.expose("avatarId", { type: AvatarIdEnum, nullable: true }),
   }),
 });
 

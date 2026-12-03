@@ -164,7 +164,7 @@ export function DiscoverScreen({ onSelectMedia }: DiscoverScreenProps) {
         emptyLabel={isSearching ? t("search.empty") : t("discover.empty")}
         onSelectMedia={onSelectMedia}
         onToggleFavorite={toggleFavorite}
-        onToggleWatched={(tmdbId, mediaType, currentlyWatched) => setWatched(tmdbId, mediaType, !currentlyWatched)}
+        onToggleWatched={(tmdbId, mediaType, nextWatched) => setWatched(tmdbId, mediaType, nextWatched)}
         onEndReached={isSearching ? search.loadMore : discover.loadMore}
         loadingMore={isSearching ? search.loadingMore : discover.loadingMore}
       />

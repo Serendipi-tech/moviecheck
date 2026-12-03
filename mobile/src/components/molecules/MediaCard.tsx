@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Image, Pressable, Text, View } from "react-native";
+import { useFragment } from "@apollo/client/react";
 import { useTranslation } from "react-i18next";
 import { PosterImage } from "../atoms/PosterImage";
 import { RatingBadge } from "../atoms/RatingBadge";
@@ -8,6 +9,7 @@ import { Icon } from "../atoms/Icon";
 import { AddToListSheet } from "./AddToListSheet";
 import { colors } from "../../theme/colors";
 import { tmdbImageUrl } from "../../utils/generic_function";
+import { MEDIA_SUMMARY_LIVE_FIELDS } from "../../gql_crud/media/fragments";
 import type { MediaSummary } from "../../types/domain";
 
 // Oltre questa soglia i loghi piattaforma uscirebbero dal bordo della card: il resto va in un "+N".
@@ -21,7 +23,9 @@ type MediaCardProps = {
   media: MediaSummary;
   onPress: () => void;
   onToggleFavorite: () => void;
-  onToggleWatched: () => void;
+  /** Non un toggle: chi chiama non ha modo di sapere il valore attuale (vive nella
+   * cache via useFragment, non nella prop `media`, che è una fotografia d'origine). */
+  onToggleWatched: (nextWatched: boolean) => void;
 };
 
 /**
@@ -33,12 +37,27 @@ export function MediaCard({ media, onPress, onToggleFavorite, onToggleWatched }:
   const mediaTypeLabel = media.mediaType === "MOVIE" ? t("common.movie") : t("common.tv");
   const [isAddToListOpen, setIsAddToListOpen] = useState(false);
 
+  // `media` è la fotografia di quando la pagina è stata caricata (useDiscover/
+  // useSearchMulti la tengono in uno stato locale per la paginazione): un tocco su
+  // preferito/visto da un'altra card con lo stesso titolo, o dal dettaglio, non la
+  // aggiorna da solo. useFragment legge invece dalla cache normalizzata (stesso
+  // tmdbId+mediaType) e si aggiorna ad ogni mutation altrove.
+  const { data: live } = useFragment<
+    Pick<MediaSummary, "tmdbId" | "mediaType" | "isFavorite" | "isWatched" | "myRating">
+  >({
+    fragment: MEDIA_SUMMARY_LIVE_FIELDS,
+    from: { __typename: "MediaSummary", tmdbId: media.tmdbId, mediaType: media.mediaType },
+  });
+  const isFavorite = live?.isFavorite ?? media.isFavorite;
+  const isWatched = live?.isWatched ?? media.isWatched;
+  const myRating = live?.myRating ?? media.myRating;
+
   return (
     <Pressable onPress={onPress} className="flex-1 gap-2 rounded-xl bg-surface p-2 active:opacity-80">
       <View className="relative">
         <PosterImage path={media.posterPath} size="w185" className="w-full rounded-lg" />
         <View className="absolute right-1 top-1">
-          <WatchedMark watched={media.isWatched} />
+          <WatchedMark watched={isWatched} />
         </View>
       </View>
 
@@ -51,14 +70,10 @@ export function MediaCard({ media, onPress, onToggleFavorite, onToggleWatched }:
           <Icon name="add-circle-outline" size={ACTION_ICON_SIZE} color={colors.muted} />
         </Pressable>
         <Pressable onPress={onToggleFavorite} hitSlop={8} className="active:opacity-60">
-          <Icon
-            name={media.isFavorite ? "heart" : "heart-outline"}
-            size={ACTION_ICON_SIZE}
-            color={colors.primary}
-          />
+          <Icon name={isFavorite ? "heart" : "heart-outline"} size={ACTION_ICON_SIZE} color={colors.primary} />
         </Pressable>
-        <Pressable onPress={onToggleWatched} hitSlop={8} className="active:opacity-60">
-          <Icon name={media.isWatched ? "eye" : "eye-outline"} size={ACTION_ICON_SIZE} color={colors.muted} />
+        <Pressable onPress={() => onToggleWatched(!isWatched)} hitSlop={8} className="active:opacity-60">
+          <Icon name={isWatched ? "eye" : "eye-outline"} size={ACTION_ICON_SIZE} color={colors.muted} />
         </Pressable>
       </View>
 
@@ -67,8 +82,8 @@ export function MediaCard({ media, onPress, onToggleFavorite, onToggleWatched }:
           {mediaTypeLabel} · {media.releaseYear ?? t("common.notAvailable")}
           {media.productionCountries.length > 0 ? ` · ${media.productionCountries.join(", ")}` : ""}
         </Text>
-        {media.myRating !== null ? (
-          <RatingBadge score={media.myRating} variant="mine" />
+        {myRating !== null ? (
+          <RatingBadge score={myRating} variant="mine" />
         ) : (
           <RatingBadge score={media.voteAverage} variant="tmdb" />
         )}

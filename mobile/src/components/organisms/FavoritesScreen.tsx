@@ -22,7 +22,7 @@ export function FavoritesScreen({ onSelectMedia }: FavoritesScreenProps) {
         emptyLabel={t("favorites.empty")}
         onSelectMedia={onSelectMedia}
         onToggleFavorite={toggleFavorite}
-        onToggleWatched={(tmdbId, mediaType, currentlyWatched) => setWatched(tmdbId, mediaType, !currentlyWatched)}
+        onToggleWatched={(tmdbId, mediaType, nextWatched) => setWatched(tmdbId, mediaType, nextWatched)}
       />
     </Screen>
   );

@@ -482,6 +482,11 @@ export function buildDiscoverParams(args: DiscoverMediaArgs): Record<string, str
   return {
     with_genres: args.genreIds && args.genreIds.length > 0 ? args.genreIds.join("|") : undefined,
     with_watch_providers: args.watchProviderIds && args.watchProviderIds.length > 0 ? args.watchProviderIds.join("|") : undefined,
+    // Senza, TMDB include anche noleggio/acquisto per quella piattaforma: la card
+    // mostra solo l'abbonamento (detailToAvailability, §3), un titolo disponibile
+    // lì solo a noleggio passava il filtro ma appariva "senza piattaforma".
+    with_watch_monetization_types:
+      args.watchProviderIds && args.watchProviderIds.length > 0 ? "flatrate" : undefined,
     watch_region: "IT",
     with_keywords: args.keywordIds && args.keywordIds.length > 0 ? args.keywordIds.join("|") : undefined,
     "with_runtime.gte": args.runtimeMin ?? undefined,

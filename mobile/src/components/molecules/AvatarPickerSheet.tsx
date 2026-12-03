@@ -29,7 +29,13 @@ type AvatarPickerSheetProps = {
   onSelect: (avatarId: AvatarId) => void;
 };
 
-/** Sheet con i 9 avatar: un tocco sceglie e chiude, non serve un "conferma" a parte. */
+/**
+ * Sheet con i 9 avatar: un tocco sceglie, resta aperta (come le altre sheet a
+ * scelta — MultiSelectField, AddListMemberSheet — chiusa solo da "Chiudi" o
+ * swipe). Chiudere da dentro il tocco su una riga di contenuto, mentre gorhom
+ * sta ancora gestendo quel gesto, lasciava la sheet nello stato da cui non si
+ * riapriva più al tocco successivo.
+ */
 export function AvatarPickerSheet({ visible, onClose, currentAvatarId, onSelect }: AvatarPickerSheetProps) {
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
@@ -49,10 +55,7 @@ export function AvatarPickerSheet({ visible, onClose, currentAvatarId, onSelect 
               return (
                 <Pressable
                   key={avatarId}
-                  onPress={() => {
-                    onSelect(avatarId);
-                    onClose();
-                  }}
+                  onPress={() => onSelect(avatarId)}
                   className="active:opacity-70"
                   style={isSelected ? { borderWidth: 2, borderColor: colors.primary, borderRadius: 32 } : undefined}
                 >

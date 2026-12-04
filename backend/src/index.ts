@@ -14,8 +14,12 @@ async function main() {
 
   app.use(cors(frontendUrls.length > 0 ? { origin: frontendUrls } : undefined));
 
+  // RENDER_GIT_COMMIT è iniettata automaticamente da Render: serve a verificare
+  // da fuori quale commit stia davvero servendo le richieste, senza fidarsi
+  // della dashboard (vista un'incoerenza reale: commit segnato online ma
+  // campo aggiunto prima ancora rifiutato dalla validazione GraphQL).
   app.get("/health", (_req, res) => {
-    res.json({ ok: true });
+    res.json({ ok: true, commit: process.env.RENDER_GIT_COMMIT ?? null });
   });
 
   const apolloServer = new ApolloServer<GraphQLContext>({ schema });

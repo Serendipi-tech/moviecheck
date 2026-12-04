@@ -3,7 +3,7 @@ import { LIST_MEDIA } from "../../gql_crud/list/queries";
 import type { MediaSummary } from "../../types/domain";
 
 export function useListMedia(listId: string) {
-  const { data, loading, error } = useQuery<{ listMedia: MediaSummary[] }>(LIST_MEDIA, {
+  const { data, loading, error, refetch } = useQuery<{ listMedia: MediaSummary[] }>(LIST_MEDIA, {
     variables: { listId },
     skip: !listId,
   });
@@ -12,5 +12,6 @@ export function useListMedia(listId: string) {
     items: data?.listMedia ?? [],
     loading,
     error,
+    refetch,
   };
 }

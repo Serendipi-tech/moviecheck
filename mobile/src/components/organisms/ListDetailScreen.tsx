@@ -23,7 +23,7 @@ type ListDetailScreenProps = {
 
 export function ListDetailScreen({ listId, onSelectMedia }: ListDetailScreenProps) {
   const { t } = useTranslation();
-  const { items, loading, error } = useListMedia(listId);
+  const { items, loading, error, refetch } = useListMedia(listId);
   const { removeItemFromList } = useLists();
   const { isOwner, members, addMember, removeMember } = useListMembers(listId);
   const { toggleFavorite } = useFavorites();
@@ -119,6 +119,7 @@ export function ListDetailScreen({ listId, onSelectMedia }: ListDetailScreenProp
         onSelectMedia={handleSelectMedia}
         onToggleFavorite={toggleFavorite}
         onToggleWatched={(tmdbId, mediaType, nextWatched) => setWatched(tmdbId, mediaType, nextWatched)}
+        onRefresh={refetch}
       />
 
       <AddMediaToListSheet visible={isAddMediaOpen} onClose={() => setIsAddMediaOpen(false)} listId={listId} />

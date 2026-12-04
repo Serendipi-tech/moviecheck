@@ -11,7 +11,7 @@ type FavoritesScreenProps = {
 
 export function FavoritesScreen({ onSelectMedia }: FavoritesScreenProps) {
   const { t } = useTranslation();
-  const { favorites, loading, toggleFavorite } = useFavorites();
+  const { favorites, loading, toggleFavorite, refetch } = useFavorites();
   const { setWatched } = useWatched();
 
   return (
@@ -23,6 +23,7 @@ export function FavoritesScreen({ onSelectMedia }: FavoritesScreenProps) {
         onSelectMedia={onSelectMedia}
         onToggleFavorite={toggleFavorite}
         onToggleWatched={(tmdbId, mediaType, nextWatched) => setWatched(tmdbId, mediaType, nextWatched)}
+        onRefresh={refetch}
       />
     </Screen>
   );

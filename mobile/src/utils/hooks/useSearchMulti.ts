@@ -17,7 +17,7 @@ export function useSearchMulti(query: string) {
   const loadingMoreRef = useRef(false);
   const previousQueryRef = useRef(trimmedQuery);
 
-  const { data, loading, error } = useQuery<{ searchMulti: MediaSummary[] }>(SEARCH_MULTI, {
+  const { data, loading, error, refetch } = useQuery<{ searchMulti: MediaSummary[] }>(SEARCH_MULTI, {
     variables: { query: trimmedQuery, page: 1 },
     skip: trimmedQuery.length === 0,
   });
@@ -67,12 +67,19 @@ export function useSearchMulti(query: string) {
     }
   };
 
+  const refresh = async () => {
+    setPage(1);
+    setExhausted(false);
+    await refetch();
+  };
+
   return {
     results,
     loading: loading && page === 1,
     loadingMore,
     hasMore,
     loadMore,
+    refresh,
     error,
   };
 }

@@ -4,7 +4,7 @@ import { FAVORITE_MEDIA } from "../../gql_crud/favorite/queries";
 import type { MediaSummary, MediaType } from "../../types/domain";
 
 export function useFavorites() {
-  const { data, loading, error } = useQuery<{ favoriteMedia: MediaSummary[] }>(FAVORITE_MEDIA);
+  const { data, loading, error, refetch } = useQuery<{ favoriteMedia: MediaSummary[] }>(FAVORITE_MEDIA);
 
   // Il campo isFavorite si aggiorna da solo ovunque grazie alla normalizzazione
   // Apollo; va invece rifatta la query dell'elenco, perché cambia chi ne fa parte.
@@ -20,5 +20,6 @@ export function useFavorites() {
     loading,
     error,
     toggleFavorite,
+    refetch,
   };
 }

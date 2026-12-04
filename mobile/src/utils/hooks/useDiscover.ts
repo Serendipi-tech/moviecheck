@@ -25,7 +25,7 @@ export function useDiscover(params: DiscoverVariables) {
   const variablesKey = JSON.stringify(params);
   const previousKeyRef = useRef(variablesKey);
 
-  const { data, loading, error } = useQuery<{ discoverMedia: MediaSummary[] }>(DISCOVER_MEDIA, {
+  const { data, loading, error, refetch } = useQuery<{ discoverMedia: MediaSummary[] }>(DISCOVER_MEDIA, {
     variables: { ...params, page: 1 },
   });
 
@@ -79,12 +79,21 @@ export function useDiscover(params: DiscoverVariables) {
     }
   };
 
+  // Pull-to-refresh: si riparte da pagina 1 come per un filtro cambiato, poi si
+  // rifà davvero la chiamata (altrimenti Apollo potrebbe rispondere dalla cache).
+  const refresh = async () => {
+    setPage(1);
+    setExhausted(false);
+    await refetch();
+  };
+
   return {
     results,
     loading: loading && page === 1,
     loadingMore,
     hasMore,
     loadMore,
+    refresh,
     error,
   };
 }

@@ -1,4 +1,5 @@
-import { FlatList, Text, View } from "react-native";
+import { useState } from "react";
+import { FlatList, RefreshControl, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 import { MediaCard } from "../molecules/MediaCard";
 import { LoadingIndicator } from "../atoms/LoadingIndicator";
@@ -9,6 +10,7 @@ import {
   GRID_ROW_GAP,
   useMediaCardMetrics,
 } from "../../utils/hooks/useMediaCardMetrics";
+import { colors } from "../../theme/colors";
 import type { MediaSummary, MediaType } from "../../types/domain";
 
 type MediaGridProps = {
@@ -23,6 +25,8 @@ type MediaGridProps = {
   onLoadMore?: () => void;
   hasMore?: boolean;
   loadingMore?: boolean;
+  /** Swipe dall'alto per ricaricare: assente solo se la schermata non ha nulla da aggiornare. */
+  onRefresh?: () => Promise<unknown>;
 };
 
 /**
@@ -46,9 +50,21 @@ export function MediaGrid({
   onLoadMore,
   hasMore = false,
   loadingMore = false,
+  onRefresh,
 }: MediaGridProps) {
   const { t } = useTranslation();
   const { cardWidth, rowHeight } = useMediaCardMetrics();
+  const [refreshing, setRefreshing] = useState(false);
+
+  const handleRefresh = async () => {
+    if (!onRefresh) return;
+    setRefreshing(true);
+    try {
+      await onRefresh();
+    } finally {
+      setRefreshing(false);
+    }
+  };
 
   if (loading) {
     return (
@@ -71,6 +87,11 @@ export function MediaGrid({
       // contenitore: così rientra nell'altezza della cella e getItemLayout resta vero.
       columnWrapperStyle={{ gap: GRID_COLUMN_GAP, marginBottom: GRID_ROW_GAP }}
       ListEmptyComponent={<Text className="text-body text-muted">{emptyLabel}</Text>}
+      refreshControl={
+        onRefresh ? (
+          <RefreshControl refreshing={refreshing} onRefresh={handleRefresh} tintColor={colors.primary} />
+        ) : undefined
+      }
       ListFooterComponent={
         loadingMore ? (
           <View style={{ paddingVertical: 16 }}>

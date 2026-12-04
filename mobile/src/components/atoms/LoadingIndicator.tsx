@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { ActivityIndicator, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
+import { Logo } from "./Logo";
 import { colors } from "../../theme/colors";
 
 // Sotto questa soglia è un caricamento normale: aspettare in silenzio va bene.
@@ -26,7 +27,8 @@ export function LoadingIndicator({ size = "small" }: LoadingIndicatorProps) {
   }, []);
 
   return (
-    <View className="items-center gap-3">
+    <View className="items-center gap-4">
+      <Logo width={220} />
       <ActivityIndicator size={size} color={colors.primary} />
       {elapsedSeconds >= SLOW_HINT_DELAY_SECONDS ? (
         <Text className="text-center text-caption text-muted">

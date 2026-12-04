@@ -7,6 +7,10 @@ import { useWatchProviders } from "../../utils/hooks/useWatchProviders";
 import { tmdbImageUrl } from "../../utils/generic_function";
 import type { DiscoverFilters, MediaType } from "../../types/domain";
 
+// Piattaforme più cercate in Italia: mostrate per prime nella sheet, il resto sotto
+// (stessa richiesta e stesso pattern già usati per lingua/paese in FilterPanelAdvancedSection).
+const COMMON_WATCH_PROVIDER_NAMES = ["Netflix", "Amazon Prime Video", "Disney Plus", "Apple TV", "Now TV", "Paramount Plus"];
+
 type FilterPanelMediaSectionProps = {
   mediaType: MediaType;
   genreIds: number[];
@@ -37,6 +41,12 @@ export function FilterPanelMediaSection({
 
   const parseYear = (text: string) => (text.trim().length === 0 ? null : Number(text));
 
+  // Gli id delle piattaforme comuni si derivano dal catalogo scaricato, non sono fissi:
+  // un id TMDB sbagliato a mano non si scoprirebbe finché qualcuno non lo nota mancante.
+  const commonWatchProviderIds = COMMON_WATCH_PROVIDER_NAMES.map(
+    (name) => watchProviders.find((provider) => provider.name === name)?.id,
+  ).filter((id): id is number => id !== undefined);
+
   return (
     <View className="gap-4">
       <MultiSelectField
@@ -59,6 +69,7 @@ export function FilterPanelMediaSection({
         }))}
         selected={watchProviderIds}
         onChange={(selected) => onChangeWatchProviderIds(selected as number[])}
+        commonIds={commonWatchProviderIds}
       />
 
       <View className="flex-row gap-2">

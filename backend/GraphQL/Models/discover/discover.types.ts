@@ -24,6 +24,8 @@ export type MediaSummaryShape = {
   watchProviders: WatchProviderShape[];
   /** codici ISO 3166-1, da origin_country — mai production_countries (contratto §3) */
   productionCountries: string[];
+  /** In quante liste mie (possedute o condivise con me) compare questo titolo. */
+  listCount: number;
 };
 
 export type CastMemberShape = {

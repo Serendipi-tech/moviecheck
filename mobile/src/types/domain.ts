@@ -18,6 +18,8 @@ export type User = {
   username: string;
   displayName: string | null;
   avatarId: AvatarId | null;
+  /** Id TMDB: precompila il filtro piattaforma in Scopri, non lo vincola. */
+  preferredWatchProviderIds: number[];
 };
 
 /** Un'altra persona (ricerca, amici, membri di una lista): mai l'email (amici-liste-condivise.md §5). */
@@ -59,6 +61,8 @@ export type MediaSummary = MediaRef & {
   watchProviders: WatchProviderShape[];
   /** codici ISO 3166-1, da origin_country — mai production_countries (contratto-filtri-icone.md §3) */
   productionCountries: string[];
+  /** In quante liste mie (possedute o condivise con me) compare questo titolo. */
+  listCount: number;
 };
 
 export type CastMember = {

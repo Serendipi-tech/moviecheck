@@ -75,6 +75,7 @@ export const MEDIA_DETAILS = gql`
         logoPath
       }
       productionCountries
+      listCount
       backdropPath
       runtimeMinutes
       totalSeasons

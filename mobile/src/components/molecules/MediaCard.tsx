@@ -4,7 +4,6 @@ import { useFragment } from "@apollo/client/react";
 import { useTranslation } from "react-i18next";
 import { PosterImage } from "../atoms/PosterImage";
 import { RatingBadge } from "../atoms/RatingBadge";
-import { WatchedMark } from "../atoms/WatchedMark";
 import { Icon } from "../atoms/Icon";
 import { AddToListSheet } from "./AddToListSheet";
 import { colors } from "../../theme/colors";
@@ -64,20 +63,20 @@ export function MediaCard({ media, onPress, onToggleFavorite, onToggleWatched }:
       style={{ height: cardHeight }}
       className="gap-2 overflow-hidden rounded-xl bg-surface p-2 active:opacity-80"
     >
-      <View className="relative">
-        <PosterImage path={media.posterPath} size="w185" height={posterHeight} className="rounded-lg" />
-        <View className="absolute right-1 top-1">
-          <WatchedMark watched={isWatched} />
-        </View>
-      </View>
+      <PosterImage path={media.posterPath} size="w185" height={posterHeight} className="rounded-lg" />
 
       <Text className="text-card font-semibold text-text" numberOfLines={1}>
         {media.title}
       </Text>
 
       <View className="flex-row items-center gap-3">
-        <Pressable onPress={() => setIsAddToListOpen(true)} hitSlop={8} className="active:opacity-60">
+        <Pressable
+          onPress={() => setIsAddToListOpen(true)}
+          hitSlop={8}
+          className="flex-row items-center gap-1 active:opacity-60"
+        >
           <Icon name="add-circle-outline" size={ACTION_ICON_SIZE} color={colors.muted} />
+          {media.listCount > 0 ? <Text className="text-caption text-muted">{media.listCount}</Text> : null}
         </Pressable>
         <Pressable onPress={onToggleFavorite} hitSlop={8} className="active:opacity-60">
           <Icon name={isFavorite ? "heart" : "heart-outline"} size={ACTION_ICON_SIZE} color={colors.primary} />

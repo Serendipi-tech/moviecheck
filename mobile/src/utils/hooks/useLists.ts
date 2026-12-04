@@ -11,10 +11,18 @@ import type { ListSummary, MediaType } from "../../types/domain";
 export function useLists() {
   const { data, loading, error } = useQuery<{ myLists: ListSummary[] }>(MY_LISTS);
   const refetchQueries = [{ query: MY_LISTS }];
-  // Aggiungere/togliere un titolo cambia anche itemCount (MY_LISTS) E il contenuto
-  // mostrato da una ListDetailScreen già aperta sulla stessa lista (LIST_MEDIA):
-  // senza il nome "ListMedia", quella schermata restava con la lista vecchia.
-  const itemRefetchQueries = [...refetchQueries, "ListMedia"];
+  // Aggiungere/togliere un titolo cambia anche itemCount (MY_LISTS), il contenuto
+  // mostrato da una ListDetailScreen già aperta sulla stessa lista (LIST_MEDIA), e
+  // listCount sulla card altrove (griglia, dettaglio) — queste mutation restituiscono
+  // List, non MediaSummary, quindi niente normalizzazione automatica a salvarci.
+  const itemRefetchQueries = [
+    ...refetchQueries,
+    "ListMedia",
+    "DiscoverMedia",
+    "SearchMulti",
+    "FavoriteMedia",
+    "MediaDetails",
+  ];
 
   const [createListMutation] = useMutation(CREATE_LIST, { refetchQueries });
   const [deleteListMutation] = useMutation(DELETE_LIST, { refetchQueries });

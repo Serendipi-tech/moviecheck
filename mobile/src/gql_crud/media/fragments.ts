@@ -42,5 +42,6 @@ export const MEDIA_SUMMARY_FIELDS = gql`
       logoPath
     }
     productionCountries
+    listCount
   }
 `;

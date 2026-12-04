@@ -30,7 +30,7 @@ import type {
 /** Campi di MediaSummary che non dipendono né dall'utente né dalla disponibilità TMDB. */
 type MediaSummaryBase = Omit<
   MediaSummaryShape,
-  "myRating" | "isFavorite" | "isWatched" | "seasonsWatched" | "watchProviders" | "productionCountries"
+  "myRating" | "isFavorite" | "isWatched" | "seasonsWatched" | "watchProviders" | "productionCountries" | "listCount"
 >;
 
 type UserEnrichment = {
@@ -38,6 +38,7 @@ type UserEnrichment = {
   isFavorite: boolean;
   isWatched: boolean;
   seasonsWatched: number | null;
+  listCount: number;
 };
 
 // Paese/piattaforme non cambiano in 5 minuti: cache lunga per non pagare il Percorso B ad ogni pagina (§4).
@@ -179,17 +180,29 @@ export async function fetchUserEnrichment(
   const ratings: { tmdbId: number; mediaType: MediaType; score: number }[] = [];
   const favorites: { tmdbId: number; mediaType: MediaType }[] = [];
   const watched: { tmdbId: number; mediaType: MediaType; seasonsWatched: number | null }[] = [];
+  const listItems: { tmdbId: number; mediaType: MediaType }[] = [];
 
   await Promise.all(
     [...idsByType.entries()].map(async ([mediaType, tmdbIds]) => {
-      const [r, f, w] = await Promise.all([
+      const [r, f, w, l] = await Promise.all([
         prisma.rating.findMany({ where: { userId, mediaType, tmdbId: { in: tmdbIds } } }),
         prisma.favorite.findMany({ where: { userId, mediaType, tmdbId: { in: tmdbIds } } }),
         prisma.watched.findMany({ where: { userId, mediaType, tmdbId: { in: tmdbIds } } }),
+        // Liste possedute o condivise con me (§3 amici-liste-condivise): una riga per
+        // ogni lista che contiene il titolo, non una per titolo — il conteggio è un .filter dopo.
+        prisma.listItem.findMany({
+          where: {
+            mediaType,
+            tmdbId: { in: tmdbIds },
+            list: { OR: [{ userId }, { members: { some: { userId } } }] },
+          },
+          select: { tmdbId: true, mediaType: true },
+        }),
       ]);
       ratings.push(...r);
       favorites.push(...f);
       watched.push(...w);
+      listItems.push(...l);
     }),
   );
 
@@ -197,6 +210,9 @@ export async function fetchUserEnrichment(
     const rating = ratings.find((row) => row.tmdbId === ref.tmdbId && row.mediaType === ref.mediaType);
     const favorite = favorites.find((row) => row.tmdbId === ref.tmdbId && row.mediaType === ref.mediaType);
     const watchedRow = watched.find((row) => row.tmdbId === ref.tmdbId && row.mediaType === ref.mediaType);
+    const listCount = listItems.filter(
+      (row) => row.tmdbId === ref.tmdbId && row.mediaType === ref.mediaType,
+    ).length;
 
     result.set(mediaKey(ref.tmdbId, ref.mediaType), {
       myRating: rating?.score ?? null,
@@ -204,6 +220,7 @@ export async function fetchUserEnrichment(
       // Ogni MediaSummary (liste e similar[]): "visto" = riga Watched presente, mai una chiamata TMDB in più.
       isWatched: Boolean(watchedRow),
       seasonsWatched: watchedRow?.seasonsWatched ?? null,
+      listCount,
     });
   }
 
@@ -219,6 +236,7 @@ function toMediaSummary(base: MediaSummaryBase, enrichment?: UserEnrichment, ava
     seasonsWatched: enrichment?.seasonsWatched ?? null,
     watchProviders: availability?.watchProviders ?? [],
     productionCountries: availability?.productionCountries ?? [],
+    listCount: enrichment?.listCount ?? 0,
   };
 }
 
@@ -332,6 +350,7 @@ export async function buildMediaDetail(
     seasonsWatched: primary?.seasonsWatched ?? null,
     watchProviders: availability.watchProviders,
     productionCountries: availability.productionCountries,
+    listCount: primary?.listCount ?? 0,
     backdropPath: detail.backdrop_path,
     runtimeMinutes: "runtime" in detail ? detail.runtime ?? null : null,
     totalSeasons,
@@ -355,10 +374,16 @@ export async function buildMediaDetail(
 
 const CATALOG_CACHE_TTL_MS = 24 * 60 * 60 * 1000;
 
+// Tutti i cataloghi dei filtri in ordine alfabetico sul nome mostrato, non sull'ordine
+// (arbitrario per generi/paesi/lingue, di popolarità TMDB per le piattaforme) con cui TMDB li manda.
+function byName<T extends { name: string }>(a: T, b: T): number {
+  return a.name.localeCompare(b.name);
+}
+
 export async function fetchGenres(mediaType: MediaType): Promise<CatalogGenreShape[]> {
   const path = mediaType === "MOVIE" ? "/genre/movie/list" : "/genre/tv/list";
   const data = await tmdbGet<TmdbGenreListResponse>(path, {}, CATALOG_CACHE_TTL_MS);
-  return data.genres.map((genre: TmdbGenre) => ({ id: genre.id, name: genre.name }));
+  return data.genres.map((genre: TmdbGenre) => ({ id: genre.id, name: genre.name })).sort(byName);
 }
 
 export async function fetchWatchProviderCatalog(mediaType: MediaType): Promise<CatalogWatchProviderShape[]> {
@@ -371,17 +396,17 @@ export async function fetchWatchProviderCatalog(mediaType: MediaType): Promise<C
       logoPath: provider.logo_path,
       displayPriority: provider.display_priority,
     }))
-    .sort((a, b) => a.displayPriority - b.displayPriority);
+    .sort(byName);
 }
 
 export async function fetchCountries(): Promise<CountryShape[]> {
   const data = await tmdbGet<TmdbCountryEntry[]>("/configuration/countries", {}, CATALOG_CACHE_TTL_MS);
-  return data.map((country) => ({ code: country.iso_3166_1, name: country.english_name }));
+  return data.map((country) => ({ code: country.iso_3166_1, name: country.english_name })).sort(byName);
 }
 
 export async function fetchLanguages(): Promise<LanguageShape[]> {
   const data = await tmdbGet<TmdbLanguageEntry[]>("/configuration/languages", {}, CATALOG_CACHE_TTL_MS);
-  return data.map((language) => ({ code: language.iso_639_1, name: language.english_name }));
+  return data.map((language) => ({ code: language.iso_639_1, name: language.english_name })).sort(byName);
 }
 
 // "Acting"/"Directing" sono gli unici valori osservati dal vivo; qualunque altro cade su OTHER (§6).

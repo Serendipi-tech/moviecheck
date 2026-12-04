@@ -12,10 +12,17 @@ export function useAddToList(tmdbId: number, mediaType: MediaType) {
   const { data, loading } = useQuery<{ myLists: ListMembershipSummary[] }>(MY_LISTS_WITH_MEMBERSHIP, {
     variables: { tmdbId, mediaType },
   });
+  // Le mutation qui restituiscono List, non MediaSummary: senza questi nomi, listCount
+  // sulla card dietro la sheet (e sul dettaglio) resterebbe quello di quando la pagina
+  // si è caricata, nessuna normalizzazione automatica a salvarci come per preferito/visto.
   const refetchQueries = [
     { query: MY_LISTS_WITH_MEMBERSHIP, variables: { tmdbId, mediaType } },
     { query: MY_LISTS },
     "ListMedia",
+    "DiscoverMedia",
+    "SearchMulti",
+    "FavoriteMedia",
+    "MediaDetails",
   ];
 
   const [addItemMutation] = useMutation(ADD_ITEM_TO_LIST, { refetchQueries });

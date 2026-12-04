@@ -1,15 +1,14 @@
 import { useState } from "react";
-import { Image, Pressable, Text, View } from "react-native";
+import { Pressable, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 import { Screen } from "../atoms/Screen";
 import { Button } from "../atoms/Button";
 import { Avatar } from "../atoms/Avatar";
 import { Icon } from "../atoms/Icon";
 import { AvatarPickerSheet } from "../molecules/AvatarPickerSheet";
-import { MultiSelectField } from "../molecules/MultiSelectField";
+import { WatchProvidersPickerSheet } from "../molecules/WatchProvidersPickerSheet";
 import { useAuth } from "../../utils/hooks/useAuth";
 import { useWatchProviders } from "../../utils/hooks/useWatchProviders";
-import { tmdbImageUrl } from "../../utils/generic_function";
 import { colors } from "../../theme/colors";
 
 export function ProfileScreen() {
@@ -17,7 +16,9 @@ export function ProfileScreen() {
   const { user, logout, setAvatar, setPreferredWatchProviders } = useAuth();
   const { watchProviders } = useWatchProviders("MOVIE");
   const [isAvatarSheetOpen, setIsAvatarSheetOpen] = useState(false);
+  const [isPlatformsSheetOpen, setIsPlatformsSheetOpen] = useState(false);
   const initial = (user?.displayName ?? user?.username ?? "?").charAt(0).toUpperCase();
+  const preferredCount = user?.preferredWatchProviderIds.length ?? 0;
 
   return (
     <Screen title={t("profile.title")}>
@@ -39,19 +40,18 @@ export function ProfileScreen() {
 
         {/* Precompilano il filtro piattaforma in Scopri: un default, non un vincolo —
             resta sempre modificabile o azzerabile per la singola ricerca. */}
-        <MultiSelectField
-          label={t("profile.preferredPlatforms")}
-          placeholder={t("filters.watchProviders")}
-          options={watchProviders.map((provider) => ({
-            id: provider.id,
-            label: provider.name,
-            leading: (
-              <Image source={{ uri: tmdbImageUrl(provider.logoPath, "w45") ?? undefined }} className="h-6 w-6 rounded" />
-            ),
-          }))}
-          selected={user?.preferredWatchProviderIds ?? []}
-          onChange={(selected) => setPreferredWatchProviders(selected as number[])}
-        />
+        <View className="gap-2">
+          <Text className="text-caption font-medium text-muted">{t("profile.preferredPlatforms")}</Text>
+          <Pressable
+            onPress={() => setIsPlatformsSheetOpen(true)}
+            className="flex-row items-center justify-between rounded-xl border border-border bg-surface px-4 py-3"
+          >
+            <Text className={`text-card ${preferredCount === 0 ? "text-muted" : "text-text"}`} numberOfLines={1}>
+              {preferredCount === 0 ? t("filters.watchProviders") : t("filters.selectedCount", { count: preferredCount })}
+            </Text>
+            <Icon name="chevron-down" size={18} color={colors.muted} />
+          </Pressable>
+        </View>
 
         <Button label={t("profile.logout")} variant="ghost" onPress={logout} />
       </View>
@@ -61,6 +61,14 @@ export function ProfileScreen() {
         onClose={() => setIsAvatarSheetOpen(false)}
         currentAvatarId={user?.avatarId ?? null}
         onSelect={setAvatar}
+      />
+
+      <WatchProvidersPickerSheet
+        visible={isPlatformsSheetOpen}
+        onClose={() => setIsPlatformsSheetOpen(false)}
+        watchProviders={watchProviders}
+        selected={user?.preferredWatchProviderIds ?? []}
+        onChange={setPreferredWatchProviders}
       />
     </Screen>
   );

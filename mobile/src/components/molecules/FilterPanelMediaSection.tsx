@@ -5,11 +5,8 @@ import { TextField } from "../atoms/TextField";
 import { useGenres } from "../../utils/hooks/useGenres";
 import { useWatchProviders } from "../../utils/hooks/useWatchProviders";
 import { tmdbImageUrl } from "../../utils/generic_function";
+import { COMMON_WATCH_PROVIDER_NAMES } from "../../utils/commonWatchProviders";
 import type { DiscoverFilters, MediaType } from "../../types/domain";
-
-// Piattaforme più cercate in Italia: mostrate per prime nella sheet, il resto sotto
-// (stessa richiesta e stesso pattern già usati per lingua/paese in FilterPanelAdvancedSection).
-const COMMON_WATCH_PROVIDER_NAMES = ["Netflix", "Amazon Prime Video", "Disney Plus", "Apple TV", "Now TV", "Paramount Plus"];
 
 type FilterPanelMediaSectionProps = {
   mediaType: MediaType;

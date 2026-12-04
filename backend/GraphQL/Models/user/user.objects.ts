@@ -9,6 +9,8 @@ export const UserType = builder.prismaObject("User", {
     username: t.exposeString("username"),
     displayName: t.exposeString("displayName", { nullable: true }),
     avatarId: t.expose("avatarId", { type: AvatarIdEnum, nullable: true }),
+    // Privato: precompila il filtro piattaforma in Scopri, non serve sugli altri utenti.
+    preferredWatchProviderIds: t.exposeIntList("preferredWatchProviderIds"),
   }),
 });
 

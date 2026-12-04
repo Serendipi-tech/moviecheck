@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { useMutation, useQuery } from "@apollo/client/react";
-import { LOGIN, SET_AVATAR, SIGNUP } from "../../gql_crud/user/mutations";
+import { LOGIN, SET_AVATAR, SET_PREFERRED_WATCH_PROVIDERS, SIGNUP } from "../../gql_crud/user/mutations";
 import { ME } from "../../gql_crud/user/queries";
 import { AUTH_TOKEN_KEY } from "../apolloClient";
 import { deleteToken, getToken, setToken } from "../tokenStorage";
@@ -12,6 +12,7 @@ export function useAuth() {
   const [loginMutation] = useMutation<{ login: AuthPayload }>(LOGIN);
   const [signupMutation] = useMutation<{ signup: AuthPayload }>(SIGNUP);
   const [setAvatarMutation] = useMutation(SET_AVATAR);
+  const [setPreferredWatchProvidersMutation] = useMutation(SET_PREFERRED_WATCH_PROVIDERS);
   const { data, refetch } = useQuery<{ me: User }>(ME, { skip: !hasToken });
 
   useEffect(() => {
@@ -51,6 +52,11 @@ export function useAuth() {
     [setAvatarMutation],
   );
 
+  const setPreferredWatchProviders = useCallback(
+    (watchProviderIds: number[]) => setPreferredWatchProvidersMutation({ variables: { watchProviderIds } }),
+    [setPreferredWatchProvidersMutation],
+  );
+
   return {
     isAuthenticated: hasToken,
     isLoading: checkingToken,
@@ -59,5 +65,6 @@ export function useAuth() {
     signup,
     logout,
     setAvatar,
+    setPreferredWatchProviders,
   };
 }

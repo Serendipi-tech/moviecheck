@@ -10,6 +10,7 @@ export const SIGNUP = gql`
         username
         displayName
         avatarId
+        preferredWatchProviderIds
       }
     }
   }
@@ -24,6 +25,7 @@ export const LOGIN = gql`
         email
         displayName
         avatarId
+        preferredWatchProviderIds
       }
     }
   }
@@ -34,6 +36,15 @@ export const SET_AVATAR = gql`
     setAvatar(avatarId: $avatarId) {
       id
       avatarId
+    }
+  }
+`;
+
+export const SET_PREFERRED_WATCH_PROVIDERS = gql`
+  mutation SetPreferredWatchProviders($watchProviderIds: [Int!]!) {
+    setPreferredWatchProviders(watchProviderIds: $watchProviderIds) {
+      id
+      preferredWatchProviderIds
     }
   }
 `;

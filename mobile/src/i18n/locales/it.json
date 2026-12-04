@@ -107,7 +107,8 @@
   "profile": {
     "title": "Profilo",
     "logout": "Esci",
-    "chooseAvatar": "Scegli un avatar"
+    "chooseAvatar": "Scegli un avatar",
+    "preferredPlatforms": "Piattaforme preferite"
   },
   "filters": {
     "title": "Filtri",

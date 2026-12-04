@@ -8,6 +8,7 @@ export const ME = gql`
       username
       displayName
       avatarId
+      preferredWatchProviderIds
     }
   }
 `;

@@ -72,3 +72,18 @@ builder.mutationField("setAvatar", (t) =>
     },
   }),
 );
+
+/** Default per il filtro piattaforma in Scopri: un vincolo mai, il profilo resta precompilazione. */
+builder.mutationField("setPreferredWatchProviders", (t) =>
+  t.field({
+    type: UserType,
+    args: { watchProviderIds: t.arg.intList({ required: true }) },
+    resolve: async (_root, args, ctx) => {
+      if (!ctx.user) throw new Error("Autenticazione richiesta");
+      return prisma.user.update({
+        where: { id: ctx.user.id },
+        data: { preferredWatchProviderIds: args.watchProviderIds },
+      });
+    },
+  }),
+);

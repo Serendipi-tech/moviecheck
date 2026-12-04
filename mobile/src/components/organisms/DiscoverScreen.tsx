@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { View } from "react-native";
 import { useTranslation } from "react-i18next";
 import { Screen } from "../atoms/Screen";
@@ -11,6 +11,7 @@ import { useDiscover } from "../../utils/hooks/useDiscover";
 import { useSearchMulti } from "../../utils/hooks/useSearchMulti";
 import { useFavorites } from "../../utils/hooks/useFavorites";
 import { useWatched } from "../../utils/hooks/useWatched";
+import { useAuth } from "../../utils/hooks/useAuth";
 import { useSavedFilters } from "../../utils/hooks/useSavedFilters";
 import { useActiveFilterChips } from "../../utils/hooks/useActiveFilterChips";
 import { useGenres } from "../../utils/hooks/useGenres";
@@ -69,6 +70,19 @@ export function DiscoverScreen({ onSelectMedia }: DiscoverScreenProps) {
   const [keywordNames, setKeywordNames] = useState<Record<number, string>>({});
 
   const isSearching = searchQuery.trim().length > 0;
+
+  // Le piattaforme preferite dal profilo precompilano il filtro, una volta sola
+  // al primo arrivo del profilo: dopo, è l'utente a decidere, non si rifà da sola
+  // (altrimenti un azzeramento manuale tornerebbe indietro al default a ogni render).
+  const { user } = useAuth();
+  const hasAppliedPreferredPlatforms = useRef(false);
+  useEffect(() => {
+    if (hasAppliedPreferredPlatforms.current || !user) return;
+    hasAppliedPreferredPlatforms.current = true;
+    if (user.preferredWatchProviderIds.length > 0) {
+      setFilters((current) => ({ ...current, watchProviderIds: user.preferredWatchProviderIds }));
+    }
+  }, [user]);
 
   const discover = useDiscover({ mediaType: selectedType, ...filters });
   const search = useSearchMulti(searchQuery);
@@ -177,6 +191,7 @@ export function DiscoverScreen({ onSelectMedia }: DiscoverScreenProps) {
         onLoadMore={isSearching ? search.loadMore : discover.loadMore}
         hasMore={isSearching ? search.hasMore : discover.hasMore}
         loadingMore={isSearching ? search.loadingMore : discover.loadingMore}
+        onRefresh={isSearching ? search.refresh : discover.refresh}
       />
     </Screen>
   );

@@ -202,14 +202,17 @@ export function MediaDetailScreen({ tmdbId, mediaType }: MediaDetailScreenProps)
             <View className="flex-row items-center justify-between">
               <Text className="text-caption font-medium text-muted">{t("mediaDetail.yourRating")}</Text>
               <View className="flex-row items-center gap-2">
-                <Text className="text-body text-text">{liveRating ?? media.myRating ?? "–"}</Text>
                 {media.myRating !== null ? (
-                  <Button
-                    label={t("mediaDetail.clearRating")}
-                    variant="ghost"
+                  <Pressable
                     onPress={() => removeRating(tmdbId, mediaType)}
-                  />
+                    hitSlop={8}
+                    accessibilityLabel={t("mediaDetail.clearRating")}
+                    className="active:opacity-60"
+                  >
+                    <Icon name="close" size={16} color={colors.muted} />
+                  </Pressable>
                 ) : null}
+                <Text className="text-body text-text">{liveRating ?? media.myRating ?? "–"}</Text>
               </View>
             </View>
             <Slider

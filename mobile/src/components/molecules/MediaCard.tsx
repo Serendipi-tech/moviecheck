@@ -10,6 +10,7 @@ import { AddToListSheet } from "./AddToListSheet";
 import { colors } from "../../theme/colors";
 import { tmdbImageUrl } from "../../utils/generic_function";
 import { MEDIA_SUMMARY_LIVE_FIELDS } from "../../gql_crud/media/fragments";
+import { useMediaCardMetrics } from "../../utils/hooks/useMediaCardMetrics";
 import type { MediaSummary } from "../../types/domain";
 
 // Oltre questa soglia i loghi piattaforma uscirebbero dal bordo della card: il resto va in un "+N".
@@ -34,6 +35,7 @@ type MediaCardProps = {
  */
 export function MediaCard({ media, onPress, onToggleFavorite, onToggleWatched }: MediaCardProps) {
   const { t } = useTranslation();
+  const { cardHeight, posterHeight, overviewHeight, metaRowHeight } = useMediaCardMetrics();
   const mediaTypeLabel = media.mediaType === "MOVIE" ? t("common.movie") : t("common.tv");
   const [isAddToListOpen, setIsAddToListOpen] = useState(false);
 
@@ -53,9 +55,17 @@ export function MediaCard({ media, onPress, onToggleFavorite, onToggleWatched }:
   const myRating = live?.myRating ?? media.myRating;
 
   return (
-    <Pressable onPress={onPress} className="flex-1 gap-2 rounded-xl bg-surface p-2 active:opacity-80">
+    // Altezza fissa, non dedotta dal contenuto: numColumns vuole celle tutte uguali
+    // ("Items should all be the same height", doc di FlatList), ed è quello che
+    // permette a MediaGrid di dichiarare getItemLayout. overflow-hidden fa da
+    // garanzia: nulla può sforare e rendere falsa l'altezza dichiarata.
+    <Pressable
+      onPress={onPress}
+      style={{ height: cardHeight }}
+      className="gap-2 overflow-hidden rounded-xl bg-surface p-2 active:opacity-80"
+    >
       <View className="relative">
-        <PosterImage path={media.posterPath} size="w185" className="w-full rounded-lg" />
+        <PosterImage path={media.posterPath} size="w185" height={posterHeight} className="rounded-lg" />
         <View className="absolute right-1 top-1">
           <WatchedMark watched={isWatched} />
         </View>
@@ -77,8 +87,8 @@ export function MediaCard({ media, onPress, onToggleFavorite, onToggleWatched }:
         </Pressable>
       </View>
 
-      <View className="flex-row items-center justify-between">
-        <Text className="text-caption text-muted">
+      <View className="flex-row items-center justify-between gap-2" style={{ height: metaRowHeight }}>
+        <Text className="flex-1 text-caption text-muted" numberOfLines={1}>
           {mediaTypeLabel} · {media.releaseYear ?? t("common.notAvailable")}
           {media.productionCountries.length > 0 ? ` · ${media.productionCountries.join(", ")}` : ""}
         </Text>
@@ -89,26 +99,26 @@ export function MediaCard({ media, onPress, onToggleFavorite, onToggleWatched }:
         )}
       </View>
 
-      {media.watchProviders.length > 0 ? (
-        <View className="flex-row flex-wrap items-center gap-1">
-          {media.watchProviders.slice(0, MAX_PROVIDER_LOGOS).map((provider) => (
-            <Image
-              key={provider.name}
-              source={{ uri: tmdbImageUrl(provider.logoPath, "w45") ?? undefined }}
-              className="h-5 w-5 rounded"
-            />
-          ))}
-          {media.watchProviders.length > MAX_PROVIDER_LOGOS ? (
-            <Text className="text-caption text-muted">+{media.watchProviders.length - MAX_PROVIDER_LOGOS}</Text>
-          ) : null}
-        </View>
-      ) : null}
+      {/* Piattaforme e trama non ci sono per tutti i titoli, ma il loro spazio è
+          riservato sempre: è ciò che tiene le card alte uguali. */}
+      <View className="h-5 flex-row items-center gap-1">
+        {media.watchProviders.slice(0, MAX_PROVIDER_LOGOS).map((provider) => (
+          <Image
+            key={provider.name}
+            source={{ uri: tmdbImageUrl(provider.logoPath, "w45") ?? undefined }}
+            className="h-5 w-5 rounded"
+          />
+        ))}
+        {media.watchProviders.length > MAX_PROVIDER_LOGOS ? (
+          <Text className="text-caption text-muted">+{media.watchProviders.length - MAX_PROVIDER_LOGOS}</Text>
+        ) : null}
+      </View>
 
-      {media.overview ? (
+      <View style={{ height: overviewHeight }}>
         <Text className="text-body text-muted" numberOfLines={2}>
-          {media.overview}
+          {media.overview ?? ""}
         </Text>
-      ) : null}
+      </View>
 
       <AddToListSheet
         visible={isAddToListOpen}

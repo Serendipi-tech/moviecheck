@@ -3,6 +3,12 @@ import { useTranslation } from "react-i18next";
 import { MediaCard } from "../molecules/MediaCard";
 import { LoadingIndicator } from "../atoms/LoadingIndicator";
 import { Button } from "../atoms/Button";
+import {
+  GRID_COLUMN_GAP,
+  GRID_HORIZONTAL_PADDING,
+  GRID_ROW_GAP,
+  useMediaCardMetrics,
+} from "../../utils/hooks/useMediaCardMetrics";
 import type { MediaSummary, MediaType } from "../../types/domain";
 
 type MediaGridProps = {
@@ -23,9 +29,12 @@ type MediaGridProps = {
  * Griglia a 2 colonne condivisa da Scopri, Preferiti e Lista: evita di
  * riscrivere la stessa FlatList tre volte.
  *
- * Caricamento successivo dietro un bottone esplicito, non onEndReached: dentro
- * una FlatList virtualizzata lo scroll automatico non scattava sempre in modo
- * affidabile. Un tocco esplicito funziona sempre, a costo di un gesto in più.
+ * Celle di altezza nota e dichiarata (getItemLayout) invece che misurata: con
+ * `numColumns` la doc di FlatList chiede celle tutte uguali, e finché le card si
+ * dimensionavano sul proprio contenuto la virtualizzazione tirava a indovinare
+ * gli offset — da lì le celle schiacciate e lo scroll a vuoto quando la lista
+ * cresceva. Ora l'altezza arriva da useMediaCardMetrics, che la calcola una
+ * volta per tutte, e la lista non deve più misurare nulla.
  */
 export function MediaGrid({
   items,
@@ -39,6 +48,7 @@ export function MediaGrid({
   loadingMore = false,
 }: MediaGridProps) {
   const { t } = useTranslation();
+  const { cardWidth, rowHeight } = useMediaCardMetrics();
 
   if (loading) {
     return (
@@ -51,16 +61,15 @@ export function MediaGrid({
   return (
     <FlatList
       data={items}
-      // renderItem calcola isLastOdd da items.length, un valore esterno al
-      // singolo elemento: senza extraData, FlatList non ri-renderizza le celle
-      // già viste quando cambia solo la lunghezza totale (es. dopo "Carica
-      // altri") — la card prima "ultima dispari" resta larga la metà anche
-      // quando non lo è più, da lì le celle sovrapposte scorrendo indietro.
-      extraData={items.length}
       keyExtractor={(item) => `${item.mediaType}-${item.tmdbId}`}
       numColumns={2}
-      contentContainerStyle={{ gap: 12, paddingHorizontal: 16, paddingBottom: 16 }}
-      columnWrapperStyle={{ gap: 12 }}
+      // Con numColumns l'indice qui è quello della RIGA, non del singolo titolo
+      // (FlatList.js: getItemCount = ceil(length / numColumns)).
+      getItemLayout={(_, index) => ({ length: rowHeight, offset: rowHeight * index, index })}
+      contentContainerStyle={{ paddingHorizontal: GRID_HORIZONTAL_PADDING, paddingBottom: GRID_HORIZONTAL_PADDING }}
+      // Lo spazio fra le righe come margine della riga, non come `gap` del
+      // contenitore: così rientra nell'altezza della cella e getItemLayout resta vero.
+      columnWrapperStyle={{ gap: GRID_COLUMN_GAP, marginBottom: GRID_ROW_GAP }}
       ListEmptyComponent={<Text className="text-body text-muted">{emptyLabel}</Text>}
       ListFooterComponent={
         loadingMore ? (
@@ -68,26 +77,21 @@ export function MediaGrid({
             <LoadingIndicator />
           </View>
         ) : hasMore && onLoadMore ? (
-          <View style={{ paddingTop: 4 }}>
-            <Button label={t("discover.loadMore")} variant="ghost" onPress={onLoadMore} />
-          </View>
+          <Button label={t("discover.loadMore")} variant="ghost" onPress={onLoadMore} />
         ) : undefined
       }
-      renderItem={({ item, index }) => {
-        // Riga finale con una sola card: senza questo si allarga a tutta larghezza
-        // invece di restare della stessa misura delle altre.
-        const isLastOdd = items.length % 2 !== 0 && index === items.length - 1;
-        return (
-          <View style={isLastOdd ? { width: "48%" } : { flex: 1 }}>
-            <MediaCard
-              media={item}
-              onPress={() => onSelectMedia(item.tmdbId, item.mediaType)}
-              onToggleFavorite={() => onToggleFavorite(item.tmdbId, item.mediaType)}
-              onToggleWatched={(nextWatched) => onToggleWatched(item.tmdbId, item.mediaType, nextWatched)}
-            />
-          </View>
-        );
-      }}
+      renderItem={({ item }) => (
+        // Larghezza fissa invece di flex-1: l'ultima card di una riga dispari
+        // resta della misura delle altre senza doverlo calcolare caso per caso.
+        <View style={{ width: cardWidth }}>
+          <MediaCard
+            media={item}
+            onPress={() => onSelectMedia(item.tmdbId, item.mediaType)}
+            onToggleFavorite={() => onToggleFavorite(item.tmdbId, item.mediaType)}
+            onToggleWatched={(nextWatched) => onToggleWatched(item.tmdbId, item.mediaType, nextWatched)}
+          />
+        </View>
+      )}
     />
   );
 }

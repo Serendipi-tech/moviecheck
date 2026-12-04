@@ -66,6 +66,7 @@ export const MediaDetailType = builder.objectRef<MediaDetailShape>("MediaDetail"
     seasonsWatched: t.exposeInt("seasonsWatched", { nullable: true }),
     watchProviders: t.field({ type: [MediaWatchProviderType], resolve: (detail) => detail.watchProviders }),
     productionCountries: t.field({ type: ["String"], resolve: (detail) => detail.productionCountries }),
+    listCount: t.exposeInt("listCount"),
     backdropPath: t.exposeString("backdropPath", { nullable: true }),
     runtimeMinutes: t.exposeInt("runtimeMinutes", { nullable: true }),
     totalSeasons: t.exposeInt("totalSeasons", { nullable: true }),

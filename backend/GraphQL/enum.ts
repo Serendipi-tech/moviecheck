@@ -14,7 +14,7 @@ export const FriendshipStatusEnum = builder.enumType("FriendshipStatus", {
   values: ["PENDING", "ACCEPTED"] as const,
 });
 
-// I 9 avatar precaricati nell'app (nessun upload): l'enum è anche la validazione,
+// Gli avatar precaricati nell'app (nessun upload): l'enum è anche la validazione,
 // un valore fuori da questa lista non può mai arrivare al database.
 export const AVATAR_IDS = [
   "CIAK",
@@ -26,6 +26,12 @@ export const AVATAR_IDS = [
   "ROBOT",
   "GATTO_NERO",
   "GUFO",
+  "FANTASMA",
+  "STREGA",
+  "ALIENO",
+  "FARFALLA",
+  "SOLE",
+  "PALLONCINO",
 ] as const;
 
 export const AvatarIdEnum = builder.enumType("AvatarId", {

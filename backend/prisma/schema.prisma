@@ -18,7 +18,7 @@ enum MediaType {
   TV
 }
 
-// I 9 avatar precaricati nell'app (nessun upload): enum Prisma, non stringa libera,
+// Gli avatar precaricati nell'app (nessun upload): enum Prisma, non stringa libera,
 // per lo stesso motivo di FriendshipStatus — il tipo GraphQL deve corrispondere esattamente.
 enum AvatarId {
   CIAK
@@ -30,6 +30,12 @@ enum AvatarId {
   ROBOT
   GATTO_NERO
   GUFO
+  FANTASMA
+  STREGA
+  ALIENO
+  FARFALLA
+  SOLE
+  PALLONCINO
 }
 
 model User {

@@ -1,7 +1,7 @@
 import { Image, Text, View } from "react-native";
 import type { AvatarId } from "../../types/domain";
 
-// Uno dei 9 avatar precaricati: nessun upload, solo questi file nel bundle (§CLAUDE.md
+// Gli avatar precaricati: nessun upload, solo questi file nel bundle (§CLAUDE.md
 // backend-driven, ma qui non c'è nulla da scaricare — l'id arriva già dal server).
 const AVATAR_SOURCES: Record<AvatarId, number> = {
   CIAK: require("../../../assets/avatars/avatar-ciak.png"),
@@ -13,6 +13,12 @@ const AVATAR_SOURCES: Record<AvatarId, number> = {
   ROBOT: require("../../../assets/avatars/avatar-robot.png"),
   GATTO_NERO: require("../../../assets/avatars/avatar-gatto-nero.png"),
   GUFO: require("../../../assets/avatars/avatar-gufo.png"),
+  FANTASMA: require("../../../assets/avatars/avatar-fantasma.png"),
+  STREGA: require("../../../assets/avatars/avatar-strega.png"),
+  ALIENO: require("../../../assets/avatars/avatar-alieno.png"),
+  FARFALLA: require("../../../assets/avatars/avatar-farfalla.png"),
+  SOLE: require("../../../assets/avatars/avatar-sole.png"),
+  PALLONCINO: require("../../../assets/avatars/avatar-palloncino.png"),
 };
 
 type AvatarProps = {

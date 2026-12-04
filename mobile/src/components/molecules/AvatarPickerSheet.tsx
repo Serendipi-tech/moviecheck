@@ -8,7 +8,7 @@ import { Icon } from "../atoms/Icon";
 import { colors } from "../../theme/colors";
 import type { AvatarId } from "../../types/domain";
 
-// I 9 avatar precaricati nell'app: nessun upload, solo questi id fissi (vedi backend AvatarId).
+// Gli avatar precaricati nell'app: nessun upload, solo questi id fissi (vedi backend AvatarId).
 const AVATAR_IDS: AvatarId[] = [
   "CIAK",
   "POPCORN",
@@ -19,6 +19,12 @@ const AVATAR_IDS: AvatarId[] = [
   "ROBOT",
   "GATTO_NERO",
   "GUFO",
+  "FANTASMA",
+  "STREGA",
+  "ALIENO",
+  "FARFALLA",
+  "SOLE",
+  "PALLONCINO",
 ];
 
 type AvatarPickerSheetProps = {

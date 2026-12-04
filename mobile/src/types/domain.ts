@@ -1,6 +1,6 @@
 export type MediaType = "MOVIE" | "TV";
 
-/** Uno dei 9 avatar precaricati nell'app: mai un upload, solo questi id fissi. */
+/** Uno degli avatar precaricati nell'app: mai un upload, solo questi id fissi. */
 export type AvatarId =
   | "CIAK"
   | "POPCORN"
@@ -10,7 +10,13 @@ export type AvatarId =
   | "ASTRONAUTA"
   | "ROBOT"
   | "GATTO_NERO"
-  | "GUFO";
+  | "GUFO"
+  | "FANTASMA"
+  | "STREGA"
+  | "ALIENO"
+  | "FARFALLA"
+  | "SOLE"
+  | "PALLONCINO";
 
 export type User = {
   id: string;

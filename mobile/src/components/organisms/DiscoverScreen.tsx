@@ -71,18 +71,18 @@ export function DiscoverScreen({ onSelectMedia }: DiscoverScreenProps) {
 
   const isSearching = searchQuery.trim().length > 0;
 
-  // Le piattaforme preferite dal profilo precompilano il filtro, una volta sola
-  // al primo arrivo del profilo: dopo, è l'utente a decidere, non si rifà da sola
-  // (altrimenti un azzeramento manuale tornerebbe indietro al default a ogni render).
+  // Le piattaforme preferite dal profilo precompilano il filtro: solo quando il
+  // valore SALVATO sul profilo cambia davvero (non a ogni render — la chiave è il
+  // contenuto, non l'oggetto user, che Apollo può restituire con riferimento nuovo
+  // anche a parità di valori). Un azzeramento manuale in Scopri non lo tocca: non
+  // cambia nulla sul profilo, quindi questo effetto non ha motivo di rifarsi vivo.
   const { user } = useAuth();
-  const hasAppliedPreferredPlatforms = useRef(false);
+  const preferredWatchProviderIds = user?.preferredWatchProviderIds ?? [];
+  const preferredPlatformsKey = JSON.stringify(preferredWatchProviderIds);
   useEffect(() => {
-    if (hasAppliedPreferredPlatforms.current || !user) return;
-    hasAppliedPreferredPlatforms.current = true;
-    if (user.preferredWatchProviderIds.length > 0) {
-      setFilters((current) => ({ ...current, watchProviderIds: user.preferredWatchProviderIds }));
-    }
-  }, [user]);
+    if (preferredWatchProviderIds.length === 0) return;
+    setFilters((current) => ({ ...current, watchProviderIds: preferredWatchProviderIds }));
+  }, [preferredPlatformsKey]);
 
   const discover = useDiscover({ mediaType: selectedType, ...filters });
   const search = useSearchMulti(searchQuery);

@@ -69,6 +69,11 @@ export type MediaSummary = MediaRef & {
   productionCountries: string[];
   /** In quante liste mie (possedute o condivise con me) compare questo titolo. */
   listCount: number;
+  /** Durata film, o di un episodio per le serie. Può mancare (TMDB non sempre lo riporta). */
+  runtimeMinutes: number | null;
+  /** Solo serie: stagioni/episodi totali prodotti, non quanti visti dall'utente. */
+  totalSeasons: number | null;
+  totalEpisodes: number | null;
 };
 
 export type CastMember = {
@@ -78,15 +83,9 @@ export type CastMember = {
   profilePath: string | null;
 };
 
-/**
- * Scheda completa. `totalSeasons` sta solo qui e non in MediaSummary:
- * TMDB non lo include negli elenchi /discover, servirebbe una chiamata per ogni card.
- */
+/** Scheda completa: tutto MediaSummary più i campi che servono solo al dettaglio. */
 export type MediaDetail = MediaSummary & {
   backdropPath: string | null;
-  runtimeMinutes: number | null;
-  totalSeasons: number | null;
-  totalEpisodes: number | null;
   tagline: string | null;
   trailerYoutubeKey: string | null;
   cast: CastMember[];

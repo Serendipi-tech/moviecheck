@@ -38,6 +38,9 @@ export const MediaSummaryType = builder.objectRef<MediaSummaryShape>("MediaSumma
     watchProviders: t.field({ type: [MediaWatchProviderType], resolve: (summary) => summary.watchProviders }),
     productionCountries: t.field({ type: ["String"], resolve: (summary) => summary.productionCountries }),
     listCount: t.exposeInt("listCount"),
+    runtimeMinutes: t.exposeInt("runtimeMinutes", { nullable: true }),
+    totalSeasons: t.exposeInt("totalSeasons", { nullable: true }),
+    totalEpisodes: t.exposeInt("totalEpisodes", { nullable: true }),
   }),
 });
 

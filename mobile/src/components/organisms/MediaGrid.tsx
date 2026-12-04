@@ -27,6 +27,8 @@ type MediaGridProps = {
   loadingMore?: boolean;
   /** Swipe dall'alto per ricaricare: assente solo se la schermata non ha nulla da aggiornare. */
   onRefresh?: () => Promise<unknown>;
+  /** Solo Preferiti e Liste (elenchi misti film/serie): in Scopri è ridondante. */
+  showMediaTypeBadge?: boolean;
 };
 
 /**
@@ -51,6 +53,7 @@ export function MediaGrid({
   hasMore = false,
   loadingMore = false,
   onRefresh,
+  showMediaTypeBadge = false,
 }: MediaGridProps) {
   const { t } = useTranslation();
   const { cardWidth, rowHeight } = useMediaCardMetrics();
@@ -110,6 +113,7 @@ export function MediaGrid({
             onPress={() => onSelectMedia(item.tmdbId, item.mediaType)}
             onToggleFavorite={() => onToggleFavorite(item.tmdbId, item.mediaType)}
             onToggleWatched={(nextWatched) => onToggleWatched(item.tmdbId, item.mediaType, nextWatched)}
+            showMediaTypeBadge={showMediaTypeBadge}
           />
         </View>
       )}

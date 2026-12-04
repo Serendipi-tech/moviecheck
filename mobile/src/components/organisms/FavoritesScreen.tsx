@@ -24,6 +24,7 @@ export function FavoritesScreen({ onSelectMedia }: FavoritesScreenProps) {
         onToggleFavorite={toggleFavorite}
         onToggleWatched={(tmdbId, mediaType, nextWatched) => setWatched(tmdbId, mediaType, nextWatched)}
         onRefresh={refetch}
+        showMediaTypeBadge
       />
     </Screen>
   );

@@ -2,6 +2,8 @@
   "common": {
     "movie": "Film",
     "tv": "Serie",
+    "minutesShort": "{{count}} min",
+    "seasonEpisodeShort": "S{{season}} E{{episodes}}",
     "loading": "Caricamento…",
     "slowLoadingHint": "Il server si sta riattivando, può richiedere fino a un minuto… ({{seconds}}s)",
     "retry": "Riprova",

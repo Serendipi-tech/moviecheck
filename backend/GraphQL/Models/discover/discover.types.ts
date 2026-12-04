@@ -26,6 +26,11 @@ export type MediaSummaryShape = {
   productionCountries: string[];
   /** In quante liste mie (possedute o condivise con me) compare questo titolo. */
   listCount: number;
+  /** Durata film, o di un episodio per le serie (da `episode_run_time`, può mancare). */
+  runtimeMinutes: number | null;
+  /** Solo serie: numero di stagioni/episodi totali prodotti, non quanti visti. */
+  totalSeasons: number | null;
+  totalEpisodes: number | null;
 };
 
 export type CastMemberShape = {
@@ -35,12 +40,8 @@ export type CastMemberShape = {
   profilePath: string | null;
 };
 
-/** `totalSeasons` sta solo qui: TMDB non lo include negli elenchi /discover. */
 export type MediaDetailShape = MediaSummaryShape & {
   backdropPath: string | null;
-  runtimeMinutes: number | null;
-  totalSeasons: number | null;
-  totalEpisodes: number | null;
   tagline: string | null;
   trailerYoutubeKey: string | null;
   cast: CastMemberShape[];
@@ -117,6 +118,8 @@ export type TmdbTvDetail = {
   vote_average: number | null;
   number_of_seasons: number | null;
   number_of_episodes: number | null;
+  /** Deprecato da TMDB ma ancora presente su molte serie: un solo valore, il primo. */
+  episode_run_time?: number[];
   tagline: string | null;
   genres: TmdbGenre[];
   origin_country?: string[];
@@ -160,7 +163,13 @@ export type TmdbSearchMultiItem = TmdbSearchMultiMovie | TmdbSearchMultiTv | Tmd
 export type TmdbSearchMultiResponse = { results: TmdbSearchMultiItem[] };
 
 /** Risultato di fetchTmdbAvailability — Percorso B del contratto (§4). */
-export type AvailabilityShape = { productionCountries: string[]; watchProviders: WatchProviderShape[] };
+export type AvailabilityShape = {
+  productionCountries: string[];
+  watchProviders: WatchProviderShape[];
+  runtimeMinutes: number | null;
+  totalSeasons: number | null;
+  totalEpisodes: number | null;
+};
 
 // Forme dei cataloghi filtro (§6) — lato server, distinte dagli omonimi tipi mobile (domain.ts).
 export type CatalogGenreShape = { id: number; name: string };

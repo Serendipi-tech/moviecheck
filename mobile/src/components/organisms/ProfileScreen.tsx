@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Pressable, Text, View } from "react-native";
+import { Image, Pressable, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 import { Screen } from "../atoms/Screen";
 import { Button } from "../atoms/Button";
@@ -9,7 +9,11 @@ import { AvatarPickerSheet } from "../molecules/AvatarPickerSheet";
 import { WatchProvidersPickerSheet } from "../molecules/WatchProvidersPickerSheet";
 import { useAuth } from "../../utils/hooks/useAuth";
 import { useWatchProviders } from "../../utils/hooks/useWatchProviders";
+import { tmdbImageUrl } from "../../utils/generic_function";
 import { colors } from "../../theme/colors";
+
+// Oltre questa soglia i loghi uscirebbero dal bordo della card: il resto va in un "+N".
+const MAX_PREFERRED_LOGOS = 6;
 
 export function ProfileScreen() {
   const { t } = useTranslation();
@@ -18,7 +22,9 @@ export function ProfileScreen() {
   const [isAvatarSheetOpen, setIsAvatarSheetOpen] = useState(false);
   const [isPlatformsSheetOpen, setIsPlatformsSheetOpen] = useState(false);
   const initial = (user?.displayName ?? user?.username ?? "?").charAt(0).toUpperCase();
-  const preferredCount = user?.preferredWatchProviderIds.length ?? 0;
+  const preferredIds = user?.preferredWatchProviderIds ?? [];
+  const preferredCount = preferredIds.length;
+  const preferredProviders = watchProviders.filter((provider) => preferredIds.includes(provider.id));
 
   return (
     <Screen title={t("profile.title")}>
@@ -42,6 +48,20 @@ export function ProfileScreen() {
             resta sempre modificabile o azzerabile per la singola ricerca. */}
         <View className="gap-2">
           <Text className="text-caption font-medium text-muted">{t("profile.preferredPlatforms")}</Text>
+          {preferredProviders.length > 0 ? (
+            <View className="flex-row items-center gap-1">
+              {preferredProviders.slice(0, MAX_PREFERRED_LOGOS).map((provider) => (
+                <Image
+                  key={provider.id}
+                  source={{ uri: tmdbImageUrl(provider.logoPath, "w45") ?? undefined }}
+                  className="h-6 w-6 rounded"
+                />
+              ))}
+              {preferredProviders.length > MAX_PREFERRED_LOGOS ? (
+                <Text className="text-caption text-muted">+{preferredProviders.length - MAX_PREFERRED_LOGOS}</Text>
+              ) : null}
+            </View>
+          ) : null}
           <Pressable
             onPress={() => setIsPlatformsSheetOpen(true)}
             className="flex-row items-center justify-between rounded-xl border border-border bg-surface px-4 py-3"

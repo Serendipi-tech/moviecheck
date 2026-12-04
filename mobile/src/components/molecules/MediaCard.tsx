@@ -26,16 +26,32 @@ type MediaCardProps = {
   /** Non un toggle: chi chiama non ha modo di sapere il valore attuale (vive nella
    * cache via useFragment, non nella prop `media`, che è una fotografia d'origine). */
   onToggleWatched: (nextWatched: boolean) => void;
+  /** Solo fuori da Scopri (Preferiti, Liste): lì gli elenchi sono misti film/serie,
+   * in Scopri il tipo è già scelto a monte e il bollino sarebbe ridondante. */
+  showMediaTypeBadge?: boolean;
 };
+
+/** Durata e, per le serie, stagioni/episodi totali — sintetico, non la trama. */
+function getDurationLabel(media: MediaSummary, t: ReturnType<typeof useTranslation>["t"]): string | null {
+  const runtime = media.runtimeMinutes ? t("common.minutesShort", { count: media.runtimeMinutes }) : null;
+  if (media.mediaType === "MOVIE") return runtime;
+
+  const seasonsEpisodes =
+    media.totalSeasons && media.totalEpisodes
+      ? t("common.seasonEpisodeShort", { season: media.totalSeasons, episodes: media.totalEpisodes })
+      : null;
+  return [runtime, seasonsEpisodes].filter(Boolean).join(" · ") || null;
+}
 
 /**
  * Card per la griglia a 2 colonne. Un solo badge voto: "mine" se l'utente ha
  * già votato, altrimenti "tmdb" — mai insieme, lo spazio è conteso.
  */
-export function MediaCard({ media, onPress, onToggleFavorite, onToggleWatched }: MediaCardProps) {
+export function MediaCard({ media, onPress, onToggleFavorite, onToggleWatched, showMediaTypeBadge = false }: MediaCardProps) {
   const { t } = useTranslation();
-  const { cardHeight, posterHeight, overviewHeight, metaRowHeight } = useMediaCardMetrics();
+  const { cardHeight, posterHeight, infoRowHeight, metaRowHeight } = useMediaCardMetrics();
   const mediaTypeLabel = media.mediaType === "MOVIE" ? t("common.movie") : t("common.tv");
+  const durationLabel = getDurationLabel(media, t);
   const [isAddToListOpen, setIsAddToListOpen] = useState(false);
 
   // `media` è la fotografia di quando la pagina è stata caricata (useDiscover/
@@ -63,7 +79,14 @@ export function MediaCard({ media, onPress, onToggleFavorite, onToggleWatched }:
       style={{ height: cardHeight }}
       className="gap-2 overflow-hidden rounded-xl bg-surface p-2 active:opacity-80"
     >
-      <PosterImage path={media.posterPath} size="w185" height={posterHeight} className="rounded-lg" />
+      <View className="relative">
+        <PosterImage path={media.posterPath} size="w185" height={posterHeight} className="rounded-lg" />
+        {showMediaTypeBadge ? (
+          <View className="absolute left-1 top-1 h-6 w-6 items-center justify-center rounded-full bg-surface">
+            <Icon name={media.mediaType === "MOVIE" ? "film-outline" : "tv-outline"} size={14} color={colors.text} />
+          </View>
+        ) : null}
+      </View>
 
       <Text className="text-card font-semibold text-text" numberOfLines={1}>
         {media.title}
@@ -98,8 +121,8 @@ export function MediaCard({ media, onPress, onToggleFavorite, onToggleWatched }:
         )}
       </View>
 
-      {/* Piattaforme e trama non ci sono per tutti i titoli, ma il loro spazio è
-          riservato sempre: è ciò che tiene le card alte uguali. */}
+      {/* Le piattaforme non ci sono per tutti i titoli, ma lo spazio è riservato
+          sempre: è ciò che tiene le card alte uguali. */}
       <View className="h-5 flex-row items-center gap-1">
         {media.watchProviders.slice(0, MAX_PROVIDER_LOGOS).map((provider) => (
           <Image
@@ -113,10 +136,8 @@ export function MediaCard({ media, onPress, onToggleFavorite, onToggleWatched }:
         ) : null}
       </View>
 
-      <View style={{ height: overviewHeight }}>
-        <Text className="text-body text-muted" numberOfLines={2}>
-          {media.overview ?? ""}
-        </Text>
+      <View style={{ height: infoRowHeight }}>
+        {durationLabel ? <Text className="text-caption text-muted">{durationLabel}</Text> : null}
       </View>
 
       <AddToListSheet

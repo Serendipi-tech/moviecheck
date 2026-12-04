@@ -43,5 +43,8 @@ export const MEDIA_SUMMARY_FIELDS = gql`
     }
     productionCountries
     listCount
+    runtimeMinutes
+    totalSeasons
+    totalEpisodes
   }
 `;

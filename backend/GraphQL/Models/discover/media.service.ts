@@ -30,7 +30,16 @@ import type {
 /** Campi di MediaSummary che non dipendono né dall'utente né dalla disponibilità TMDB. */
 type MediaSummaryBase = Omit<
   MediaSummaryShape,
-  "myRating" | "isFavorite" | "isWatched" | "seasonsWatched" | "watchProviders" | "productionCountries" | "listCount"
+  | "myRating"
+  | "isFavorite"
+  | "isWatched"
+  | "seasonsWatched"
+  | "watchProviders"
+  | "productionCountries"
+  | "listCount"
+  | "runtimeMinutes"
+  | "totalSeasons"
+  | "totalEpisodes"
 >;
 
 type UserEnrichment = {
@@ -62,9 +71,13 @@ function mediaKey(tmdbId: number, mediaType: MediaType): string {
  */
 function detailToAvailability(detail: TmdbMovieDetail | TmdbTvDetail): AvailabilityShape {
   const flatrate = detail["watch/providers"]?.results.IT?.flatrate ?? [];
+  const isMovie = "runtime" in detail;
   return {
     productionCountries: detail.origin_country ?? [],
     watchProviders: flatrate.map((entry) => ({ name: entry.provider_name, logoPath: entry.logo_path })),
+    runtimeMinutes: isMovie ? detail.runtime ?? null : detail.episode_run_time?.[0] ?? null,
+    totalSeasons: isMovie ? null : detail.number_of_seasons ?? null,
+    totalEpisodes: isMovie ? null : detail.number_of_episodes ?? null,
   };
 }
 
@@ -237,6 +250,9 @@ function toMediaSummary(base: MediaSummaryBase, enrichment?: UserEnrichment, ava
     watchProviders: availability?.watchProviders ?? [],
     productionCountries: availability?.productionCountries ?? [],
     listCount: enrichment?.listCount ?? 0,
+    runtimeMinutes: availability?.runtimeMinutes ?? null,
+    totalSeasons: availability?.totalSeasons ?? null,
+    totalEpisodes: availability?.totalEpisodes ?? null,
   };
 }
 
@@ -312,8 +328,7 @@ export async function buildMediaDetail(
   userId: string | null,
   availability: AvailabilityShape,
 ): Promise<MediaDetailShape> {
-  const totalSeasons = "number_of_seasons" in detail ? detail.number_of_seasons ?? null : null;
-  const totalEpisodes = "number_of_episodes" in detail ? detail.number_of_episodes ?? null : null;
+  const { totalSeasons } = availability;
 
   const allRefs = [
     { tmdbId: base.tmdbId, mediaType: base.mediaType },
@@ -351,10 +366,10 @@ export async function buildMediaDetail(
     watchProviders: availability.watchProviders,
     productionCountries: availability.productionCountries,
     listCount: primary?.listCount ?? 0,
+    runtimeMinutes: availability.runtimeMinutes,
+    totalSeasons: availability.totalSeasons,
+    totalEpisodes: availability.totalEpisodes,
     backdropPath: detail.backdrop_path,
-    runtimeMinutes: "runtime" in detail ? detail.runtime ?? null : null,
-    totalSeasons,
-    totalEpisodes,
     tagline: detail.tagline || null,
     trailerYoutubeKey: trailer?.key ?? null,
     cast: (detail.credits?.cast ?? []).map((member) => ({

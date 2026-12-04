@@ -14,8 +14,8 @@ const POSTER_HEIGHT_RATIO = 3 / 2; // poster TMDB, proporzioni 2:3
 // riga piattaforme (20), 5 gap da 8 fra i blocchi, padding verticale (8+8),
 // padding verticale del badge voto (4+4).
 const CARD_FIXED_HEIGHT = 24 + 20 + 40 + 16 + 8;
-// Quelli che scalano: titolo (20), testo del badge voto (16), trama su 2 righe (40).
-const CARD_SCALABLE_HEIGHT = 20 + 16 + 40;
+// Quelli che scalano: titolo (20), testo del badge voto (16), riga durata/stagioni (16).
+const CARD_SCALABLE_HEIGHT = 20 + 16 + 16;
 
 /**
  * Misure della card della griglia: le applica MediaCard, le dichiara MediaGrid
@@ -33,9 +33,9 @@ export function useMediaCardMetrics() {
 
   const cardWidth = Math.floor((width - GRID_HORIZONTAL_PADDING * 2 - GRID_COLUMN_GAP) / 2);
   const posterHeight = Math.round((cardWidth - CARD_PADDING * 2) * POSTER_HEIGHT_RATIO);
-  const overviewHeight = Math.round(40 * fontScale);
+  const infoRowHeight = Math.round(16 * fontScale);
   // Riservata anche quando RatingBadge non c'è (restituisce null senza voto):
-  // senza, la riga sarebbe 8px più bassa e la trama sotto si sposterebbe.
+  // senza, la riga sarebbe 8px più bassa e la riga sotto si sposterebbe.
   const metaRowHeight = 8 + Math.round(16 * fontScale);
   const cardHeight = posterHeight + CARD_FIXED_HEIGHT + Math.round(CARD_SCALABLE_HEIGHT * fontScale);
 
@@ -43,7 +43,7 @@ export function useMediaCardMetrics() {
     cardWidth,
     cardHeight,
     posterHeight,
-    overviewHeight,
+    infoRowHeight,
     metaRowHeight,
     /** Altezza della card più lo spazio fra le righe: è il passo di getItemLayout. */
     rowHeight: cardHeight + GRID_ROW_GAP,

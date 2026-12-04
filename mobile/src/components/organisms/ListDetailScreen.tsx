@@ -120,6 +120,7 @@ export function ListDetailScreen({ listId, onSelectMedia }: ListDetailScreenProp
         onToggleFavorite={toggleFavorite}
         onToggleWatched={(tmdbId, mediaType, nextWatched) => setWatched(tmdbId, mediaType, nextWatched)}
         onRefresh={refetch}
+        showMediaTypeBadge
       />
 
       <AddMediaToListSheet visible={isAddMediaOpen} onClose={() => setIsAddMediaOpen(false)} listId={listId} />

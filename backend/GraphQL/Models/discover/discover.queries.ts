@@ -8,6 +8,7 @@ import {
   LanguageType,
   MediaDetailType,
   MediaSummaryType,
+  PersonDetailType,
   PersonFilterInput,
   PersonType,
   WatchProviderType,
@@ -21,6 +22,7 @@ import {
   fetchGenres,
   fetchLanguages,
   fetchMovieDetail,
+  fetchPersonDetail,
   fetchTvDetail,
   fetchWatchProviderCatalog,
   getGenreMap,
@@ -106,6 +108,15 @@ builder.queryField("searchPeople", (t) =>
     type: [PersonType],
     args: { query: t.arg.string({ required: true }) },
     resolve: (_root, args) => searchPeople(args.query),
+  }),
+);
+
+builder.queryField("personDetails", (t) =>
+  t.field({
+    type: PersonDetailType,
+    nullable: true,
+    args: { personId: t.arg.int({ required: true }) },
+    resolve: (_root, args) => fetchPersonDetail(args.personId),
   }),
 );
 

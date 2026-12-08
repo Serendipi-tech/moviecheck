@@ -8,6 +8,8 @@ import { usePersonSearch } from "../../utils/hooks/usePersonSearch";
 import { useKeywordSearch } from "../../utils/hooks/useKeywordSearch";
 import type { DiscoverFilters, Keyword, MediaType, Person } from "../../types/domain";
 
+type PersonRole = "CAST" | "CREW";
+
 type FilterPanelPeopleSectionProps = {
   mediaType: MediaType;
   personIds: DiscoverFilters["personIds"];
@@ -20,9 +22,45 @@ type FilterPanelPeopleSectionProps = {
   onKeywordNamed: (id: number, name: string) => void;
 };
 
-// TMDB non distingue un terzo ruolo: chi non è "Acting" va trattato come crew (contratto §6).
-function roleFromDepartment(department: Person["department"]): "CAST" | "CREW" {
-  return department === "ACTING" ? "CAST" : "CREW";
+type PersonRoleSectionProps = {
+  label: string;
+  role: PersonRole;
+  personIds: DiscoverFilters["personIds"];
+  personNames: Record<number, string>;
+  onChangePersonIds: (personIds: DiscoverFilters["personIds"]) => void;
+  onPersonNamed: (id: number, name: string) => void;
+};
+
+/**
+ * Una sezione (Attore o Regista): il ruolo lo decide il box in cui si cerca, non più
+ * il `department` restituito da TMDB — un box dedicato è l'unico modo perché il
+ * regista sia visibile come filtro a sé, non "nascosto" dentro una ricerca attori.
+ */
+function PersonRoleSection({ label, role, personIds, personNames, onChangePersonIds, onPersonNamed }: PersonRoleSectionProps) {
+  const [query, setQuery] = useState("");
+  const { results } = usePersonSearch(query);
+
+  const handleSelect = (person: Person) => {
+    if (personIds.some((entry) => entry.id === person.id)) return;
+    onPersonNamed(person.id, person.name);
+    onChangePersonIds([...personIds, { id: person.id, role }]);
+    setQuery("");
+  };
+
+  const chips = personIds
+    .filter((entry) => entry.role === role)
+    .map((entry) => ({ key: String(entry.id), label: personNames[entry.id] ?? String(entry.id) }));
+
+  return (
+    <View className="gap-2">
+      <Text className="text-section font-semibold text-text">{label}</Text>
+      <PersonPicker query={query} onQueryChange={setQuery} results={results} onSelect={handleSelect} />
+      <ActiveFilterChips
+        chips={chips}
+        onRemove={(key) => onChangePersonIds(personIds.filter((entry) => String(entry.id) !== key))}
+      />
+    </View>
+  );
 }
 
 /**
@@ -42,18 +80,9 @@ export function FilterPanelPeopleSection({
   onKeywordNamed,
 }: FilterPanelPeopleSectionProps) {
   const { t } = useTranslation();
-  const [personQuery, setPersonQuery] = useState("");
   const [keywordQuery, setKeywordQuery] = useState("");
 
-  const { results: personResults } = usePersonSearch(personQuery);
   const { results: keywordResults } = useKeywordSearch(keywordQuery);
-
-  const handleSelectPerson = (person: Person) => {
-    if (personIds.some((entry) => entry.id === person.id)) return;
-    onPersonNamed(person.id, person.name);
-    onChangePersonIds([...personIds, { id: person.id, role: roleFromDepartment(person.department) }]);
-    setPersonQuery("");
-  };
 
   const handleSelectKeyword = (keyword: Keyword) => {
     if (keywordIds.includes(keyword.id)) return;
@@ -62,23 +91,29 @@ export function FilterPanelPeopleSection({
     setKeywordQuery("");
   };
 
-  const personChips = personIds.map((entry) => ({
-    key: String(entry.id),
-    label: personNames[entry.id] ?? String(entry.id),
-  }));
   const keywordChips = keywordIds.map((id) => ({ key: String(id), label: keywordNames[id] ?? String(id) }));
 
   return (
     <View className="gap-4">
       {mediaType === "MOVIE" ? (
-        <View className="gap-2">
-          <Text className="text-section font-semibold text-text">{t("filters.cast")}</Text>
-          <PersonPicker query={personQuery} onQueryChange={setPersonQuery} results={personResults} onSelect={handleSelectPerson} />
-          <ActiveFilterChips
-            chips={personChips}
-            onRemove={(key) => onChangePersonIds(personIds.filter((entry) => String(entry.id) !== key))}
+        <>
+          <PersonRoleSection
+            label={t("filters.cast")}
+            role="CAST"
+            personIds={personIds}
+            personNames={personNames}
+            onChangePersonIds={onChangePersonIds}
+            onPersonNamed={onPersonNamed}
           />
-        </View>
+          <PersonRoleSection
+            label={t("filters.crew")}
+            role="CREW"
+            personIds={personIds}
+            personNames={personNames}
+            onChangePersonIds={onChangePersonIds}
+            onPersonNamed={onPersonNamed}
+          />
+        </>
       ) : (
         <Text className="text-caption text-muted">{t("filters.notAvailableForSeries")}</Text>
       )}

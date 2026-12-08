@@ -16,6 +16,7 @@ import { SeasonStepper } from "../molecules/SeasonStepper";
 import { CastMemberCard } from "../molecules/CastMemberCard";
 import { MediaPosterThumb } from "../molecules/MediaPosterThumb";
 import { AddToListSheet } from "../molecules/AddToListSheet";
+import { PersonDetailModal } from "../molecules/PersonDetailModal";
 import type { MediaSummary, MediaType } from "../../types/domain";
 import { countryFlagEmoji, formatRuntime, tmdbImageUrl } from "../../utils/generic_function";
 import { colors } from "../../theme/colors";
@@ -53,6 +54,8 @@ export function MediaDetailScreen({ tmdbId, mediaType }: MediaDetailScreenProps)
   // La trama lunga parte chiusa a 4 righe: un tocco la espande, come richiesto dall'utente.
   const [overviewExpanded, setOverviewExpanded] = useState(false);
   const [isAddToListOpen, setIsAddToListOpen] = useState(false);
+  // Un solo id: la modale persona (cast o regista) mostra sempre una persona alla volta.
+  const [selectedPersonId, setSelectedPersonId] = useState<number | null>(null);
   // Come in RangeField/voteMin: senza questo l'etichetta restava ferma al voto già
   // dato finché non si rilasciava il dito, non durante lo scorrimento.
   const [liveRating, setLiveRating] = useState<number | null>(null);
@@ -99,13 +102,15 @@ export function MediaDetailScreen({ tmdbId, mediaType }: MediaDetailScreenProps)
     Linking.openURL(`https://www.youtube.com/watch?v=${media.trailerYoutubeKey}`);
   };
 
-  // Navigazione ricorsiva: un titolo simile apre lo stesso schermo con parametri diversi.
-  const handleSelectSimilar = (item: MediaSummary) => {
+  // Navigazione ricorsiva: un titolo simile (o della filmografia di una persona)
+  // apre lo stesso schermo con parametri diversi.
+  const navigateToMedia = (targetTmdbId: number, targetMediaType: MediaType) => {
     router.push({
       pathname: "/movie/[id]",
-      params: { id: String(item.tmdbId), mediaType: item.mediaType },
+      params: { id: String(targetTmdbId), mediaType: targetMediaType },
     });
   };
+  const handleSelectSimilar = (item: MediaSummary) => navigateToMedia(item.tmdbId, item.mediaType);
 
   return (
     <Screen edges={["bottom"]}>
@@ -231,6 +236,13 @@ export function MediaDetailScreen({ tmdbId, mediaType }: MediaDetailScreenProps)
             />
           </View>
 
+          {media.director ? (
+            <View className="gap-2">
+              <Text className="text-section font-semibold text-text">{t("mediaDetail.director")}</Text>
+              <CastMemberCard member={media.director} onPress={() => setSelectedPersonId(media.director!.tmdbId)} />
+            </View>
+          ) : null}
+
           <View className="gap-2">
             <Text className="text-section font-semibold text-text">{t("mediaDetail.cast")}</Text>
             {media.cast.length === 0 ? (
@@ -238,7 +250,7 @@ export function MediaDetailScreen({ tmdbId, mediaType }: MediaDetailScreenProps)
             ) : (
               <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 12 }}>
                 {media.cast.map((member) => (
-                  <CastMemberCard key={member.tmdbId} member={member} />
+                  <CastMemberCard key={member.tmdbId} member={member} onPress={() => setSelectedPersonId(member.tmdbId)} />
                 ))}
               </ScrollView>
             )}
@@ -277,6 +289,13 @@ export function MediaDetailScreen({ tmdbId, mediaType }: MediaDetailScreenProps)
         onClose={() => setIsAddToListOpen(false)}
         tmdbId={tmdbId}
         mediaType={mediaType}
+      />
+
+      <PersonDetailModal
+        visible={selectedPersonId !== null}
+        onClose={() => setSelectedPersonId(null)}
+        personId={selectedPersonId}
+        onSelectCredit={navigateToMedia}
       />
     </Screen>
   );

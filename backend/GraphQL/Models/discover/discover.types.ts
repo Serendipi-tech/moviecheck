@@ -45,7 +45,25 @@ export type MediaDetailShape = MediaSummaryShape & {
   tagline: string | null;
   trailerYoutubeKey: string | null;
   cast: CastMemberShape[];
+  /** Solo "Director" fra i crew: null se non presente (serie, dato mancante su TMDB). */
+  director: CastMemberShape | null;
   similar: MediaSummaryShape[];
+};
+
+/** Filmografia di una persona, per la modale aperta da cast/regista nel dettaglio. */
+export type PersonCreditShape = {
+  tmdbId: number;
+  mediaType: MediaType;
+  title: string;
+  posterPath: string | null;
+  releaseYear: number | null;
+};
+
+export type PersonDetailShape = {
+  id: number;
+  name: string;
+  profilePath: string | null;
+  credits: PersonCreditShape[];
 };
 
 export type TmdbGenre = { id: number; name: string };
@@ -74,6 +92,7 @@ export type TmdbDiscoverTv = {
 export type TmdbDiscoverResponse<T> = { results: T[] };
 
 export type TmdbCastMember = { id: number; name: string; character: string | null; profile_path: string | null };
+export type TmdbCrewMember = { id: number; name: string; job: string; profile_path: string | null };
 export type TmdbVideo = { key: string; site: string; type: string };
 
 /** Una voce di watch/providers.results.<paese> — stessa forma per flatrate/rent/buy (verificato §3). */
@@ -103,7 +122,7 @@ export type TmdbMovieDetail = {
   /** assente solo nella lista /discover, sempre presente nel dettaglio (verificato §4) */
   origin_country?: string[];
   "watch/providers"?: TmdbWatchProvidersAppend;
-  credits?: { cast: TmdbCastMember[] };
+  credits?: { cast: TmdbCastMember[]; crew?: TmdbCrewMember[] };
   videos?: { results: TmdbVideo[] };
   similar?: { results: TmdbDiscoverMovie[] };
 };
@@ -124,7 +143,7 @@ export type TmdbTvDetail = {
   genres: TmdbGenre[];
   origin_country?: string[];
   "watch/providers"?: TmdbWatchProvidersAppend;
-  credits?: { cast: TmdbCastMember[] };
+  credits?: { cast: TmdbCastMember[]; crew?: TmdbCrewMember[] };
   videos?: { results: TmdbVideo[] };
   similar?: { results: TmdbDiscoverTv[] };
 };
@@ -151,6 +170,26 @@ export type TmdbPersonSearchResult = {
   known_for_department?: string;
 };
 export type TmdbPersonSearchResponse = { results: TmdbPersonSearchResult[] };
+
+/** Una voce di combined_credits.cast/crew — film e serie nella stessa forma, discriminati da media_type. */
+export type TmdbCombinedCreditItem = {
+  id: number;
+  media_type: string;
+  title?: string;
+  name?: string;
+  poster_path: string | null;
+  release_date?: string;
+  first_air_date?: string;
+};
+export type TmdbCombinedCredits = { cast: TmdbCombinedCreditItem[]; crew: TmdbCombinedCreditItem[] };
+
+/** /person/{id}?append_to_response=combined_credits — per la modale aperta da cast/regista. */
+export type TmdbPersonDetail = {
+  id: number;
+  name: string;
+  profile_path: string | null;
+  combined_credits?: TmdbCombinedCredits;
+};
 
 export type TmdbKeywordSearchResult = { id: number; name: string };
 export type TmdbKeywordSearchResponse = { results: TmdbKeywordSearchResult[] };

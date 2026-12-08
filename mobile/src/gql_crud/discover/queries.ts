@@ -88,6 +88,12 @@ export const MEDIA_DETAILS = gql`
         character
         profilePath
       }
+      director {
+        tmdbId
+        name
+        character
+        profilePath
+      }
       similar {
         ...MediaSummaryFields
       }

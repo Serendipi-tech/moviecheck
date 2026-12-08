@@ -9,6 +9,8 @@ import type {
   LanguageShape,
   MediaDetailShape,
   MediaSummaryShape,
+  PersonCreditShape,
+  PersonDetailShape,
   PersonShape,
   WatchProviderShape,
 } from "./discover.types";
@@ -77,6 +79,7 @@ export const MediaDetailType = builder.objectRef<MediaDetailShape>("MediaDetail"
     tagline: t.exposeString("tagline", { nullable: true }),
     trailerYoutubeKey: t.exposeString("trailerYoutubeKey", { nullable: true }),
     cast: t.field({ type: [CastMemberType], resolve: (detail) => detail.cast }),
+    director: t.field({ type: CastMemberType, nullable: true, resolve: (detail) => detail.director }),
     similar: t.field({ type: [MediaSummaryType], resolve: (detail) => detail.similar }),
   }),
 });
@@ -132,6 +135,26 @@ export const KeywordType = builder.objectRef<KeywordShape>("Keyword").implement(
   fields: (t) => ({
     id: t.exposeInt("id"),
     name: t.exposeString("name"),
+  }),
+});
+
+// Filmografia nella modale persona (§ dettaglio): titolo minimo, non un MediaSummary completo.
+export const PersonCreditType = builder.objectRef<PersonCreditShape>("PersonCredit").implement({
+  fields: (t) => ({
+    tmdbId: t.exposeInt("tmdbId"),
+    mediaType: t.expose("mediaType", { type: MediaTypeEnum }),
+    title: t.exposeString("title"),
+    posterPath: t.exposeString("posterPath", { nullable: true }),
+    releaseYear: t.exposeInt("releaseYear", { nullable: true }),
+  }),
+});
+
+export const PersonDetailType = builder.objectRef<PersonDetailShape>("PersonDetail").implement({
+  fields: (t) => ({
+    id: t.exposeInt("id"),
+    name: t.exposeString("name"),
+    profilePath: t.exposeString("profilePath", { nullable: true }),
+    credits: t.field({ type: [PersonCreditType], resolve: (person) => person.credits }),
   }),
 });
 

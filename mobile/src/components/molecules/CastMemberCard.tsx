@@ -1,17 +1,19 @@
-import { Image, Text, View } from "react-native";
+import { Image, Pressable, Text, View } from "react-native";
 import { tmdbImageUrl } from "../../utils/generic_function";
 import type { CastMember } from "../../types/domain";
 
 type CastMemberCardProps = {
   member: CastMember;
+  /** Opzionale solo per non forzare un no-op su chi non vuole aprire la modale. */
+  onPress?: () => void;
 };
 
-/** Foto tonda + nome + personaggio, per lo scroll orizzontale del cast. */
-export function CastMemberCard({ member }: CastMemberCardProps) {
+/** Foto tonda + nome + personaggio, per lo scroll orizzontale del cast. Un tocco apre la modale persona. */
+export function CastMemberCard({ member, onPress }: CastMemberCardProps) {
   const photoUrl = tmdbImageUrl(member.profilePath, "w185");
 
   return (
-    <View className="w-20 items-center gap-1">
+    <Pressable onPress={onPress} className="w-20 items-center gap-1 active:opacity-70">
       {photoUrl ? (
         <Image source={{ uri: photoUrl }} className="h-20 w-20 rounded-full bg-placeholder" />
       ) : (
@@ -27,6 +29,6 @@ export function CastMemberCard({ member }: CastMemberCardProps) {
           {member.character}
         </Text>
       ) : null}
-    </View>
+    </Pressable>
   );
 }

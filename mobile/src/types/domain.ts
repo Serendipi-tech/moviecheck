@@ -89,7 +89,25 @@ export type MediaDetail = MediaSummary & {
   tagline: string | null;
   trailerYoutubeKey: string | null;
   cast: CastMember[];
+  /** null sulle serie quando TMDB non riporta un "Director" a livello di show. */
+  director: CastMember | null;
   similar: MediaSummary[];
+};
+
+/** Titolo minimo per la filmografia nella modale persona: non un MediaSummary completo. */
+export type PersonCredit = {
+  tmdbId: number;
+  mediaType: MediaType;
+  title: string;
+  posterPath: string | null;
+  releaseYear: number | null;
+};
+
+export type PersonDetail = {
+  id: number;
+  name: string;
+  profilePath: string | null;
+  credits: PersonCredit[];
 };
 
 export type Rating = {

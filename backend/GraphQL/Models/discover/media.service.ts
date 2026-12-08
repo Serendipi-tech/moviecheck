@@ -14,6 +14,7 @@ import type {
   TmdbKeywordSearchResponse,
   TmdbLanguageEntry,
   TmdbMovieDetail,
+  TmdbPersonDetail,
   TmdbPersonSearchResponse,
   TmdbSearchMultiResponse,
   TmdbTvDetail,
@@ -24,6 +25,8 @@ import type {
   CountryShape,
   LanguageShape,
   PersonShape,
+  PersonCreditShape,
+  PersonDetailShape,
   KeywordShape,
 } from "./discover.types";
 
@@ -356,6 +359,9 @@ export async function buildMediaDetail(
   );
 
   const trailer = detail.videos?.results.find((video) => video.site === "YouTube" && video.type === "Trailer");
+  // Sulle serie il crew di /tv/{id} raramente riporta "Director" (è per stagione/episodio,
+  // non per lo show): null è un fatto, non un dato mancante.
+  const director = detail.credits?.crew?.find((member) => member.job === "Director") ?? null;
 
   return {
     ...base,
@@ -378,6 +384,9 @@ export async function buildMediaDetail(
       character: member.character,
       profilePath: member.profile_path,
     })),
+    director: director
+      ? { tmdbId: director.id, name: director.name, character: null, profilePath: director.profile_path }
+      : null,
     similar,
   };
 }
@@ -440,6 +449,41 @@ export async function searchPeople(query: string): Promise<PersonShape[]> {
     profilePath: person.profile_path,
     department: toPersonDepartment(person.known_for_department),
   }));
+}
+
+/**
+ * Filmografia di una persona (cast+crew unite, deduplicate per titolo) — per la
+ * modale aperta da cast/regista nel dettaglio. `null` se l'id non esiste su TMDB.
+ */
+export async function fetchPersonDetail(personId: number): Promise<PersonDetailShape | null> {
+  try {
+    const detail = await tmdbGet<TmdbPersonDetail>(`/person/${personId}`, { append_to_response: "combined_credits" });
+    const items = [...(detail.combined_credits?.cast ?? []), ...(detail.combined_credits?.crew ?? [])];
+
+    const seen = new Set<string>();
+    const credits: PersonCreditShape[] = [];
+    for (const item of items) {
+      if (item.media_type !== "movie" && item.media_type !== "tv") continue;
+      const mediaType: MediaType = item.media_type === "movie" ? "MOVIE" : "TV";
+      const key = mediaKey(item.id, mediaType);
+      if (seen.has(key)) continue;
+      const title = item.title ?? item.name ?? "";
+      if (!title) continue;
+      seen.add(key);
+      credits.push({
+        tmdbId: item.id,
+        mediaType,
+        title,
+        posterPath: item.poster_path,
+        releaseYear: extractYear(item.release_date ?? item.first_air_date ?? null),
+      });
+    }
+    credits.sort((a, b) => (b.releaseYear ?? 0) - (a.releaseYear ?? 0));
+
+    return { id: detail.id, name: detail.name, profilePath: detail.profile_path, credits };
+  } catch {
+    return null;
+  }
 }
 
 export async function searchKeywords(query: string): Promise<KeywordShape[]> {

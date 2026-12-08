@@ -23,7 +23,9 @@ export function SignupForm({ onSubmit, onNavigateToLogin }: SignupFormProps) {
     setError(null);
     setSubmitting(true);
     try {
-      await onSubmit(email, username, password, displayName);
+      // Spazi iniziali/finali capitano spesso da tastiera (autocorrect, copia-incolla):
+      // non sulla password, dove potrebbero essere voluti ed è l'utente a deciderlo.
+      await onSubmit(email.trim(), username.trim(), password, displayName.trim());
     } catch (err) {
       // Il backend distingue "username non valido" da "già in uso" da "email già
       // registrata": mostrare il messaggio reale invece di uno generico per tutti.

@@ -1,19 +1,19 @@
 import { useState } from "react";
-import { Text, View } from "react-native";
+import { Pressable, Switch, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 import { router } from "expo-router";
 import { Screen } from "../atoms/Screen";
 import { Button } from "../atoms/Button";
-import { TextField } from "../atoms/TextField";
-import { UserRow } from "../molecules/UserRow";
+import { AvatarStack } from "../molecules/AvatarStack";
+import { ListMembersModal } from "../molecules/ListMembersModal";
 import { MediaGrid } from "./MediaGrid";
 import { AddMediaToListSheet } from "./AddMediaToListSheet";
-import { AddListMemberSheet } from "../molecules/AddListMemberSheet";
 import { useListMedia } from "../../utils/hooks/useListMedia";
 import { useLists } from "../../utils/hooks/useLists";
 import { useListMembers } from "../../utils/hooks/useListMembers";
 import { useFavorites } from "../../utils/hooks/useFavorites";
 import { useWatched } from "../../utils/hooks/useWatched";
+import { colors } from "../../theme/colors";
 import type { MediaType } from "../../types/domain";
 
 type ListDetailScreenProps = {
@@ -24,14 +24,13 @@ type ListDetailScreenProps = {
 export function ListDetailScreen({ listId, onSelectMedia }: ListDetailScreenProps) {
   const { t } = useTranslation();
   const { items, loading, error, refetch } = useListMedia(listId);
-  const { removeItemFromList } = useLists();
-  const { isOwner, members, addMember, removeMember } = useListMembers(listId);
+  const { removeItemFromList, setListPrivate } = useLists();
+  const { list, isOwner, members } = useListMembers(listId);
   const { toggleFavorite } = useFavorites();
   const { setWatched } = useWatched();
   const [removeMode, setRemoveMode] = useState(false);
-  const [newMemberUsername, setNewMemberUsername] = useState("");
   const [isAddMediaOpen, setIsAddMediaOpen] = useState(false);
-  const [isAddFriendOpen, setIsAddFriendOpen] = useState(false);
+  const [isMembersOpen, setIsMembersOpen] = useState(false);
 
   // In modalità rimozione il tocco su una card togliere il titolo dalla lista
   // invece di navigare al dettaglio: evita di aggiungere un pulsante per card
@@ -45,12 +44,6 @@ export function ListDetailScreen({ listId, onSelectMedia }: ListDetailScreenProp
   };
 
   const emptyLabel = error ? t("listDetail.notFound") : t("listDetail.empty");
-
-  const handleAddMember = async () => {
-    if (!newMemberUsername.trim()) return;
-    await addMember(newMemberUsername.trim());
-    setNewMemberUsername("");
-  };
 
   return (
     <Screen>
@@ -71,47 +64,29 @@ export function ListDetailScreen({ listId, onSelectMedia }: ListDetailScreenProp
           />
         </View>
       </View>
-      {isOwner && (
-        <View className="gap-2 px-screen pb-4">
-          <View className="flex-row items-center justify-between">
-            <Text className="text-card font-semibold text-text">{t("listMembers.title")}</Text>
-            <Button
-              icon="person-add-outline"
-              variant="ghost"
-              accessibilityLabel={t("listMembers.addFromFriends")}
-              onPress={() => setIsAddFriendOpen(true)}
-            />
-          </View>
-          <View className="flex-row gap-2">
-            <View className="flex-1">
-              <TextField
-                placeholder={t("listMembers.addPlaceholder")}
-                value={newMemberUsername}
-                onChangeText={setNewMemberUsername}
+      {members.length > 0 || isOwner ? (
+        <View className="gap-3 px-screen pb-4">
+          <Pressable
+            onPress={isOwner ? () => setIsMembersOpen(true) : undefined}
+            className="flex-row items-center gap-2 active:opacity-70"
+          >
+            <AvatarStack users={members} />
+            {isOwner ? <Text className="text-caption text-muted">{t("listMembers.manage")}</Text> : null}
+          </Pressable>
+
+          {isOwner ? (
+            <View className="flex-row items-center justify-between">
+              <Text className="text-caption text-muted">{t("listDetail.private")}</Text>
+              <Switch
+                value={list?.isPrivate ?? false}
+                onValueChange={(value) => void setListPrivate(listId, value)}
+                trackColor={{ false: colors.surfaceAlt, true: colors.primary }}
+                thumbColor={colors.text}
               />
             </View>
-            <Button label={t("listMembers.add")} onPress={handleAddMember} />
-          </View>
-          {members.length === 0 ? (
-            <Text className="text-muted">{t("listMembers.empty")}</Text>
-          ) : (
-            members.map((member) => (
-              <UserRow
-                key={member.id}
-                user={member}
-                action={
-                  <Button
-                    icon="person-remove-outline"
-                    variant="ghost"
-                    accessibilityLabel={t("listMembers.remove")}
-                    onPress={() => removeMember(member.id)}
-                  />
-                }
-              />
-            ))
-          )}
+          ) : null}
         </View>
-      )}
+      ) : null}
       <MediaGrid
         items={items}
         loading={loading}
@@ -124,7 +99,7 @@ export function ListDetailScreen({ listId, onSelectMedia }: ListDetailScreenProp
       />
 
       <AddMediaToListSheet visible={isAddMediaOpen} onClose={() => setIsAddMediaOpen(false)} listId={listId} />
-      <AddListMemberSheet visible={isAddFriendOpen} onClose={() => setIsAddFriendOpen(false)} listId={listId} />
+      <ListMembersModal visible={isMembersOpen} onClose={() => setIsMembersOpen(false)} listId={listId} />
     </Screen>
   );
 }

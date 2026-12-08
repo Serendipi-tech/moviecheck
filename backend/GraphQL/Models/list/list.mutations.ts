@@ -12,6 +12,25 @@ builder.mutationField("createList", (t) =>
   }),
 );
 
+builder.mutationField("setListPrivate", (t) =>
+  t.prismaField({
+    type: "List",
+    args: {
+      listId: t.arg.id({ required: true }),
+      isPrivate: t.arg.boolean({ required: true }),
+    },
+    resolve: async (query, _root, args, ctx) => {
+      if (!ctx.user) throw new Error("Autenticazione richiesta");
+      const { count } = await prisma.list.updateMany({
+        where: { id: String(args.listId), userId: ctx.user.id },
+        data: { isPrivate: args.isPrivate },
+      });
+      if (count === 0) throw new Error("Lista non trovata");
+      return prisma.list.findUniqueOrThrow({ ...query, where: { id: String(args.listId) } });
+    },
+  }),
+);
+
 builder.mutationField("deleteList", (t) =>
   t.field({
     type: "Boolean",

@@ -71,6 +71,8 @@
     "empty": "Questa lista è ancora vuota.",
     "remove": "Togli dalla lista",
     "notFound": "Lista non trovata.",
+    "private": "Lista privata",
+    "privateHint": "Solo tu e i membri la vedete: non comparirà nella pagina liste dei tuoi amici.",
     "addMedia": {
       "action": "Aggiungi film o serie",
       "title": "Aggiungi a questa lista",
@@ -176,6 +178,11 @@
     "remove": "Rimuovi",
     "sharedBy": "Condivisa da @{{username}}",
     "addFromFriends": "Invita dagli amici",
-    "addFromFriendsEmpty": "Non hai ancora amici da invitare: cercali nella scheda Amici."
+    "addFromFriendsEmpty": "Non hai ancora amici da invitare: cercali nella scheda Amici.",
+    "manage": "Gestisci membri"
+  },
+  "friendLists": {
+    "title": "Liste di {{username}}",
+    "empty": "Nessuna lista pubblica."
   }
 }

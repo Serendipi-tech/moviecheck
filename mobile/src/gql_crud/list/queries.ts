@@ -8,6 +8,7 @@ export const MY_LISTS = gql`
       name
       itemCount
       isOwner
+      isPrivate
       owner {
         id
         username
@@ -20,6 +21,17 @@ export const MY_LISTS = gql`
         displayName
         avatarId
       }
+    }
+  }
+`;
+
+/** Liste pubbliche di un amico (FriendListsScreen): nessun controllo su membership/privacy qui, lo fa il backend. */
+export const FRIEND_LISTS = gql`
+  query FriendLists($userId: ID!) {
+    friendLists(userId: $userId) {
+      id
+      name
+      itemCount
     }
   }
 `;

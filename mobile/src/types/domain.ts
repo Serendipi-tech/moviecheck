@@ -124,6 +124,8 @@ export type ListSummary = {
   itemCount: number;
   /** Due liste di proprietari diversi possono chiamarsi uguale: l'interfaccia distingue di chi è. */
   isOwner: boolean;
+  /** Solo il proprietario la può cambiare: nasconde la lista dalla pagina liste di un amico. */
+  isPrivate: boolean;
   owner: PublicUser;
   members: PublicUser[];
 };

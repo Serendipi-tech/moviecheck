@@ -1,15 +1,21 @@
 import { useState } from "react";
-import { ScrollView, Text, View } from "react-native";
+import { Pressable, ScrollView, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
+import { Icon } from "../atoms/Icon";
 import { Screen } from "../atoms/Screen";
 import { UserRow } from "../molecules/UserRow";
 import { FriendRequestCard } from "../molecules/FriendRequestCard";
 import { UserSearchField } from "../molecules/UserSearchField";
 import { useFriends } from "../../utils/hooks/useFriends";
 import { useUserSearch } from "../../utils/hooks/useUserSearch";
+import { colors } from "../../theme/colors";
 import type { PublicUser } from "../../types/domain";
 
-export function FriendsScreen() {
+type FriendsScreenProps = {
+  onSelectFriend: (userId: string, username: string) => void;
+};
+
+export function FriendsScreen({ onSelectFriend }: FriendsScreenProps) {
   const { t } = useTranslation();
   const [query, setQuery] = useState("");
   const [addError, setAddError] = useState<string | null>(null);
@@ -76,7 +82,11 @@ export function FriendsScreen() {
         <View className="gap-2">
           <Text className="text-body font-semibold text-text">{t("friends.friendsTitle")}</Text>
           {friends.length > 0 ? (
-            friends.map((friend) => <UserRow key={friend.id} user={friend} />)
+            friends.map((friend) => (
+              <Pressable key={friend.id} onPress={() => onSelectFriend(friend.id, friend.username)} className="active:opacity-70">
+                <UserRow user={friend} action={<Icon name="chevron-forward" color={colors.muted} />} />
+              </Pressable>
+            ))
           ) : (
             <Text className="text-muted">
               {loading ? t("common.loading") : t("friends.friendsEmpty")}

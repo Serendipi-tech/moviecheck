@@ -10,6 +10,15 @@ export const CREATE_LIST = gql`
   }
 `;
 
+export const SET_LIST_PRIVATE = gql`
+  mutation SetListPrivate($listId: ID!, $isPrivate: Boolean!) {
+    setListPrivate(listId: $listId, isPrivate: $isPrivate) {
+      id
+      isPrivate
+    }
+  }
+`;
+
 export const DELETE_LIST = gql`
   mutation DeleteList($listId: ID!) {
     deleteList(listId: $listId)

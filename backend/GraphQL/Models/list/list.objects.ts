@@ -16,6 +16,7 @@ export const ListType = builder.prismaObject("List", {
     isOwner: t.boolean({
       resolve: (list, _args, ctx) => list.userId === ctx.user?.id,
     }),
+    isPrivate: t.exposeBoolean("isPrivate"),
     // Doppio salto (List → ListMember → User): t.relation vale solo per relazioni
     // dirette, qui serve un campo manuale.
     members: t.field({

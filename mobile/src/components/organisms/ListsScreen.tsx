@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 import { Button } from "../atoms/Button";
 import { TextField } from "../atoms/TextField";
 import { Screen } from "../atoms/Screen";
+import { AvatarStack } from "../molecules/AvatarStack";
 import { useLists } from "../../utils/hooks/useLists";
 
 type ListsScreenProps = {
@@ -39,9 +40,12 @@ export function ListsScreen({ onSelectList }: ListsScreenProps) {
               onPress={() => onSelectList(item.id)}
               className="flex-row items-center justify-between rounded-xl bg-surface p-3 active:opacity-80"
             >
-              <Text className="text-text">
-                {item.name} · {item.itemCount}
-              </Text>
+              <View className="gap-1">
+                <Text className="text-text">
+                  {item.name} · {item.itemCount}
+                </Text>
+                {item.members.length > 0 ? <AvatarStack users={item.members} size={20} /> : null}
+              </View>
               {item.isOwner ? (
                 <Text
                   className="text-primary"

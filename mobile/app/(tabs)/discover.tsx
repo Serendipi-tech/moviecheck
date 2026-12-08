@@ -4,9 +4,7 @@ import { DiscoverScreen } from "../../src/components/organisms/DiscoverScreen";
 export default function Discover() {
   return (
     <DiscoverScreen
-      onSelectMedia={(tmdbId, mediaType) =>
-        router.push({ pathname: "/movie/[id]", params: { id: String(tmdbId), mediaType } })
-      }
+      onSelectMedia={(params) => router.push({ pathname: "/movie/[id]", params })}
     />
   );
 }

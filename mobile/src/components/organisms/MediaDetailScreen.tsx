@@ -1,5 +1,7 @@
 import { useState } from "react";
 import { Image, Linking, Pressable, ScrollView, Text, View, type ViewStyle } from "react-native";
+import { Gesture, GestureDetector } from "react-native-gesture-handler";
+import { runOnJS } from "react-native-reanimated";
 import Slider from "@react-native-community/slider";
 import { useTranslation } from "react-i18next";
 import { router } from "expo-router";
@@ -16,9 +18,16 @@ import { SeasonStepper } from "../molecules/SeasonStepper";
 import { CastMemberCard } from "../molecules/CastMemberCard";
 import { MediaPosterThumb } from "../molecules/MediaPosterThumb";
 import { AddToListSheet } from "../molecules/AddToListSheet";
-import { PersonDetailModal } from "../molecules/PersonDetailModal";
+import { PersonDetailModal } from "./PersonDetailModal";
 import type { MediaSummary, MediaType } from "../../types/domain";
-import { countryFlagEmoji, formatRuntime, tmdbImageUrl } from "../../utils/generic_function";
+import {
+  buildMediaNavParams,
+  countryFlagEmoji,
+  formatRuntime,
+  parseMediaNavRefs,
+  tmdbImageUrl,
+  type MediaNavParams,
+} from "../../utils/generic_function";
 import { colors } from "../../theme/colors";
 import { useMediaDetails } from "../../utils/hooks/useMediaDetails";
 import { useFavorites } from "../../utils/hooks/useFavorites";
@@ -28,6 +37,9 @@ import { useRatings } from "../../utils/hooks/useRatings";
 type MediaDetailScreenProps = {
   tmdbId: number;
   mediaType: MediaType;
+  /** Elenco di provenienza (griglia, simili, filmografia): assente se aperto senza una lista nota. */
+  navRefs?: string;
+  navIndex?: number;
 };
 
 /** Bottone circolare translucido sopra il backdrop: indietro e preferito usano lo stesso stile. */
@@ -44,7 +56,7 @@ function FloatingIconButton({ name, onPress, style }: { name: "chevron-back" | "
 }
 
 /** Dettaglio completo di un film o di una serie: header, trama, azioni, voto, cast, trailer e simili. */
-export function MediaDetailScreen({ tmdbId, mediaType }: MediaDetailScreenProps) {
+export function MediaDetailScreen({ tmdbId, mediaType, navRefs, navIndex }: MediaDetailScreenProps) {
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
   const { media, loading } = useMediaDetails(tmdbId, mediaType);
@@ -102,18 +114,39 @@ export function MediaDetailScreen({ tmdbId, mediaType }: MediaDetailScreenProps)
     Linking.openURL(`https://www.youtube.com/watch?v=${media.trailerYoutubeKey}`);
   };
 
-  // Navigazione ricorsiva: un titolo simile (o della filmografia di una persona)
-  // apre lo stesso schermo con parametri diversi.
-  const navigateToMedia = (targetTmdbId: number, targetMediaType: MediaType) => {
-    router.push({
-      pathname: "/movie/[id]",
-      params: { id: String(targetTmdbId), mediaType: targetMediaType },
-    });
+  // Navigazione ricorsiva: un titolo simile (o della filmografia di una persona, o lo
+  // swipe) apre lo stesso schermo con parametri diversi.
+  const navigateToMedia = (params: MediaNavParams) => router.push({ pathname: "/movie/[id]", params });
+  const handleSelectSimilar = (item: MediaSummary) =>
+    navigateToMedia(buildMediaNavParams(item.tmdbId, item.mediaType, media.similar));
+
+  // Swipe sinistra/destra = successivo/precedente nella STESSA lista di provenienza
+  // (griglia, simili, filmografia): navRefs/navIndex arrivano dalla rotta inalterati,
+  // solo l'indice si sposta — non una nuova lista ricalcolata da qui.
+  const navList = parseMediaNavRefs(navRefs);
+  const hasNavIndex = navIndex !== undefined && navIndex >= 0 && navIndex < navList.length;
+  const goToNavIndex = (targetIndex: number) => {
+    const target = navList[targetIndex];
+    if (!target || !navRefs) return;
+    navigateToMedia({ id: String(target.tmdbId), mediaType: target.mediaType, navRefs, navIndex: String(targetIndex) });
   };
-  const handleSelectSimilar = (item: MediaSummary) => navigateToMedia(item.tmdbId, item.mediaType);
+  const handleSwipeNext = () => {
+    if (hasNavIndex && navIndex < navList.length - 1) goToNavIndex(navIndex + 1);
+  };
+  const handleSwipePrevious = () => {
+    if (hasNavIndex && navIndex > 0) goToNavIndex(navIndex - 1);
+  };
+  const swipeGesture = Gesture.Pan()
+    .activeOffsetX([-20, 20])
+    .failOffsetY([-15, 15])
+    .onEnd((event) => {
+      if (event.translationX <= -60) runOnJS(handleSwipeNext)();
+      else if (event.translationX >= 60) runOnJS(handleSwipePrevious)();
+    });
 
   return (
     <Screen edges={["bottom"]}>
+      <GestureDetector gesture={swipeGesture}>
       <ScrollView>
         <View>
           <BackdropImage path={media.backdropPath} />
@@ -283,6 +316,7 @@ export function MediaDetailScreen({ tmdbId, mediaType }: MediaDetailScreenProps)
           </View>
         </View>
       </ScrollView>
+      </GestureDetector>
 
       <AddToListSheet
         visible={isAddToListOpen}

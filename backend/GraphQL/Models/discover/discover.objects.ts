@@ -9,7 +9,6 @@ import type {
   LanguageShape,
   MediaDetailShape,
   MediaSummaryShape,
-  PersonCreditShape,
   PersonDetailShape,
   PersonShape,
   WatchProviderShape,
@@ -138,23 +137,13 @@ export const KeywordType = builder.objectRef<KeywordShape>("Keyword").implement(
   }),
 });
 
-// Filmografia nella modale persona (§ dettaglio): titolo minimo, non un MediaSummary completo.
-export const PersonCreditType = builder.objectRef<PersonCreditShape>("PersonCredit").implement({
-  fields: (t) => ({
-    tmdbId: t.exposeInt("tmdbId"),
-    mediaType: t.expose("mediaType", { type: MediaTypeEnum }),
-    title: t.exposeString("title"),
-    posterPath: t.exposeString("posterPath", { nullable: true }),
-    releaseYear: t.exposeInt("releaseYear", { nullable: true }),
-  }),
-});
-
 export const PersonDetailType = builder.objectRef<PersonDetailShape>("PersonDetail").implement({
   fields: (t) => ({
     id: t.exposeInt("id"),
     name: t.exposeString("name"),
     profilePath: t.exposeString("profilePath", { nullable: true }),
-    credits: t.field({ type: [PersonCreditType], resolve: (person) => person.credits }),
+    // MediaSummary piena: la modale persona usa le stesse card di Scopri/ricerca.
+    credits: t.field({ type: [MediaSummaryType], resolve: (person) => person.credits }),
   }),
 });
 

@@ -3,7 +3,19 @@ import { MediaDetailScreen } from "../../src/components/organisms/MediaDetailScr
 import type { MediaType } from "../../src/types/domain";
 
 export default function MediaDetail() {
-  const { id, mediaType } = useLocalSearchParams<{ id: string; mediaType: MediaType }>();
+  const { id, mediaType, navRefs, navIndex } = useLocalSearchParams<{
+    id: string;
+    mediaType: MediaType;
+    navRefs?: string;
+    navIndex?: string;
+  }>();
 
-  return <MediaDetailScreen tmdbId={Number(id)} mediaType={mediaType ?? "MOVIE"} />;
+  return (
+    <MediaDetailScreen
+      tmdbId={Number(id)}
+      mediaType={mediaType ?? "MOVIE"}
+      navRefs={navRefs}
+      navIndex={navIndex ? Number(navIndex) : undefined}
+    />
+  );
 }

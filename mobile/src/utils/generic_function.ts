@@ -1,5 +1,36 @@
+import type { MediaRef, MediaType } from "../types/domain";
+
 export const GRAPHQL_URL =
   process.env.EXPO_PUBLIC_GRAPHQL_URL ?? "http://localhost:4000/graphql";
+
+/** Parametri della rotta /movie/[id]: navRefs/navIndex sono assenti quando non si
+ * conosce l'elenco di provenienza (es. apertura diretta, non da una griglia). */
+export type MediaNavParams = { id: string; mediaType: MediaType; navRefs?: string; navIndex?: string };
+
+/**
+ * Codifica l'elenco di provenienza (griglia, simili, filmografia) nei parametri di
+ * navigazione: serve al dettaglio per sapere cosa viene prima/dopo con lo swipe.
+ * Tupla `[tmdbId, 0|1]` invece di `{tmdbId,mediaType}`: la stessa lista ripetuta per
+ * ogni titolo deve restare leggera nei parametri della rotta.
+ */
+export function buildMediaNavParams(tmdbId: number, mediaType: MediaType, items: MediaRef[]): MediaNavParams {
+  const index = items.findIndex((item) => item.tmdbId === tmdbId && item.mediaType === mediaType);
+  if (index === -1) return { id: String(tmdbId), mediaType };
+
+  const navRefs = JSON.stringify(items.map((item) => [item.tmdbId, item.mediaType === "MOVIE" ? 0 : 1]));
+  return { id: String(tmdbId), mediaType, navRefs, navIndex: String(index) };
+}
+
+/** Lato opposto di `buildMediaNavParams`: array vuoto se assente o non decodificabile. */
+export function parseMediaNavRefs(navRefs: string | undefined): MediaRef[] {
+  if (!navRefs) return [];
+  try {
+    const raw = JSON.parse(navRefs) as [number, 0 | 1][];
+    return raw.map(([tmdbId, type]) => ({ tmdbId, mediaType: type === 0 ? "MOVIE" : "TV" }));
+  } catch {
+    return [];
+  }
+}
 
 // Valori letti da /configuration di TMDB il 29/11/2026, non scelti a memoria
 const TMDB_IMAGE_BASE = "https://image.tmdb.org/t/p";

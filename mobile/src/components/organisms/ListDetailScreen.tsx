@@ -14,11 +14,12 @@ import { useListMembers } from "../../utils/hooks/useListMembers";
 import { useFavorites } from "../../utils/hooks/useFavorites";
 import { useWatched } from "../../utils/hooks/useWatched";
 import { colors } from "../../theme/colors";
+import { buildMediaNavParams, type MediaNavParams } from "../../utils/generic_function";
 import type { MediaType } from "../../types/domain";
 
 type ListDetailScreenProps = {
   listId: string;
-  onSelectMedia: (tmdbId: number, mediaType: MediaType) => void;
+  onSelectMedia: (params: MediaNavParams) => void;
 };
 
 export function ListDetailScreen({ listId, onSelectMedia }: ListDetailScreenProps) {
@@ -40,7 +41,7 @@ export function ListDetailScreen({ listId, onSelectMedia }: ListDetailScreenProp
       removeItemFromList(listId, tmdbId, mediaType);
       return;
     }
-    onSelectMedia(tmdbId, mediaType);
+    onSelectMedia(buildMediaNavParams(tmdbId, mediaType, items));
   };
 
   const emptyLabel = error ? t("listDetail.notFound") : t("listDetail.empty");

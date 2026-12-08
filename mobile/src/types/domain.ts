@@ -94,20 +94,12 @@ export type MediaDetail = MediaSummary & {
   similar: MediaSummary[];
 };
 
-/** Titolo minimo per la filmografia nella modale persona: non un MediaSummary completo. */
-export type PersonCredit = {
-  tmdbId: number;
-  mediaType: MediaType;
-  title: string;
-  posterPath: string | null;
-  releaseYear: number | null;
-};
-
 export type PersonDetail = {
   id: number;
   name: string;
   profilePath: string | null;
-  credits: PersonCredit[];
+  // MediaSummary piena: la modale persona usa le stesse card di Scopri/ricerca.
+  credits: MediaSummary[];
 };
 
 export type Rating = {

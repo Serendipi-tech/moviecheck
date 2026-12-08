@@ -116,7 +116,7 @@ builder.queryField("personDetails", (t) =>
     type: PersonDetailType,
     nullable: true,
     args: { personId: t.arg.int({ required: true }) },
-    resolve: (_root, args) => fetchPersonDetail(args.personId),
+    resolve: (_root, args, ctx) => fetchPersonDetail(args.personId, ctx.user?.id ?? null),
   }),
 );
 

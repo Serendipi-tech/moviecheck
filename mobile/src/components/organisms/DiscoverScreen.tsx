@@ -17,6 +17,7 @@ import { useActiveFilterChips } from "../../utils/hooks/useActiveFilterChips";
 import { useGenres } from "../../utils/hooks/useGenres";
 import { useWatchProviders } from "../../utils/hooks/useWatchProviders";
 import { useCountries } from "../../utils/hooks/useCountries";
+import { buildMediaNavParams, type MediaNavParams } from "../../utils/generic_function";
 import type { DiscoverFilters, MediaType, SavedFilter } from "../../types/domain";
 
 // Chiave di una chip rimossa (contratto-filtri-icone.md §7, formato definito da useActiveFilterChips)
@@ -37,7 +38,7 @@ function clearFilterByChipKey(filters: DiscoverFilters, key: string): DiscoverFi
 }
 
 type DiscoverScreenProps = {
-  onSelectMedia: (tmdbId: number, mediaType: MediaType) => void;
+  onSelectMedia: (params: MediaNavParams) => void;
 };
 
 // Valore neutro: nessun campo opzionale, FilterPanel ha sempre un oggetto completo (contratto §7).
@@ -105,6 +106,9 @@ export function DiscoverScreen({ onSelectMedia }: DiscoverScreenProps) {
   const discoverResults = filters.onlyUnwatched ? discover.results.filter((item) => !item.isWatched) : discover.results;
   const results = isSearching ? search.results : discoverResults;
   const loading = isSearching ? search.loading : discover.loading;
+  // Lo swipe nel dettaglio deve scorrere la stessa pagina già caricata qui, non ripartire da zero.
+  const handleSelectMedia = (tmdbId: number, mediaType: MediaType) =>
+    onSelectMedia(buildMediaNavParams(tmdbId, mediaType, results));
 
   const handleSaveCurrent = async (name: string) => {
     // Azzerato subito, prima di sapere l'esito: un salvataggio riuscito non deve
@@ -185,7 +189,7 @@ export function DiscoverScreen({ onSelectMedia }: DiscoverScreenProps) {
         items={results}
         loading={loading}
         emptyLabel={isSearching ? t("search.empty") : t("discover.empty")}
-        onSelectMedia={onSelectMedia}
+        onSelectMedia={handleSelectMedia}
         onToggleFavorite={toggleFavorite}
         onToggleWatched={(tmdbId, mediaType, nextWatched) => setWatched(tmdbId, mediaType, nextWatched)}
         onLoadMore={isSearching ? search.loadMore : discover.loadMore}

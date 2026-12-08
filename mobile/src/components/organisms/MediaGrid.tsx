@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, type ReactElement } from "react";
 import { FlatList, RefreshControl, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 import { MediaCard } from "../molecules/MediaCard";
@@ -29,6 +29,9 @@ type MediaGridProps = {
   onRefresh?: () => Promise<unknown>;
   /** Solo Preferiti e Liste (elenchi misti film/serie): in Scopri è ridondante. */
   showMediaTypeBadge?: boolean;
+  /** Contenuto sopra la griglia (es. foto+nome nella modale persona): evita
+   * di annidare questa FlatList in uno ScrollView esterno solo per un header. */
+  header?: ReactElement;
 };
 
 /**
@@ -54,6 +57,7 @@ export function MediaGrid({
   loadingMore = false,
   onRefresh,
   showMediaTypeBadge = false,
+  header,
 }: MediaGridProps) {
   const { t } = useTranslation();
   const { cardWidth, rowHeight } = useMediaCardMetrics();
@@ -89,6 +93,7 @@ export function MediaGrid({
       // Lo spazio fra le righe come margine della riga, non come `gap` del
       // contenitore: così rientra nell'altezza della cella e getItemLayout resta vero.
       columnWrapperStyle={{ gap: GRID_COLUMN_GAP, marginBottom: GRID_ROW_GAP }}
+      ListHeaderComponent={header}
       ListEmptyComponent={<Text className="text-body text-muted">{emptyLabel}</Text>}
       refreshControl={
         onRefresh ? (

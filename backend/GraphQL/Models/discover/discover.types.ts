@@ -50,20 +50,13 @@ export type MediaDetailShape = MediaSummaryShape & {
   similar: MediaSummaryShape[];
 };
 
-/** Filmografia di una persona, per la modale aperta da cast/regista nel dettaglio. */
-export type PersonCreditShape = {
-  tmdbId: number;
-  mediaType: MediaType;
-  title: string;
-  posterPath: string | null;
-  releaseYear: number | null;
-};
-
 export type PersonDetailShape = {
   id: number;
   name: string;
   profilePath: string | null;
-  credits: PersonCreditShape[];
+  // MediaSummary piena, non una forma minima: la modale usa le stesse card di
+  // Scopri/ricerca (voto, piattaforme, preferito...), non un semplice poster+titolo.
+  credits: MediaSummaryShape[];
 };
 
 export type TmdbGenre = { id: number; name: string };
@@ -172,12 +165,17 @@ export type TmdbPersonSearchResult = {
 export type TmdbPersonSearchResponse = { results: TmdbPersonSearchResult[] };
 
 /** Una voce di combined_credits.cast/crew — film e serie nella stessa forma, discriminati da media_type. */
+// Stessa forma di TmdbDiscoverMovie/TmdbDiscoverTv (più media_type): le card della
+// filmografia riusano mapMovieBase/mapTvBase, non una mappatura a parte.
 export type TmdbCombinedCreditItem = {
   id: number;
   media_type: string;
   title?: string;
   name?: string;
+  overview: string | null;
   poster_path: string | null;
+  vote_average: number | null;
+  genre_ids: number[];
   release_date?: string;
   first_air_date?: string;
 };

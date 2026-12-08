@@ -7,12 +7,13 @@ import { MediaGrid } from "./MediaGrid";
 import { useListMedia } from "../../utils/hooks/useListMedia";
 import { useFavorites } from "../../utils/hooks/useFavorites";
 import { useWatched } from "../../utils/hooks/useWatched";
+import { buildMediaNavParams, type MediaNavParams } from "../../utils/generic_function";
 import type { MediaType } from "../../types/domain";
 
 type FriendListDetailScreenProps = {
   listId: string;
   name: string;
-  onSelectMedia: (tmdbId: number, mediaType: MediaType) => void;
+  onSelectMedia: (params: MediaNavParams) => void;
 };
 
 /**
@@ -25,6 +26,8 @@ export function FriendListDetailScreen({ listId, name, onSelectMedia }: FriendLi
   const { items, loading, error, refetch } = useListMedia(listId);
   const { toggleFavorite } = useFavorites();
   const { setWatched } = useWatched();
+  const handleSelectMedia = (tmdbId: number, mediaType: MediaType) =>
+    onSelectMedia(buildMediaNavParams(tmdbId, mediaType, items));
 
   const emptyLabel = error ? t("listDetail.notFound") : t("listDetail.empty");
 
@@ -40,7 +43,7 @@ export function FriendListDetailScreen({ listId, name, onSelectMedia }: FriendLi
         items={items}
         loading={loading}
         emptyLabel={emptyLabel}
-        onSelectMedia={onSelectMedia}
+        onSelectMedia={handleSelectMedia}
         onToggleFavorite={toggleFavorite}
         onToggleWatched={(tmdbId, mediaType, nextWatched) => setWatched(tmdbId, mediaType, nextWatched)}
         onRefresh={refetch}

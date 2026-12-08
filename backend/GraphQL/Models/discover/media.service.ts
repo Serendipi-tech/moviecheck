@@ -13,6 +13,7 @@ import type {
   TmdbGenreListResponse,
   TmdbKeywordSearchResponse,
   TmdbLanguageEntry,
+  TmdbCombinedCreditItem,
   TmdbMovieDetail,
   TmdbPersonDetail,
   TmdbPersonSearchResponse,
@@ -25,7 +26,6 @@ import type {
   CountryShape,
   LanguageShape,
   PersonShape,
-  PersonCreditShape,
   PersonDetailShape,
   KeywordShape,
 } from "./discover.types";
@@ -451,35 +451,73 @@ export async function searchPeople(query: string): Promise<PersonShape[]> {
   }));
 }
 
+// Un tetto, non l'elenco completo: una filmografia lunga arriverebbe a centinaia di
+// titoli, ognuno dei quali costa una chiamata TMDB in più per arricchirlo (Percorso B).
+const PERSON_CREDITS_LIMIT = 30;
+
+function combinedCreditToBase(
+  item: TmdbCombinedCreditItem,
+  movieGenreMap: Map<number, string>,
+  tvGenreMap: Map<number, string>,
+): MediaSummaryBase | null {
+  if (item.media_type === "movie") {
+    return mapMovieBase(
+      {
+        id: item.id,
+        title: item.title ?? "",
+        overview: item.overview,
+        poster_path: item.poster_path,
+        release_date: item.release_date ?? null,
+        vote_average: item.vote_average,
+        genre_ids: item.genre_ids,
+      },
+      movieGenreMap,
+    );
+  }
+  if (item.media_type === "tv") {
+    return mapTvBase(
+      {
+        id: item.id,
+        name: item.name ?? "",
+        overview: item.overview,
+        poster_path: item.poster_path,
+        first_air_date: item.first_air_date ?? null,
+        vote_average: item.vote_average,
+        genre_ids: item.genre_ids,
+      },
+      tvGenreMap,
+    );
+  }
+  return null;
+}
+
 /**
  * Filmografia di una persona (cast+crew unite, deduplicate per titolo) — per la
- * modale aperta da cast/regista nel dettaglio. `null` se l'id non esiste su TMDB.
+ * modale aperta da cast/regista nel dettaglio. Le card sono MediaSummary piene
+ * (stesso arricchimento di Scopri/ricerca), non un poster+titolo a parte.
+ * `null` se l'id non esiste su TMDB.
  */
-export async function fetchPersonDetail(personId: number): Promise<PersonDetailShape | null> {
+export async function fetchPersonDetail(personId: number, userId: string | null): Promise<PersonDetailShape | null> {
   try {
     const detail = await tmdbGet<TmdbPersonDetail>(`/person/${personId}`, { append_to_response: "combined_credits" });
     const items = [...(detail.combined_credits?.cast ?? []), ...(detail.combined_credits?.crew ?? [])];
+    const [movieGenreMap, tvGenreMap] = await Promise.all([getGenreMap("MOVIE"), getGenreMap("TV")]);
 
     const seen = new Set<string>();
-    const credits: PersonCreditShape[] = [];
+    const bases: MediaSummaryBase[] = [];
     for (const item of items) {
       if (item.media_type !== "movie" && item.media_type !== "tv") continue;
       const mediaType: MediaType = item.media_type === "movie" ? "MOVIE" : "TV";
       const key = mediaKey(item.id, mediaType);
       if (seen.has(key)) continue;
-      const title = item.title ?? item.name ?? "";
-      if (!title) continue;
+      const base = combinedCreditToBase(item, movieGenreMap, tvGenreMap);
+      if (!base || !base.title) continue;
       seen.add(key);
-      credits.push({
-        tmdbId: item.id,
-        mediaType,
-        title,
-        posterPath: item.poster_path,
-        releaseYear: extractYear(item.release_date ?? item.first_air_date ?? null),
-      });
+      bases.push(base);
     }
-    credits.sort((a, b) => (b.releaseYear ?? 0) - (a.releaseYear ?? 0));
+    bases.sort((a, b) => (b.releaseYear ?? 0) - (a.releaseYear ?? 0));
 
+    const credits = await buildDiscoverMedia(bases.slice(0, PERSON_CREDITS_LIMIT), userId);
     return { id: detail.id, name: detail.name, profilePath: detail.profile_path, credits };
   } catch {
     return null;

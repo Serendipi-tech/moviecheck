@@ -10,12 +10,25 @@ export function useSavedFilters() {
   const [saveFilterMutation] = useMutation(SAVE_FILTER, { refetchQueries });
   const [deleteSavedFilterMutation] = useMutation(DELETE_SAVED_FILTER, { refetchQueries });
 
+  const saveFilter = (name: string, params: DiscoverFiltersShape) => saveFilterMutation({ variables: { name, params } });
+  const deleteSavedFilter = (filterId: string) => deleteSavedFilterMutation({ variables: { filterId } });
+
+  // saveFilter fa upsert per nome: rinominare creerebbe una riga nuova e lascerebbe
+  // quella vecchia orfana. Si salva prima la nuova (se fallisce, non si perde
+  // nulla), poi si elimina la vecchia solo se il nome è davvero cambiato.
+  const updateSavedFilter = async (filter: SavedFilter, name: string, params: DiscoverFiltersShape) => {
+    await saveFilter(name, params);
+    if (name !== filter.name) {
+      await deleteSavedFilter(filter.id);
+    }
+  };
+
   return {
     savedFilters: data?.mySavedFilters ?? [],
     loading,
     error,
-    saveFilter: (name: string, params: DiscoverFiltersShape) =>
-      saveFilterMutation({ variables: { name, params } }),
-    deleteSavedFilter: (filterId: string) => deleteSavedFilterMutation({ variables: { filterId } }),
+    saveFilter,
+    deleteSavedFilter,
+    updateSavedFilter,
   };
 }

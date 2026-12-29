@@ -117,6 +117,15 @@
     "chooseAvatar": "Scegli un avatar",
     "preferredPlatforms": "Piattaforme preferite"
   },
+  "savedFilters": {
+    "editTitle": "Modifica filtro",
+    "nameLabel": "Nome filtro",
+    "saveChanges": "Salva modifiche",
+    "summaryGenres_one": "{{count}} genere",
+    "summaryGenres_other": "{{count}} generi",
+    "summaryPlatforms_one": "{{count}} piattaforma",
+    "summaryPlatforms_other": "{{count}} piattaforme"
+  },
   "filters": {
     "title": "Filtri",
     "apply": "Applica",

@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Image, Pressable, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
+import { router } from "expo-router";
 import { Screen } from "../atoms/Screen";
 import { Button } from "../atoms/Button";
 import { Avatar } from "../atoms/Avatar";
@@ -72,6 +73,14 @@ export function ProfileScreen() {
             <Icon name="chevron-down" size={18} color={colors.muted} />
           </Pressable>
         </View>
+
+        <Pressable
+          onPress={() => router.push("/savedFilters")}
+          className="flex-row items-center justify-between rounded-xl border border-border bg-surface px-4 py-3 active:opacity-70"
+        >
+          <Text className="text-card text-text">{t("filters.savedFilters")}</Text>
+          <Icon name="chevron-forward" size={18} color={colors.muted} />
+        </Pressable>
 
         <Button label={t("profile.logout")} variant="ghost" onPress={logout} />
       </View>

@@ -39,6 +39,8 @@ function clearFilterByChipKey(filters: DiscoverFilters, key: string): DiscoverFi
 
 type DiscoverScreenProps = {
   onSelectMedia: (params: MediaNavParams) => void;
+  /** Filtro arrivato dalla pagina "Filtri salvati" (JSON di DiscoverFiltersShape), se presente. */
+  applyFilterParam?: string;
 };
 
 // Valore neutro: nessun campo opzionale, FilterPanel ha sempre un oggetto completo (contratto §7).
@@ -58,7 +60,7 @@ const EMPTY_FILTERS: DiscoverFilters = {
   onlyUnwatched: false,
 };
 
-export function DiscoverScreen({ onSelectMedia }: DiscoverScreenProps) {
+export function DiscoverScreen({ onSelectMedia, applyFilterParam }: DiscoverScreenProps) {
   const { t } = useTranslation();
   const [selectedType, setSelectedType] = useState<MediaType>("MOVIE");
   const [filters, setFilters] = useState<DiscoverFilters>(EMPTY_FILTERS);
@@ -121,11 +123,11 @@ export function DiscoverScreen({ onSelectMedia }: DiscoverScreenProps) {
     }
   };
 
-  const handleApplySavedFilter = (savedFilter: SavedFilter) => {
-    // originCountry (singolo) → originCountries (lista): un filtro salvato prima di
-    // questo cambio ha ancora la forma vecchia. Senza normalizzare qui, originCountries
-    // resterebbe undefined e useActiveFilterChips va in crash al primo .length.
-    const { mediaType, ...restFilters } = savedFilter.params as unknown as DiscoverFilters & {
+  // originCountry (singolo) → originCountries (lista): un filtro salvato prima di
+  // questo cambio ha ancora la forma vecchia. Senza normalizzare qui, originCountries
+  // resterebbe undefined e useActiveFilterChips va in crash al primo .length.
+  const applyFilterParams = (params: Record<string, unknown>) => {
+    const { mediaType, ...restFilters } = params as DiscoverFilters & {
       mediaType: MediaType;
       originCountry?: string | null;
     };
@@ -137,6 +139,19 @@ export function DiscoverScreen({ onSelectMedia }: DiscoverScreenProps) {
     setSelectedType(mediaType);
     setFilters({ ...restFilters, originCountries });
   };
+  const handleApplySavedFilter = (savedFilter: SavedFilter) => applyFilterParams(savedFilter.params);
+
+  // Arriva dalla pagina "Filtri salvati" (un'altra rotta): si riattiva solo quando
+  // il parametro cambia davvero, non a ogni render — altrimenti ogni ritorno su
+  // Scopri lo riapplicherebbe da capo anche dopo che l'utente l'ha già modificato.
+  useEffect(() => {
+    if (!applyFilterParam) return;
+    try {
+      applyFilterParams(JSON.parse(applyFilterParam));
+    } catch {
+      // Parametro malformato: non c'è un filtro valido da applicare, si ignora.
+    }
+  }, [applyFilterParam]);
 
   return (
     <Screen title={t("discover.title")}>

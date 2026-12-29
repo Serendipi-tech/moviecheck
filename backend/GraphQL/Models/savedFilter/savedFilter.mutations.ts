@@ -38,6 +38,7 @@ const DISCOVER_FILTERS_KEYS = [
   "originalLanguage",
   "originCountries",
   "sortBy",
+  "onlyUnwatched",
 ];
 
 /**
@@ -56,6 +57,7 @@ function isValidDiscoverFilters(params: unknown): params is DiscoverFiltersShape
   if (!isNullableNumber(p.runtimeMin) || !isNullableNumber(p.runtimeMax) || !isNullableNumber(p.voteMin)) return false;
   if (!isNullableString(p.originalLanguage) || !isStringArray(p.originCountries)) return false;
   if (typeof p.sortBy !== "string") return false;
+  if (typeof p.onlyUnwatched !== "boolean") return false;
   if (!Array.isArray(p.personIds) || !p.personIds.every(isValidPersonFilter)) return false;
 
   return true;

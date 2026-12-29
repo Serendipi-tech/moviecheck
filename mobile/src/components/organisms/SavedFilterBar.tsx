@@ -54,7 +54,7 @@ export function SavedFilterBar({ filters, onApply, onDelete, onSaveCurrent, save
         </View>
         <Button label={t("filters.save")} onPress={() => onSaveCurrent(name)} />
       </View>
-      {saveError !== null ? <Text className="text-body text-primary">{t("common.error")}</Text> : null}
+      {saveError !== null ? <Text className="text-body text-primary">{saveError}</Text> : null}
     </View>
   );
 }

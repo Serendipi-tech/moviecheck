@@ -233,4 +233,5 @@ export type DiscoverFiltersShape = {
   originalLanguage: string | null;
   originCountries: string[];
   sortBy: string;
+  onlyUnwatched: boolean;
 };
